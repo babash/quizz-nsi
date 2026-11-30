@@ -600,7 +600,7 @@
    "ligne": 6,
    "correction": "    return 1 + max(g, d)",
    "feedback": "`1 + g + d` additionne, comme pour la taille. Pour une feuille : 1 + (−1) + (−1) = −1 au lieu de 0. La hauteur suit le plus long des deux sous-arbres : `1 + max(g, d)`.",
-   "feedback_autre": "Cette ligne est correcte. Cherche la ligne qui combine les résultats des deux sous-arbres : une hauteur ne s'additionne pas.",
+   "feedback_autre": "Cherche plutôt la ligne qui combine les résultats des deux sous-arbres : une hauteur ne s'additionne pas.",
    "pieges": {
     "3": "C'est la convention du cours : l'arbre vide a une hauteur −1. Le −1 affiché vient de la façon de combiner `g` et `d`, deux lignes plus bas.",
     "8": "L'arbre est bien construit : 5, avec 3 à gauche et 8 à droite. Sa hauteur attendue est 1."
