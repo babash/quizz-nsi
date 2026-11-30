@@ -1244,7 +1244,7 @@ def bibliotheque(nav, base):
         assert p.locator(visibles).count() == total and p.is_hidden("#puces")
         # la recherche, sans accents, dans les titres, les mots-clés et les notions (alternatifs du site)
         p.fill("#recherche", "RECURSIVITE")
-        assert p.locator(visibles).count() == 2, "récursivité : le cours et le tri fusion"
+        assert p.locator(visibles).count() == 3, "récursivité : le cours, le tri fusion et les arbres binaires"
         p.fill("#recherche", "poo")
         assert p.locator(visibles).count() == 2, "POO : un alternatif du thésaurus du site"
         p.fill("#recherche", "noeud")

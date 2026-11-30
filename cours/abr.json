@@ -263,6 +263,7 @@
   {
    "type": "notion",
    "titre": "Rechercher une clé",
+   "surtitre": "Récursive, comme taille et hauteur",
    "texte": [
     "Égale à la racine : trouvée. Plus petite : à gauche. Plus grande : à droite.",
     "Arbre vide : absente."
@@ -333,7 +334,7 @@
   {
    "type": "question",
    "id": "q05",
-   "nom": "[Erreur] Oublier l'arbre vide",
+   "nom": "[Erreur] Chercher une clé absente",
    "objectif": "Relier une erreur `AttributeError` au cas de l'arbre vide oublié.",
    "enonce": [
     "`abr` est l'ABR (12, 5, 18, 2, 9, 15). Cette version de la recherche affiche `True` pour 9, puis s'arrête sur l'erreur affichée sous le code (« None n'a pas d'attribut valeur »).",
@@ -394,6 +395,7 @@
   {
    "type": "notion",
    "titre": "Insérer une clé",
+   "surtitre": "Récursive, elle aussi",
    "texte": [
     "On descend comme pour la recherche ; sur l'arbre vide, la clé devient une ==feuille==."
    ],
