@@ -263,6 +263,7 @@
   {
    "type": "notion",
    "titre": "Rechercher une clé",
+   "surtitre": "Récursive, comme taille et hauteur",
    "texte": [
     "Égale à la racine : trouvée. Plus petite : à gauche. Plus grande : à droite.",
     "Arbre vide : absente."
@@ -394,6 +395,7 @@
   {
    "type": "notion",
    "titre": "Insérer une clé",
+   "surtitre": "Récursive, elle aussi",
    "texte": [
     "On descend comme pour la recherche ; sur l'arbre vide, la clé devient une ==feuille==."
    ],

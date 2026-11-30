@@ -541,6 +541,7 @@
   {
    "type": "notion",
    "titre": "Sur une liste",
+   "surtitre": "Vide, ou un élément et le reste",
    "texte": [
     "On traite le premier élément ; la récursion fait le reste, `t[1:]`.",
     "Cas de base : la liste vide."
