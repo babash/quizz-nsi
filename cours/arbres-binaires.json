@@ -52,7 +52,7 @@
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 320 196\" width=\"320\" height=\"196\" role=\"img\" aria-label=\"Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.\"><title>Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.</title><line x1=\"160\" y1=\"36\" x2=\"62\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"172\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"264\" y2=\"60\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"40\" y2=\"110\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"118\" y2=\"110\" class=\"trait\"/><line x1=\"172\" y1=\"86\" x2=\"194\" y2=\"110\" class=\"trait\"/><line x1=\"118\" y1=\"136\" x2=\"118\" y2=\"160\" class=\"trait\"/><rect x=\"115.2\" y=\"10\" width=\"89.6\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"160\" y=\"28\" text-anchor=\"middle\" class=\"val\">devoirs/</text><rect x=\"35.6\" y=\"60\" width=\"52.8\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"62\" y=\"78\" text-anchor=\"middle\" class=\"val\">nsi/</text><rect x=\"136.4\" y=\"60\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"172\" y=\"78\" text-anchor=\"middle\" class=\"val\">maths/</text><rect x=\"214.6\" y=\"60\" width=\"98.8\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"264\" y=\"78\" text-anchor=\"middle\" class=\"val\">notes.txt</text><rect x=\"4.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"40\" y=\"128\" text-anchor=\"middle\" class=\"val\">tp1.py</text><rect x=\"82.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"118\" y=\"128\" text-anchor=\"middle\" class=\"val\">linux/</text><rect x=\"158.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"194\" y=\"128\" text-anchor=\"middle\" class=\"val\">dm.pdf</text><rect x=\"77.8\" y=\"160\" width=\"80.4\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"118\" y=\"178\" text-anchor=\"middle\" class=\"val\">cmd.txt</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 326 196\" width=\"326\" height=\"196\" role=\"img\" aria-label=\"Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.\"><title>Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.</title><line x1=\"160\" y1=\"36\" x2=\"62\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"168\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"272\" y2=\"60\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"40\" y2=\"110\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"124\" y2=\"110\" class=\"trait\"/><line x1=\"168\" y1=\"86\" x2=\"208\" y2=\"110\" class=\"trait\"/><line x1=\"124\" y1=\"136\" x2=\"124\" y2=\"160\" class=\"trait\"/><rect x=\"115.2\" y=\"10\" width=\"89.6\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"160\" y=\"28\" text-anchor=\"middle\" class=\"val\">devoirs/</text><rect x=\"35.6\" y=\"60\" width=\"52.8\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"62\" y=\"78\" text-anchor=\"middle\" class=\"val\">nsi/</text><rect x=\"132.4\" y=\"60\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"168\" y=\"78\" text-anchor=\"middle\" class=\"val\">maths/</text><rect x=\"222.6\" y=\"60\" width=\"98.8\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"272\" y=\"78\" text-anchor=\"middle\" class=\"val\">notes.txt</text><rect x=\"4.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"40\" y=\"128\" text-anchor=\"middle\" class=\"val\">tp1.py</text><rect x=\"88.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"124\" y=\"128\" text-anchor=\"middle\" class=\"val\">linux/</text><rect x=\"172.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"208\" y=\"128\" text-anchor=\"middle\" class=\"val\">dm.pdf</text><rect x=\"83.8\" y=\"160\" width=\"80.4\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"124\" y=\"178\" text-anchor=\"middle\" class=\"val\">cmd.txt</text></svg>"
    }
   },
   {
@@ -66,7 +66,7 @@
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 320 196\" width=\"320\" height=\"196\" role=\"img\" aria-label=\"Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.\"><title>Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.</title><line x1=\"160\" y1=\"36\" x2=\"62\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"172\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"264\" y2=\"60\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"40\" y2=\"110\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"118\" y2=\"110\" class=\"trait\"/><line x1=\"172\" y1=\"86\" x2=\"194\" y2=\"110\" class=\"trait\"/><line x1=\"118\" y1=\"136\" x2=\"118\" y2=\"160\" class=\"trait\"/><rect x=\"115.2\" y=\"10\" width=\"89.6\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"160\" y=\"28\" text-anchor=\"middle\" class=\"val\">devoirs/</text><rect x=\"35.6\" y=\"60\" width=\"52.8\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"62\" y=\"78\" text-anchor=\"middle\" class=\"val\">nsi/</text><rect x=\"136.4\" y=\"60\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"172\" y=\"78\" text-anchor=\"middle\" class=\"val\">maths/</text><rect x=\"214.6\" y=\"60\" width=\"98.8\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"264\" y=\"78\" text-anchor=\"middle\" class=\"val\">notes.txt</text><rect x=\"4.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"40\" y=\"128\" text-anchor=\"middle\" class=\"val\">tp1.py</text><rect x=\"82.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"118\" y=\"128\" text-anchor=\"middle\" class=\"val\">linux/</text><rect x=\"158.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"194\" y=\"128\" text-anchor=\"middle\" class=\"val\">dm.pdf</text><rect x=\"77.8\" y=\"160\" width=\"80.4\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"118\" y=\"178\" text-anchor=\"middle\" class=\"val\">cmd.txt</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 326 196\" width=\"326\" height=\"196\" role=\"img\" aria-label=\"Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.\"><title>Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.</title><line x1=\"160\" y1=\"36\" x2=\"62\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"168\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"272\" y2=\"60\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"40\" y2=\"110\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"124\" y2=\"110\" class=\"trait\"/><line x1=\"168\" y1=\"86\" x2=\"208\" y2=\"110\" class=\"trait\"/><line x1=\"124\" y1=\"136\" x2=\"124\" y2=\"160\" class=\"trait\"/><rect x=\"115.2\" y=\"10\" width=\"89.6\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"160\" y=\"28\" text-anchor=\"middle\" class=\"val\">devoirs/</text><rect x=\"35.6\" y=\"60\" width=\"52.8\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"62\" y=\"78\" text-anchor=\"middle\" class=\"val\">nsi/</text><rect x=\"132.4\" y=\"60\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"168\" y=\"78\" text-anchor=\"middle\" class=\"val\">maths/</text><rect x=\"222.6\" y=\"60\" width=\"98.8\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"272\" y=\"78\" text-anchor=\"middle\" class=\"val\">notes.txt</text><rect x=\"4.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"40\" y=\"128\" text-anchor=\"middle\" class=\"val\">tp1.py</text><rect x=\"88.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"124\" y=\"128\" text-anchor=\"middle\" class=\"val\">linux/</text><rect x=\"172.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"208\" y=\"128\" text-anchor=\"middle\" class=\"val\">dm.pdf</text><rect x=\"83.8\" y=\"160\" width=\"80.4\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"124\" y=\"178\" text-anchor=\"middle\" class=\"val\">cmd.txt</text></svg>"
    },
    "options": [
     {
@@ -425,8 +425,8 @@
    "explication": "Sur un arbre de n nœuds, `taille` fait n appels sur des nœuds et n + 1 sur l'arbre vide.",
    "trace": {
     "colonnes": [
-     "Appel",
-     "Sur",
+     "N°",
+     "Appel sur",
      "Renvoie"
     ],
     "lignes": [
@@ -580,7 +580,7 @@
    "objectif": "Trouver la ligne qui combine mal les résultats des deux appels récursifs.",
    "enonce": [
     "Cette fonction doit renvoyer la hauteur (convention du cours : l'arbre vide vaut −1). Pour cet arbre de hauteur 1, elle affiche −1.",
-    "Toucher la ligne fausse."
+    "Quelle ligne est fausse ?"
    ],
    "code": [
     "def hauteur(a):",
@@ -599,7 +599,7 @@
    ],
    "ligne": 6,
    "correction": "    return 1 + max(g, d)",
-   "feedback": "Bien vu : `1 + g + d` additionne, comme pour la taille. Pour une feuille : 1 + (−1) + (−1) = −1 au lieu de 0. La hauteur suit le plus long des deux sous-arbres : `1 + max(g, d)`.",
+   "feedback": "`1 + g + d` additionne, comme pour la taille. Pour une feuille : 1 + (−1) + (−1) = −1 au lieu de 0. La hauteur suit le plus long des deux sous-arbres : `1 + max(g, d)`.",
    "feedback_autre": "Cette ligne est correcte. Cherche la ligne qui combine les résultats des deux sous-arbres : une hauteur ne s'additionne pas.",
    "pieges": {
     "3": "La ligne 3 est juste : c'est la convention du cours, l'arbre vide a une hauteur −1. Le −1 affiché vient de la façon de combiner g et d.",
@@ -819,10 +819,10 @@
   {
    "type": "notion",
    "titre": "Ranger pour chercher vite",
-   "surtitre": "La suite : les ABR",
+   "surtitre": "La suite : les ABR, arbres binaires de recherche",
    "texte": [
-    "==ABR== (arbre binaire de recherche) : pour ==chaque== nœud, plus petit à gauche, plus grand à droite.",
-    "L'infixe sort trié ; une recherche suit une seule branche."
+    "Un ==ABR== : pour ==chaque== nœud, plus petit à gauche, plus grand à droite.",
+    "Son parcours infixe est trié ; une recherche suit une seule branche."
    ],
    "schema": {
     "type": "svg",
