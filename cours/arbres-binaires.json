@@ -58,7 +58,7 @@
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 330 174\" width=\"429\" height=\"226.2\" role=\"img\" aria-label=\"Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.\"><title>Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.</title><line x1=\"165\" y1=\"42\" x2=\"82.5\" y2=\"74\" class=\"trait\"/><line x1=\"165\" y1=\"42\" x2=\"247.5\" y2=\"74\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"41.2\" y2=\"136\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"123.8\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"206.2\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"288.8\" y2=\"136\" class=\"trait\"/><rect x=\"128\" y=\"12\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"165\" y=\"32\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"45.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"82.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"210.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"247.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">Tle 1</text><rect x=\"4.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"41.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 1</text><rect x=\"86.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"123.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"169.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"206.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">1re 2</text><rect x=\"251.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"288.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">Tle 1</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 330 174\" width=\"429\" height=\"226.2\" role=\"img\" aria-label=\"Tournoi de foot entre quatre classes, dessiné comme un arbre. En haut, une case 2de 4, reliée en dessous à une case 2de 4 et à une case Tle 1. Cette case 2de 4 est reliée en dessous aux cases 2de 1 et 2de 4 ; cette case Tle 1, aux cases 1re 2 et Tle 1. Les quatre cases du bas sont les équipes.\"><title>Tournoi de foot entre quatre classes, dessiné comme un arbre. En haut, une case 2de 4, reliée en dessous à une case 2de 4 et à une case Tle 1. Cette case 2de 4 est reliée en dessous aux cases 2de 1 et 2de 4 ; cette case Tle 1, aux cases 1re 2 et Tle 1. Les quatre cases du bas sont les équipes.</title><line x1=\"165\" y1=\"42\" x2=\"82.5\" y2=\"74\" class=\"trait\"/><line x1=\"165\" y1=\"42\" x2=\"247.5\" y2=\"74\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"41.2\" y2=\"136\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"123.8\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"206.2\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"288.8\" y2=\"136\" class=\"trait\"/><rect x=\"128\" y=\"12\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"165\" y=\"32\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"45.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"82.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"210.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"247.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">Tle 1</text><rect x=\"4.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"41.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 1</text><rect x=\"86.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"123.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"169.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"206.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">1re 2</text><rect x=\"251.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"288.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">Tle 1</text></svg>"
    }
   },
   {
@@ -72,7 +72,7 @@
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 330 174\" width=\"429\" height=\"226.2\" role=\"img\" aria-label=\"Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.\"><title>Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.</title><line x1=\"165\" y1=\"42\" x2=\"82.5\" y2=\"74\" class=\"trait\"/><line x1=\"165\" y1=\"42\" x2=\"247.5\" y2=\"74\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"41.2\" y2=\"136\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"123.8\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"206.2\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"288.8\" y2=\"136\" class=\"trait\"/><rect x=\"128\" y=\"12\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"165\" y=\"32\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"45.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"82.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"210.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"247.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">Tle 1</text><rect x=\"4.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"41.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 1</text><rect x=\"86.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"123.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"169.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"206.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">1re 2</text><rect x=\"251.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"288.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">Tle 1</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 330 174\" width=\"429\" height=\"226.2\" role=\"img\" aria-label=\"Tournoi de foot entre quatre classes, dessiné comme un arbre. En haut, une case 2de 4, reliée en dessous à une case 2de 4 et à une case Tle 1. Cette case 2de 4 est reliée en dessous aux cases 2de 1 et 2de 4 ; cette case Tle 1, aux cases 1re 2 et Tle 1. Les quatre cases du bas sont les équipes.\"><title>Tournoi de foot entre quatre classes, dessiné comme un arbre. En haut, une case 2de 4, reliée en dessous à une case 2de 4 et à une case Tle 1. Cette case 2de 4 est reliée en dessous aux cases 2de 1 et 2de 4 ; cette case Tle 1, aux cases 1re 2 et Tle 1. Les quatre cases du bas sont les équipes.</title><line x1=\"165\" y1=\"42\" x2=\"82.5\" y2=\"74\" class=\"trait\"/><line x1=\"165\" y1=\"42\" x2=\"247.5\" y2=\"74\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"41.2\" y2=\"136\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"123.8\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"206.2\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"288.8\" y2=\"136\" class=\"trait\"/><rect x=\"128\" y=\"12\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"165\" y=\"32\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"45.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"82.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"210.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"247.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">Tle 1</text><rect x=\"4.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"41.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 1</text><rect x=\"86.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"123.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"169.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"206.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">1re 2</text><rect x=\"251.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"288.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">Tle 1</text></svg>"
    },
    "options": [
     {
@@ -151,7 +151,7 @@
     {
      "texte": "D, G et F",
      "juste": true,
-     "feedback": "Exact : D, G et F n'ont aucun enfant. C et E ont chacun un enfant : ce sont des nœuds, pas des feuilles."
+     "feedback": "Exact : D, G et F n'ont aucun enfant. C et E ont chacun un enfant : ce ne sont pas des feuilles."
     }
    ],
    "explication": "Une feuille est un nœud sans enfant : ses deux sous-arbres sont vides.",
@@ -216,7 +216,7 @@
      "feedback": "La hauteur est juste. Pour la taille, il manque un nœud : la racine compte aussi."
     }
    ],
-   "explication": "Taille : on compte les nœuds. Hauteur : on compte les arêtes du plus long chemin. Remarque : cet arbre est rangé, plus petit à gauche de chaque nœud, plus grand à droite ; on y reviendra.",
+   "explication": "Taille : on compte les nœuds. Hauteur : on compte les arêtes du plus long chemin. Remarque : cet arbre est rangé, plus petit à gauche de chaque nœud, plus grand à droite : c'est un arbre binaire de recherche (ABR).",
    "verifications": [
     {
      "code": [
@@ -283,7 +283,7 @@
    "options": [
     {
      "texte": "2",
-     "feedback": "Avec cette convention, les hauteurs sont plus grandes d'un, pas plus petites : un nœud seul vaut 1 au lieu de 0."
+     "feedback": "Avec cette convention, les hauteurs sont plus grandes d'un, pas plus petites : un arbre réduit à un nœud vaut 1 au lieu de 0."
     },
     {
      "texte": "3",
@@ -592,7 +592,7 @@
    "nom": "[Erreur] Une taille qui affiche 2",
    "objectif": "Trouver la ligne fausse d'une fonction récursive sur un arbre.",
    "enonce": [
-    "Cette fonction doit renvoyer la taille. Pour cet arbre de 3 nœuds, elle affiche 2.",
+    "Cette fonction doit renvoyer la taille. Pour cet arbre de 3 nœuds, le programme affiche 2.",
     "Quelle ligne est fausse ?"
    ],
    "code": [
@@ -685,7 +685,7 @@
     {
      "texte": "L'infixe.",
      "juste": true,
-     "feedback": "Oui : gauche (2 5 9), racine (12), droite (15 18). Et la suite est triée : ce n'est pas un hasard, écran suivant."
+     "feedback": "Oui : gauche (2 5 9), racine (12), droite (15 18). Et la suite est triée : ce n'est pas un hasard, cet arbre est rangé, c'est un ABR."
     }
    ],
    "explication": "Infixe : sous-arbre gauche, racine, sous-arbre droit, à chaque nœud.",
@@ -743,8 +743,8 @@
    "nom": "[ABR] Chercher une valeur absente",
    "objectif": "Compter les nœuds regardés par une recherche dans un ABR.",
    "enonce": [
-    "On cherche la valeur 7 (la « clé », disent les sujets) dans cet ABR, en partant de la racine.",
-    "Combien de nœuds faut-il regarder pour savoir que 7 est absent ?"
+    "On cherche la valeur 20 (la « clé », disent les sujets) dans cet ABR, en partant de la racine.",
+    "Combien de nœuds faut-il regarder pour savoir que 20 est absent ?"
    ],
    "schema": {
     "type": "svg",
@@ -752,21 +752,21 @@
    },
    "options": [
     {
-     "texte": "3 : 12, 5 et 9.",
+     "texte": "2 : 12 et 18.",
      "juste": true,
-     "feedback": "Oui : 7 < 12, à gauche ; 7 > 5, à droite ; 7 < 9, à gauche : la place est vide, 7 est absent. Grâce à l'ordre, on suit une seule branche."
+     "feedback": "Oui : 20 > 12, à droite ; 20 > 18, à droite : la place est vide, 20 est absent. Grâce à l'ordre, on suit une seule branche."
     },
     {
      "texte": "6 : tous les nœuds.",
      "feedback": "Dans un arbre quelconque, il faudrait tout regarder. Ici, l'ordre aide : à chaque nœud, on sait de quel côté descendre."
     },
     {
-     "texte": "2 : 12 et 5.",
-     "feedback": "Après 5, on ne sait pas encore : 7 > 5 envoie d'un côté où il reste un nœud. On descend jusqu'à une place vide."
+     "texte": "1 : la racine 12.",
+     "feedback": "La racine ne suffit pas : 20 > 12 envoie d'un côté où il reste des nœuds. On descend jusqu'à une place vide."
     },
     {
-     "texte": "4 : 12, 5, 2 et 9.",
-     "feedback": "2 est à gauche de 5, donc plus petit que 5, donc plus petit que 7 : inutile d'y aller. On suit une seule branche."
+     "texte": "3 : 12, 18 et 15.",
+     "feedback": "15 est à gauche de 18, donc plus petit que 18, donc plus petit que 20 : inutile d'y aller. On suit une seule branche."
     }
    ],
    "explication": "Dans un ABR, une recherche suit une seule branche : la suite au cours-quiz « Arbres binaires de recherche ».",
@@ -784,9 +784,9 @@
       "    if v < a.valeur:",
       "        return rechercher(a.gauche, v)",
       "    return rechercher(a.droit, v)",
-      "print(rechercher(abr, 7), vus)"
+      "print(rechercher(abr, 20), vus)"
      ],
-     "sortie": "False [12, 5, 9]"
+     "sortie": "False [12, 18]"
     }
    ]
   },
