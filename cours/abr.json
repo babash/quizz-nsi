@@ -334,7 +334,7 @@
   {
    "type": "question",
    "id": "q05",
-   "nom": "[Erreur] Chercher une clé absente",
+   "nom": "[Erreur] Oublier l'arbre vide",
    "objectif": "Relier une erreur `AttributeError` au cas de l'arbre vide oublié.",
    "enonce": [
     "`abr` est l'ABR (12, 5, 18, 2, 9, 15). Cette version de la recherche affiche `True` pour 9, puis s'arrête sur l'erreur affichée sous le code (« None n'a pas d'attribut valeur »).",

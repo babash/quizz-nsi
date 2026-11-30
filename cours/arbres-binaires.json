@@ -12,7 +12,6 @@
  "duree_minutes": 15,
  "sources": [
   "Fiche de révision « Les arbres binaires » (FichesNSI)",
-  "TP Linux de première (arborescence du dossier personnel)",
   "Bac 2022, métropole, jour 2 (sujet 22-NSIJ2ME1), exercice 1 : la convention de hauteur citée en question 4"
  ],
  "criteres": [
@@ -21,7 +20,7 @@
   "Niveau 3 : je déroule une fonction récursive sur un petit arbre et j'y trouve une erreur."
  ],
  "conventions": [
-  "La hauteur compte les arêtes : un nœud seul a une hauteur 0, l'arbre vide −1. Beaucoup de sujets comptent les nœuds (nœud seul : 1) : lire la convention de l'énoncé.",
+  "La hauteur compte les arêtes : un arbre réduit à un nœud a une hauteur 0, l'arbre vide −1. Beaucoup de sujets comptent les nœuds (un arbre réduit à un nœud : 1) : lire la convention de l'énoncé.",
   "Sur un dessin, l'enfant gauche est toujours à gauche, même s'il est seul."
  ],
  "prelude_python": [
@@ -31,7 +30,14 @@
   "                 d=None):",
   "        self.valeur = v",
   "        self.gauche = g",
-  "        self.droit = d"
+  "        self.droit = d",
+  "",
+  "def hauteur(a):",
+  "    if a is None:",
+  "        return -1",
+  "    g = hauteur(a.gauche)",
+  "    d = hauteur(a.droit)",
+  "    return 1 + max(g, d)"
  ],
  "diapositives": [
   {
@@ -43,57 +49,70 @@
   },
   {
    "type": "classe",
-   "question": "Combien de fichiers en tout dans `devoirs` ?",
+   "question": "Le tournoi de foot inter-classes : qui a gagné ?",
    "texte": [
-    "Une arborescence du TP Linux : un dossier contient des fichiers… et d'autres dossiers."
+    "Chaque match oppose les gagnantes de deux demi-tournois."
    ],
    "pistes": [
-    "Et chaque sous-dossier pose la même question, en plus petit."
+    "Un tournoi : une équipe seule, ou deux demi-tournois et une finale."
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 326 196\" width=\"326\" height=\"196\" role=\"img\" aria-label=\"Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.\"><title>Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.</title><line x1=\"160\" y1=\"36\" x2=\"62\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"168\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"272\" y2=\"60\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"40\" y2=\"110\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"124\" y2=\"110\" class=\"trait\"/><line x1=\"168\" y1=\"86\" x2=\"208\" y2=\"110\" class=\"trait\"/><line x1=\"124\" y1=\"136\" x2=\"124\" y2=\"160\" class=\"trait\"/><rect x=\"115.2\" y=\"10\" width=\"89.6\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"160\" y=\"28\" text-anchor=\"middle\" class=\"val\">devoirs/</text><rect x=\"35.6\" y=\"60\" width=\"52.8\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"62\" y=\"78\" text-anchor=\"middle\" class=\"val\">nsi/</text><rect x=\"132.4\" y=\"60\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"168\" y=\"78\" text-anchor=\"middle\" class=\"val\">maths/</text><rect x=\"222.6\" y=\"60\" width=\"98.8\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"272\" y=\"78\" text-anchor=\"middle\" class=\"val\">notes.txt</text><rect x=\"4.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"40\" y=\"128\" text-anchor=\"middle\" class=\"val\">tp1.py</text><rect x=\"88.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"124\" y=\"128\" text-anchor=\"middle\" class=\"val\">linux/</text><rect x=\"172.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"208\" y=\"128\" text-anchor=\"middle\" class=\"val\">dm.pdf</text><rect x=\"83.8\" y=\"160\" width=\"80.4\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"124\" y=\"178\" text-anchor=\"middle\" class=\"val\">cmd.txt</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 330 174\" width=\"429\" height=\"226.2\" role=\"img\" aria-label=\"Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.\"><title>Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.</title><line x1=\"165\" y1=\"42\" x2=\"82.5\" y2=\"74\" class=\"trait\"/><line x1=\"165\" y1=\"42\" x2=\"247.5\" y2=\"74\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"41.2\" y2=\"136\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"123.8\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"206.2\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"288.8\" y2=\"136\" class=\"trait\"/><rect x=\"128\" y=\"12\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"165\" y=\"32\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"45.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"82.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"210.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"247.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">Tle 1</text><rect x=\"4.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"41.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 1</text><rect x=\"86.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"123.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"169.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"206.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">1re 2</text><rect x=\"251.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"288.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">Tle 1</text></svg>"
    }
   },
   {
    "type": "question",
    "id": "q01",
-   "nom": "[Récursivité] Compter les fichiers d'un dossier",
-   "objectif": "Reconnaître une méthode récursive : le même problème, posé sur chaque partie plus petite.",
+   "nom": "[Arbres] Lire un tournoi",
+   "objectif": "Lire un tournoi dessiné comme un arbre.",
    "enonce": [
-    "On veut compter tous les fichiers du dossier `devoirs`, sous-dossiers compris (les dossiers finissent par `/`).",
-    "Quelle méthode marche pour n'importe quel dossier ?"
+    "Chaque case reliée à deux cases du dessous est un match ; on y écrit l'équipe gagnante.",
+    "Combien de matchs ont été joués ?"
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 326 196\" width=\"326\" height=\"196\" role=\"img\" aria-label=\"Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.\"><title>Arborescence du dossier devoirs : il contient les dossiers nsi et maths et le fichier notes.txt ; nsi contient le fichier tp1.py et le dossier linux, qui contient cmd.txt ; maths contient dm.pdf. Les noms de dossiers finissent par une barre oblique.</title><line x1=\"160\" y1=\"36\" x2=\"62\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"168\" y2=\"60\" class=\"trait\"/><line x1=\"160\" y1=\"36\" x2=\"272\" y2=\"60\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"40\" y2=\"110\" class=\"trait\"/><line x1=\"62\" y1=\"86\" x2=\"124\" y2=\"110\" class=\"trait\"/><line x1=\"168\" y1=\"86\" x2=\"208\" y2=\"110\" class=\"trait\"/><line x1=\"124\" y1=\"136\" x2=\"124\" y2=\"160\" class=\"trait\"/><rect x=\"115.2\" y=\"10\" width=\"89.6\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"160\" y=\"28\" text-anchor=\"middle\" class=\"val\">devoirs/</text><rect x=\"35.6\" y=\"60\" width=\"52.8\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"62\" y=\"78\" text-anchor=\"middle\" class=\"val\">nsi/</text><rect x=\"132.4\" y=\"60\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"168\" y=\"78\" text-anchor=\"middle\" class=\"val\">maths/</text><rect x=\"222.6\" y=\"60\" width=\"98.8\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"272\" y=\"78\" text-anchor=\"middle\" class=\"val\">notes.txt</text><rect x=\"4.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"40\" y=\"128\" text-anchor=\"middle\" class=\"val\">tp1.py</text><rect x=\"88.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case sommet\"/><text x=\"124\" y=\"128\" text-anchor=\"middle\" class=\"val\">linux/</text><rect x=\"172.4\" y=\"110\" width=\"71.2\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"208\" y=\"128\" text-anchor=\"middle\" class=\"val\">dm.pdf</text><rect x=\"83.8\" y=\"160\" width=\"80.4\" height=\"26\" rx=\"6\" class=\"case\"/><text x=\"124\" y=\"178\" text-anchor=\"middle\" class=\"val\">cmd.txt</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 330 174\" width=\"429\" height=\"226.2\" role=\"img\" aria-label=\"Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.\"><title>Tournoi de foot entre quatre classes, dessiné comme un arbre : en bas, les équipes 2de 1, 2de 4, 1re 2 et Tle 1. Au-dessus, deux matchs : 2de 4 bat 2de 1, Tle 1 bat 1re 2. En haut, la finale : 2de 4 bat Tle 1. Les cases des matchs sont encadrées en couleur.</title><line x1=\"165\" y1=\"42\" x2=\"82.5\" y2=\"74\" class=\"trait\"/><line x1=\"165\" y1=\"42\" x2=\"247.5\" y2=\"74\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"41.2\" y2=\"136\" class=\"trait\"/><line x1=\"82.5\" y1=\"104\" x2=\"123.8\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"206.2\" y2=\"136\" class=\"trait\"/><line x1=\"247.5\" y1=\"104\" x2=\"288.8\" y2=\"136\" class=\"trait\"/><rect x=\"128\" y=\"12\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"165\" y=\"32\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"45.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"82.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"210.5\" y=\"74\" width=\"74\" height=\"30\" rx=\"6\" class=\"case sommet\"/><text x=\"247.5\" y=\"94\" text-anchor=\"middle\" class=\"val\">Tle 1</text><rect x=\"4.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"41.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 1</text><rect x=\"86.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"123.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">2de 4</text><rect x=\"169.2\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"206.2\" y=\"156\" text-anchor=\"middle\" class=\"val\">1re 2</text><rect x=\"251.8\" y=\"136\" width=\"74\" height=\"30\" rx=\"6\" class=\"case\"/><text x=\"288.8\" y=\"156\" text-anchor=\"middle\" class=\"val\">Tle 1</text></svg>"
    },
    "options": [
     {
-     "texte": "Compter les noms qu'affiche la commande `ls devoirs`.",
-     "feedback": "`ls devoirs` n'affiche que le premier niveau : `maths`, `notes.txt` et `nsi`. Les fichiers rangés plus bas, comme `tp1.py` ou `dm.pdf`, seraient oubliés."
+     "texte": "2",
+     "feedback": "Tu as compté les matchs du milieu. La case du haut, reliée à deux cases elle aussi, est un match : la finale."
     },
     {
-     "texte": "Descendre dans le premier sous-dossier jusqu'au bout, en comptant les fichiers trouvés en chemin.",
-     "feedback": "Tu suis une seule branche : tu trouves `tp1.py` et `cmd.txt`, mais ni `dm.pdf` ni `notes.txt`. Il faut explorer chaque sous-dossier, pas seulement le plus profond."
-    },
-    {
-     "texte": "Compter les fichiers posés dans `devoirs`, puis ajouter le compte de chaque sous-dossier, fait de la même façon.",
+     "texte": "3",
      "juste": true,
-     "feedback": "Oui. Chaque sous-dossier pose la même question, en plus petit : c'est une méthode récursive. Ici : 1 (`notes.txt`) + 2 (dans `nsi/`) + 1 (dans `maths/`) = 4 fichiers."
+     "feedback": "Oui : 3 cases ont deux cases en dessous. On peut le voir récursivement : les matchs du demi-tournoi gauche (1), ceux du droit (1), plus la finale (1)."
     },
     {
-     "texte": "Ajouter le compte de chaque sous-dossier, fait de la même façon, sans rien d'autre.",
-     "feedback": "Presque : tu oublies les fichiers posés directement dans `devoirs`, comme `notes.txt`. Sur un arbre, c'est oublier de compter la racine : le « 1 + » de la taille."
+     "texte": "4",
+     "feedback": "4, c'est le nombre d'équipes, les cases du bas. Un match se repère à ses deux cases du dessous."
+    },
+    {
+     "texte": "7",
+     "feedback": "7, c'est le nombre de toutes les cases. Les cases du bas sont des équipes, pas des matchs."
     }
    ],
-   "explication": "Une méthode récursive résout le même problème sur chaque partie plus petite, puis combine les résultats.",
-   "note_verification": "Compté sur le dessin : 4 fichiers (notes.txt, tp1.py, cmd.txt, dm.pdf) ; `ls devoirs` affiche maths, notes.txt et nsi (ordre alphabétique). Arborescence et commande `ls` : TP Linux de première du site (chemin /home/eleve/devoirs/nsi)."
+   "explication": "Un tournoi est une équipe seule, ou deux demi-tournois et une finale : un arbre binaire, défini à partir de plus petits arbres.",
+   "verifications": [
+    {
+     "code": [
+      "t = Noeud('2de 4', Noeud('2de 4', Noeud('2de 1'), Noeud('2de 4')),",
+      "          Noeud('Tle 1', Noeud('1re 2'), Noeud('Tle 1')))",
+      "def matchs(a):",
+      "    if a is None or a.gauche is None:",
+      "        return 0",
+      "    return matchs(a.gauche) + matchs(a.droit) + 1",
+      "print(matchs(t))"
+     ],
+     "sortie": "3"
+    }
+   ]
   },
   {
    "type": "notion",
    "titre": "Un arbre binaire",
-   "surtitre": "La définition, récursive",
+   "surtitre": "La définition, récursive, comme le tournoi",
    "texte": [
     "Un ==arbre binaire== est ==vide==, ou un ==nœud== qui a une valeur et deux sous-arbres, gauche et droit : eux-mêmes des arbres binaires."
    ],
@@ -109,12 +128,12 @@
    "nom": "[Vocabulaire] Trouver les feuilles",
    "objectif": "Repérer les feuilles d'un arbre binaire.",
    "enonce": [
-    "Une ==feuille== est un nœud sans enfant.",
+    "Une ==feuille== est un nœud sans enfant (certains sujets disent « sans fils »).",
     "Quelles sont les feuilles de l'arbre A, dessiné ci-dessous ?"
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 300 206\" width=\"300\" height=\"206\" role=\"img\" aria-label=\"Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F.\"><title>Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F.</title><line x1=\"150\" y1=\"22\" x2=\"75\" y2=\"76\" class=\"trait\"/><line x1=\"75\" y1=\"76\" x2=\"37.5\" y2=\"130\" class=\"trait\"/><line x1=\"75\" y1=\"76\" x2=\"112.5\" y2=\"130\" class=\"trait\"/><line x1=\"112.5\" y1=\"130\" x2=\"93.8\" y2=\"184\" class=\"trait\"/><line x1=\"150\" y1=\"22\" x2=\"225\" y2=\"76\" class=\"trait\"/><line x1=\"225\" y1=\"76\" x2=\"262.5\" y2=\"130\" class=\"trait\"/><circle cx=\"150\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"150\" y=\"27\" text-anchor=\"middle\" class=\"val\">A</text><circle cx=\"75\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"75\" y=\"81\" text-anchor=\"middle\" class=\"val\">B</text><circle cx=\"37.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"37.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">D</text><circle cx=\"112.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"112.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">E</text><circle cx=\"93.8\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"93.8\" y=\"189\" text-anchor=\"middle\" class=\"val\">G</text><circle cx=\"225\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"225\" y=\"81\" text-anchor=\"middle\" class=\"val\">C</text><circle cx=\"262.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"262.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">F</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 300 206\" width=\"336\" height=\"230.7\" role=\"img\" aria-label=\"Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F.\"><title>Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F.</title><line x1=\"150\" y1=\"22\" x2=\"75\" y2=\"76\" class=\"trait\"/><line x1=\"75\" y1=\"76\" x2=\"37.5\" y2=\"130\" class=\"trait\"/><line x1=\"75\" y1=\"76\" x2=\"112.5\" y2=\"130\" class=\"trait\"/><line x1=\"112.5\" y1=\"130\" x2=\"93.8\" y2=\"184\" class=\"trait\"/><line x1=\"150\" y1=\"22\" x2=\"225\" y2=\"76\" class=\"trait\"/><line x1=\"225\" y1=\"76\" x2=\"262.5\" y2=\"130\" class=\"trait\"/><circle cx=\"150\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"150\" y=\"27\" text-anchor=\"middle\" class=\"val\">A</text><circle cx=\"75\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"75\" y=\"81\" text-anchor=\"middle\" class=\"val\">B</text><circle cx=\"37.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"37.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">D</text><circle cx=\"112.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"112.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">E</text><circle cx=\"93.8\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"93.8\" y=\"189\" text-anchor=\"middle\" class=\"val\">G</text><circle cx=\"225\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"225\" y=\"81\" text-anchor=\"middle\" class=\"val\">C</text><circle cx=\"262.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"262.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">F</text></svg>"
    },
    "options": [
     {
@@ -123,11 +142,11 @@
     },
     {
      "texte": "G",
-     "feedback": "G est bien une feuille, mais pas la seule : une feuille n'est pas forcément tout en bas. D et F n'ont pas d'enfant non plus."
+     "feedback": "G est bien une feuille, mais pas la seule : une feuille n'est pas forcément tout en bas. Cherche tous les nœuds sans enfant."
     },
     {
      "texte": "D, E et F",
-     "feedback": "E est sur la même ligne que D et F, mais E a un enfant, G : ce n'est pas une feuille. Une feuille n'a aucun enfant."
+     "feedback": "E est sur la même ligne que D et F, mais E a un enfant : ce n'est pas une feuille. Une feuille n'a aucun enfant."
     },
     {
      "texte": "D, G et F",
@@ -157,11 +176,11 @@
    "titre": "Taille et hauteur",
    "texte": [
     "==Taille== : le nombre de nœuds.",
-    "==Hauteur== : le nombre d'arêtes du plus long chemin de la racine à une feuille ; un nœud seul : 0."
+    "==Hauteur== : les arêtes du plus long chemin de la racine à une feuille ; un arbre réduit à un nœud : 0."
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 300 210\" width=\"300\" height=\"210\" role=\"img\" aria-label=\"Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F. Taille 7 : il a 7 nœuds. Hauteur 3 : le plus long chemin, A, B, E, G, a 3 arêtes, numérotées 1, 2 et 3.\"><title>Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F. Taille 7 : il a 7 nœuds. Hauteur 3 : le plus long chemin, A, B, E, G, a 3 arêtes, numérotées 1, 2 et 3.</title><line x1=\"150\" y1=\"22\" x2=\"75\" y2=\"76\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"75\" y1=\"76\" x2=\"37.5\" y2=\"130\" class=\"trait\"/><line x1=\"75\" y1=\"76\" x2=\"112.5\" y2=\"130\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"112.5\" y1=\"130\" x2=\"93.8\" y2=\"184\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"150\" y1=\"22\" x2=\"225\" y2=\"76\" class=\"trait\"/><line x1=\"225\" y1=\"76\" x2=\"262.5\" y2=\"130\" class=\"trait\"/><circle cx=\"150\" cy=\"22\" r=\"16\" class=\"case sommet\"/><text x=\"150\" y=\"27\" text-anchor=\"middle\" class=\"val\">A</text><circle cx=\"75\" cy=\"76\" r=\"16\" class=\"case sommet\"/><text x=\"75\" y=\"81\" text-anchor=\"middle\" class=\"val\">B</text><circle cx=\"37.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"37.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">D</text><circle cx=\"112.5\" cy=\"130\" r=\"16\" class=\"case sommet\"/><text x=\"112.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">E</text><circle cx=\"93.8\" cy=\"184\" r=\"16\" class=\"case sommet\"/><text x=\"93.8\" y=\"189\" text-anchor=\"middle\" class=\"val\">G</text><circle cx=\"225\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"225\" y=\"81\" text-anchor=\"middle\" class=\"val\">C</text><circle cx=\"262.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"262.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">F</text><text x=\"122.5\" y=\"51\" text-anchor=\"start\" class=\"etiq\">1</text><text x=\"103.8\" y=\"105\" text-anchor=\"start\" class=\"etiq\">2</text><text x=\"113.1\" y=\"159\" text-anchor=\"start\" class=\"etiq\">3</text><text x=\"296\" y=\"174\" text-anchor=\"end\">taille 7</text><text x=\"296\" y=\"196\" text-anchor=\"end\">hauteur 3</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 300 210\" width=\"300\" height=\"210\" role=\"img\" aria-label=\"Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F. Taille 7 : il a 7 nœuds. Hauteur 3 : le plus long chemin, A, B, E, G, a 3 arêtes, numérotées 1, 2 et 3.\"><title>Arbre binaire A : A a pour enfant gauche B et pour enfant droit C ; B a pour enfants D et E ; E a seulement un enfant gauche, G ; C a seulement un enfant droit, F. Taille 7 : il a 7 nœuds. Hauteur 3 : le plus long chemin, A, B, E, G, a 3 arêtes, numérotées 1, 2 et 3.</title><line x1=\"150\" y1=\"22\" x2=\"75\" y2=\"76\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"75\" y1=\"76\" x2=\"37.5\" y2=\"130\" class=\"trait\"/><line x1=\"75\" y1=\"76\" x2=\"112.5\" y2=\"130\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"112.5\" y1=\"130\" x2=\"93.8\" y2=\"184\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"150\" y1=\"22\" x2=\"225\" y2=\"76\" class=\"trait\"/><line x1=\"225\" y1=\"76\" x2=\"262.5\" y2=\"130\" class=\"trait\"/><circle cx=\"150\" cy=\"22\" r=\"16\" class=\"case sommet\"/><text x=\"150\" y=\"27\" text-anchor=\"middle\" class=\"val\">A</text><circle cx=\"75\" cy=\"76\" r=\"16\" class=\"case sommet\"/><text x=\"75\" y=\"81\" text-anchor=\"middle\" class=\"val\">B</text><circle cx=\"37.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"37.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">D</text><circle cx=\"112.5\" cy=\"130\" r=\"16\" class=\"case sommet\"/><text x=\"112.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">E</text><circle cx=\"93.8\" cy=\"184\" r=\"16\" class=\"case sommet\"/><text x=\"93.8\" y=\"189\" text-anchor=\"middle\" class=\"val\">G</text><circle cx=\"225\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"225\" y=\"81\" text-anchor=\"middle\" class=\"val\">C</text><circle cx=\"262.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"262.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">F</text><text x=\"102.5\" y=\"43\" text-anchor=\"end\" class=\"etiq\">1</text><text x=\"103.8\" y=\"97\" text-anchor=\"start\" class=\"etiq\">2</text><text x=\"93.1\" y=\"151\" text-anchor=\"end\" class=\"etiq\">3</text><text x=\"296\" y=\"174\" text-anchor=\"end\">taille 7</text><text x=\"296\" y=\"196\" text-anchor=\"end\">hauteur 3</text></svg>"
    },
    "vocabulaire": "taille = size ; hauteur = height ; arête = edge"
   },
@@ -171,12 +190,12 @@
    "nom": "[Mesures] Taille et hauteur",
    "objectif": "Calculer la taille et la hauteur d'un arbre binaire.",
    "enonce": [
-    "On considère l'arbre de racine 7 ci-dessous. Convention du cours : un nœud seul a une hauteur 0.",
+    "On considère l'arbre de racine 7 ci-dessous. Convention du cours : un arbre réduit à un nœud a une hauteur 0.",
     "Quelles sont sa taille et sa hauteur ?"
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 260 206\" width=\"260\" height=\"206\" role=\"img\" aria-label=\"Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.\"><title>Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.</title><line x1=\"130\" y1=\"22\" x2=\"65\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"32.5\" y2=\"130\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"97.5\" y2=\"130\" class=\"trait\"/><line x1=\"97.5\" y1=\"130\" x2=\"81.2\" y2=\"184\" class=\"trait\"/><line x1=\"130\" y1=\"22\" x2=\"195\" y2=\"76\" class=\"trait\"/><circle cx=\"130\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"130\" y=\"27\" text-anchor=\"middle\" class=\"val\">7</text><circle cx=\"65\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"32.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"97.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"81.2\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"81.2\" y=\"189\" text-anchor=\"middle\" class=\"val\">4</text><circle cx=\"195\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"195\" y=\"81\" text-anchor=\"middle\" class=\"val\">9</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 260 206\" width=\"291.2\" height=\"230.7\" role=\"img\" aria-label=\"Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.\"><title>Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.</title><line x1=\"130\" y1=\"22\" x2=\"65\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"32.5\" y2=\"130\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"97.5\" y2=\"130\" class=\"trait\"/><line x1=\"97.5\" y1=\"130\" x2=\"81.2\" y2=\"184\" class=\"trait\"/><line x1=\"130\" y1=\"22\" x2=\"195\" y2=\"76\" class=\"trait\"/><circle cx=\"130\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"130\" y=\"27\" text-anchor=\"middle\" class=\"val\">7</text><circle cx=\"65\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"32.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"97.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"81.2\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"81.2\" y=\"189\" text-anchor=\"middle\" class=\"val\">4</text><circle cx=\"195\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"195\" y=\"81\" text-anchor=\"middle\" class=\"val\">9</text></svg>"
    },
    "options": [
     {
@@ -186,18 +205,18 @@
     },
     {
      "texte": "Taille 6, hauteur 4.",
-     "feedback": "Tu as compté les nœuds du chemin 7 → 3 → 5 → 4. Avec la convention du cours, on compte ses arêtes : 3."
+     "feedback": "La taille est juste. Pour la hauteur, tu as compté les nœuds du plus long chemin ; la convention du cours compte ses arêtes."
     },
     {
      "texte": "Taille 3, hauteur 6.",
-     "feedback": "Tu as inversé : la taille compte tous les nœuds (6), la hauteur mesure le plus long chemin (3 arêtes)."
+     "feedback": "Tu as inversé les deux : la taille compte tous les nœuds, la hauteur mesure seulement le plus long chemin."
     },
     {
      "texte": "Taille 5, hauteur 3.",
-     "feedback": "La racine compte aussi dans la taille : 7, 3, 9, 1, 5 et 4 font 6 nœuds."
+     "feedback": "La hauteur est juste. Pour la taille, il manque un nœud : la racine compte aussi."
     }
    ],
-   "explication": "Taille : on compte les nœuds. Hauteur : on compte les arêtes du plus long chemin.",
+   "explication": "Taille : on compte les nœuds. Hauteur : on compte les arêtes du plus long chemin. Remarque : cet arbre est rangé, plus petit à gauche de chaque nœud, plus grand à droite ; on y reviendra.",
    "verifications": [
     {
      "code": [
@@ -217,6 +236,34 @@
       "print(taille(t7), hauteur(t7))"
      ],
      "sortie": "6 3"
+    },
+    {
+     "code": [
+      "t7 = Noeud(7, Noeud(3, Noeud(1), Noeud(5, Noeud(4))), Noeud(9))",
+      "def prefixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return [a.valeur] + prefixe(a.gauche) + prefixe(a.droit)",
+      "def infixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return infixe(a.gauche) + [a.valeur] + infixe(a.droit)",
+      "def suffixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return suffixe(a.gauche) + suffixe(a.droit) + [a.valeur]",
+      "def largeur(a):",
+      "    file, res = [a], []",
+      "    while file:",
+      "        n = file.pop(0)",
+      "        if n is not None:",
+      "            res.append(n.valeur)",
+      "            file.append(n.gauche)",
+      "            file.append(n.droit)",
+      "    return res",
+      "print(*infixe(t7))"
+     ],
+     "sortie": "1 3 4 5 7 9"
     }
    ]
   },
@@ -231,16 +278,16 @@
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 260 206\" width=\"260\" height=\"206\" role=\"img\" aria-label=\"Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.\"><title>Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.</title><line x1=\"130\" y1=\"22\" x2=\"65\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"32.5\" y2=\"130\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"97.5\" y2=\"130\" class=\"trait\"/><line x1=\"97.5\" y1=\"130\" x2=\"81.2\" y2=\"184\" class=\"trait\"/><line x1=\"130\" y1=\"22\" x2=\"195\" y2=\"76\" class=\"trait\"/><circle cx=\"130\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"130\" y=\"27\" text-anchor=\"middle\" class=\"val\">7</text><circle cx=\"65\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"32.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"97.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"81.2\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"81.2\" y=\"189\" text-anchor=\"middle\" class=\"val\">4</text><circle cx=\"195\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"195\" y=\"81\" text-anchor=\"middle\" class=\"val\">9</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 260 206\" width=\"291.2\" height=\"230.7\" role=\"img\" aria-label=\"Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.\"><title>Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.</title><line x1=\"130\" y1=\"22\" x2=\"65\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"32.5\" y2=\"130\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"97.5\" y2=\"130\" class=\"trait\"/><line x1=\"97.5\" y1=\"130\" x2=\"81.2\" y2=\"184\" class=\"trait\"/><line x1=\"130\" y1=\"22\" x2=\"195\" y2=\"76\" class=\"trait\"/><circle cx=\"130\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"130\" y=\"27\" text-anchor=\"middle\" class=\"val\">7</text><circle cx=\"65\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"32.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"97.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"81.2\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"81.2\" y=\"189\" text-anchor=\"middle\" class=\"val\">4</text><circle cx=\"195\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"195\" y=\"81\" text-anchor=\"middle\" class=\"val\">9</text></svg>"
    },
    "options": [
     {
      "texte": "2",
-     "feedback": "Avec cette convention, les hauteurs sont plus grandes d'un, pas plus petites : un nœud seul vaut 1 au lieu de 0. Ici, 3 + 1 = 4."
+     "feedback": "Avec cette convention, les hauteurs sont plus grandes d'un, pas plus petites : un nœud seul vaut 1 au lieu de 0."
     },
     {
      "texte": "3",
-     "feedback": "3, c'est la hauteur avec la convention du cours, qui compte les arêtes. Ce sujet compte les nœuds du plus long chemin : 7, 3, 5, 4."
+     "feedback": "3, c'est la hauteur avec la convention du cours, qui compte les arêtes. Ce sujet compte les nœuds du plus long chemin."
     },
     {
      "texte": "4",
@@ -252,7 +299,7 @@
      "feedback": "6, c'est la taille : le nombre de tous les nœuds. La hauteur ne regarde que le plus long chemin."
     }
    ],
-   "explication": "La hauteur dépend d'une convention (nœud seul : 0 ou 1) : on lit celle de l'énoncé.",
+   "explication": "La hauteur dépend d'une convention (un arbre réduit à un nœud : 0 ou 1) : on lit celle de l'énoncé.",
    "verifications": [
     {
      "code": [
@@ -274,7 +321,7 @@
    "surtitre": "Le code suit la définition",
    "texte": [
     "Une valeur et deux sous-arbres ; `None` est l'==arbre vide==.",
-    "Certains sujets nomment la même classe `ArbreBinaire`."
+    "Le TD type bac de la séquence nomme la même classe `ArbreBinaire`."
    ],
    "code": [
     "class Noeud:",
@@ -290,7 +337,7 @@
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 130 98\" width=\"130\" height=\"98\" role=\"img\" aria-label=\"Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.\"><title>Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.</title><line x1=\"65\" y1=\"22\" x2=\"32.5\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"22\" x2=\"97.5\" y2=\"76\" class=\"trait\"/><circle cx=\"65\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"27\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"32.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"97.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">8</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 130 98\" width=\"260\" height=\"196\" role=\"img\" aria-label=\"Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.\"><title>Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.</title><line x1=\"65\" y1=\"22\" x2=\"32.5\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"22\" x2=\"97.5\" y2=\"76\" class=\"trait\"/><circle cx=\"65\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"27\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"32.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"97.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">8</text></svg>"
    }
   },
   {
@@ -299,12 +346,12 @@
    "nom": "[Python] Construire un arbre",
    "objectif": "Écrire en Python un arbre binaire dessiné.",
    "enonce": [
-    "On utilise la classe `Noeud` de l'écran précédent : `Noeud(valeur, gauche, droit)`.",
+    "On utilise la classe `Noeud(valeur, gauche, droit)` ; `None` est l'arbre vide.",
     "Quelle expression construit l'arbre dessiné ?"
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 200 152\" width=\"200\" height=\"152\" role=\"img\" aria-label=\"Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8 ; 3 a seulement un enfant gauche, 1.\"><title>Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8 ; 3 a seulement un enfant gauche, 1.</title><line x1=\"100\" y1=\"22\" x2=\"50\" y2=\"76\" class=\"trait\"/><line x1=\"50\" y1=\"76\" x2=\"25\" y2=\"130\" class=\"trait\"/><line x1=\"100\" y1=\"22\" x2=\"150\" y2=\"76\" class=\"trait\"/><circle cx=\"100\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"100\" y=\"27\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"50\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"50\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"25\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"25\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"150\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"150\" y=\"81\" text-anchor=\"middle\" class=\"val\">8</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 200 152\" width=\"302\" height=\"229.5\" role=\"img\" aria-label=\"Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8 ; 3 a seulement un enfant gauche, 1.\"><title>Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8 ; 3 a seulement un enfant gauche, 1.</title><line x1=\"100\" y1=\"22\" x2=\"50\" y2=\"76\" class=\"trait\"/><line x1=\"50\" y1=\"76\" x2=\"25\" y2=\"130\" class=\"trait\"/><line x1=\"100\" y1=\"22\" x2=\"150\" y2=\"76\" class=\"trait\"/><circle cx=\"100\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"100\" y=\"27\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"50\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"50\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"25\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"25\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"150\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"150\" y=\"81\" text-anchor=\"middle\" class=\"val\">8</text></svg>"
    },
    "options": [
     {
@@ -318,11 +365,11 @@
     },
     {
      "texte": "`Noeud(5, Noeud(8), Noeud(3, Noeud(1)))`",
-     "feedback": "Tu as échangé les deux côtés : le premier sous-arbre donné est le gauche. Sur le dessin, 3 est à gauche."
+     "feedback": "Tu as échangé les deux côtés : le premier sous-arbre donné est le gauche. Regarde de quel côté est 3 sur le dessin."
     },
     {
      "texte": "`Noeud(5, Noeud(3), Noeud(1), Noeud(8))`",
-     "feedback": "Un nœud n'a que deux sous-arbres : 1 est l'enfant de 3, il s'écrit donc dans `Noeud(3, …)`. Python refuse d'ailleurs cet appel : il a trop de valeurs."
+     "feedback": "Un nœud n'a que deux sous-arbres : 1 n'est pas un enfant de 5. Python refuse d'ailleurs cet appel : il a trop de valeurs."
     }
    ],
    "explication": "`Noeud(valeur, gauche, droit)` : la valeur, puis le sous-arbre gauche, puis le droit.",
@@ -365,8 +412,8 @@
    "titre": "Une fonction suit la définition",
    "surtitre": "La récursivité",
    "texte": [
-    "Arbre vide : 0 nœud, c'est le ==cas de base==.",
-    "Sinon : 1 pour la racine, plus la taille de ==chaque sous-arbre== (deux ==appels récursifs==)."
+    "Arbre vide : le ==cas de base== (0 nœud). Sinon, un ==appel récursif== par sous-arbre, puis `1 + g + d`.",
+    "La hauteur suit le même plan : −1, puis `1 + max(g, d)`."
    ],
    "code": [
     "def taille(a):",
@@ -384,7 +431,7 @@
    "nom": "[Récursivité] Compter les appels de `taille`",
    "objectif": "Dérouler les appels récursifs de `taille` sur un arbre de 3 nœuds.",
    "enonce": [
-    "On exécute `taille(a)` sur l'arbre ci-dessous (5, avec 3 à gauche et 8 à droite).",
+    "On exécute `taille(a)` sur l'arbre dessiné.",
     "Combien d'appels de `taille` sont faits en tout, en comptant le premier ?"
    ],
    "code": [
@@ -393,28 +440,24 @@
     "        return 0",
     "    g = taille(a.gauche)",
     "    d = taille(a.droit)",
-    "    return 1 + g + d",
-    "",
-    "a = Noeud(5, Noeud(3),",
-    "          Noeud(8))",
-    "n = taille(a)"
+    "    return 1 + g + d"
    ],
    "schema": {
     "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 130 98\" width=\"130\" height=\"98\" role=\"img\" aria-label=\"Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.\"><title>Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.</title><line x1=\"65\" y1=\"22\" x2=\"32.5\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"22\" x2=\"97.5\" y2=\"76\" class=\"trait\"/><circle cx=\"65\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"27\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"32.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"97.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">8</text></svg>"
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 130 98\" width=\"260\" height=\"196\" role=\"img\" aria-label=\"Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.\"><title>Arbre binaire de racine 5 : 5 a pour enfant gauche 3 et pour enfant droit 8.</title><line x1=\"65\" y1=\"22\" x2=\"32.5\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"22\" x2=\"97.5\" y2=\"76\" class=\"trait\"/><circle cx=\"65\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"27\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"32.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"97.5\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"81\" text-anchor=\"middle\" class=\"val\">8</text></svg>"
    },
    "options": [
     {
      "texte": "3",
-     "feedback": "Tu as compté un appel par nœud. Mais chaque nœud appelle `taille` sur ses deux sous-arbres, même vides : sous 3 et sous 8, cela fait quatre appels sur `None`."
+     "feedback": "Tu as compté un appel par nœud. Mais chaque nœud appelle aussi `taille` sur ses sous-arbres vides : compte ces appels-là."
     },
     {
      "texte": "4",
-     "feedback": "4, ce sont les appels sur l'arbre vide `None`, ceux du cas de base. Il faut ajouter les 3 appels sur les nœuds 5, 3 et 8."
+     "feedback": "Ce sont les appels sur l'arbre vide `None`, ceux du cas de base. Il manque les appels sur les nœuds eux-mêmes."
     },
     {
      "texte": "6",
-     "feedback": "Tu as compté les appels lancés par les 3 nœuds (deux chacun), mais pas le premier, `taille(a)`. En tout : 1 + 6 = 7."
+     "feedback": "Tu as compté les appels lancés par les nœuds, deux chacun, mais pas le tout premier, `taille(a)`."
     },
     {
      "texte": "7",
@@ -470,7 +513,7 @@
    "verifications": [
     {
      "code": [
-      "print(n)"
+      "print(taille(Noeud(5, Noeud(3), Noeud(8))))"
      ],
      "sortie": "3"
     },
@@ -493,94 +536,11 @@
   {
    "type": "question",
    "id": "q07",
-   "nom": "[Erreur] Oublier l'arbre vide",
-   "objectif": "Relier l'erreur `AttributeError` à un cas de base oublié.",
+   "nom": "[Récursivité] La hauteur d'une feuille",
+   "objectif": "Dérouler `hauteur` sur un arbre d'un seul nœud.",
    "enonce": [
-    "Le programme suivant s'arrête sur l'erreur affichée sous le code (« None n'a pas d'attribut gauche »).",
-    "Quelle est la cause ?"
-   ],
-   "code": [
-    "def taille(a):",
-    "    g = taille(a.gauche)",
-    "    d = taille(a.droit)",
-    "    return 1 + g + d",
-    "",
-    "a = Noeud(5, Noeud(3))",
-    "print(taille(a))"
-   ],
-   "console": [
-    "AttributeError: 'NoneType' object has no attribute 'gauche'"
-   ],
-   "options": [
-    {
-     "texte": "Il manque le cas de base : `if a is None: return 0`.",
-     "juste": true,
-     "feedback": "Oui. Sous la feuille 3, `taille(a.gauche)` est appelé avec `None`, puis `None.gauche` provoque l'erreur. Le cas de base arrête avant."
-    },
-    {
-     "texte": "La classe `Noeud` n'a pas d'attribut `gauche`.",
-     "feedback": "Elle en a un, `self.gauche`. Le message parle de `'NoneType'`, c'est-à-dire de `None` : on a appelé `taille(None)`."
-    },
-    {
-     "texte": "Les appels sont trop nombreux : la pile d'appels déborde.",
-     "feedback": "Une pile qui déborde donne `RecursionError: maximum recursion depth exceeded`. Ici, l'erreur arrive après trois appels seulement."
-    },
-    {
-     "texte": "Il faudrait mettre `0` et pas `None` pour les sous-arbres vides.",
-     "feedback": "`None` est bien l'arbre vide. Avec 0, Python répondrait `AttributeError: 'int' object has no attribute 'gauche'`."
-    }
-   ],
-   "explication": "Une fonction sur un arbre commence toujours par le cas de l'arbre vide.",
-   "verifications": [
-    {
-     "code": [],
-     "erreur": "AttributeError"
-    },
-    {
-     "code": [
-      "def taille(a):",
-      "    if a is None:",
-      "        return 0",
-      "    g = taille(a.gauche)",
-      "    d = taille(a.droit)",
-      "    return 1 + g + d",
-      "print(taille(Noeud(5, Noeud(3))))"
-     ],
-     "sortie": "2",
-     "reprendre_code": false
-    },
-    {
-     "code": [
-      "def f(n):",
-      "    return f(n + 1)",
-      "f(0)"
-     ],
-     "erreur": "RecursionError",
-     "reprendre_code": false
-    },
-    {
-     "code": [
-      "def taille(a):",
-      "    if a is None:",
-      "        return 0",
-      "    g = taille(a.gauche)",
-      "    d = taille(a.droit)",
-      "    return 1 + g + d",
-      "print(taille(Noeud(5, 0)))"
-     ],
-     "erreur": "AttributeError",
-     "reprendre_code": false
-    }
-   ]
-  },
-  {
-   "type": "ligne",
-   "id": "a01",
-   "nom": "[Erreur] Une hauteur calculée comme une taille",
-   "objectif": "Trouver la ligne qui combine mal les résultats des deux appels récursifs.",
-   "enonce": [
-    "Cette fonction doit renvoyer la hauteur (convention du cours : l'arbre vide vaut −1). Pour cet arbre de hauteur 1, elle affiche −1.",
-    "Quelle ligne est fausse ?"
+    "Voici la fonction `hauteur` du cours (l'arbre vide vaut −1).",
+    "Que renvoie `hauteur(Noeud(4))` ?"
    ],
    "code": [
     "def hauteur(a):",
@@ -588,36 +548,97 @@
     "        return -1",
     "    g = hauteur(a.gauche)",
     "    d = hauteur(a.droit)",
-    "    return 1 + g + d",
+    "    return 1 + max(g, d)"
+   ],
+   "options": [
+    {
+     "texte": "−1",
+     "feedback": "−1, c'est l'arbre vide, le cas de base. Ici l'arbre a un nœud : la fonction ne s'arrête pas à la ligne 3, elle continue."
+    },
+    {
+     "texte": "1",
+     "feedback": "Tu as compté le nœud lui-même. Déroule la ligne 6 avec les deux sous-arbres vides : que valent g et d ?"
+    },
+    {
+     "texte": "0",
+     "juste": true,
+     "feedback": "Oui : les deux sous-arbres sont vides, g et d valent −1, donc 1 + max(−1, −1) = 0. Un arbre réduit à un nœud a une hauteur 0."
+    },
+    {
+     "texte": "2",
+     "feedback": "Tu as ajouté 1 pour chaque sous-arbre. La ligne 6 prend le plus grand des deux résultats, pas leur somme."
+    }
+   ],
+   "explication": "`hauteur` : −1 pour l'arbre vide, puis `1 + max(g, d)` : une feuille vaut 0.",
+   "verifications": [
+    {
+     "code": [
+      "print(hauteur(Noeud(4)))"
+     ],
+     "sortie": "0"
+    },
+    {
+     "code": [
+      "t7 = Noeud(7, Noeud(3, Noeud(1), Noeud(5, Noeud(4))), Noeud(9))",
+      "print(hauteur(t7))"
+     ],
+     "sortie": "3"
+    }
+   ]
+  },
+  {
+   "type": "ligne",
+   "id": "a01",
+   "nom": "[Erreur] Une taille qui affiche 2",
+   "objectif": "Trouver la ligne fausse d'une fonction récursive sur un arbre.",
+   "enonce": [
+    "Cette fonction doit renvoyer la taille. Pour cet arbre de 3 nœuds, elle affiche 2.",
+    "Quelle ligne est fausse ?"
+   ],
+   "code": [
+    "def taille(a):",
+    "    if a is None:",
+    "        return 0",
+    "    g = taille(a.gauche)",
+    "    d = taille(a.droit)",
+    "    return 1 + max(g, d)",
     "",
     "a = Noeud(5, Noeud(3),",
     "          Noeud(8))",
-    "print(hauteur(a))"
+    "print(taille(a))"
    ],
    "console": [
-    "-1"
+    "2"
    ],
    "ligne": 6,
-   "correction": "    return 1 + max(g, d)",
-   "feedback": "`1 + g + d` additionne, comme pour la taille. Pour une feuille : 1 + (−1) + (−1) = −1 au lieu de 0. La hauteur suit le plus long des deux sous-arbres : `1 + max(g, d)`.",
-   "feedback_autre": "Cherche plutôt la ligne qui combine les résultats des deux sous-arbres : une hauteur ne s'additionne pas.",
+   "correction": "    return 1 + g + d",
+   "feedback": "`max` garde seulement le plus grand des deux sous-arbres : c'est le calcul de la hauteur. La taille compte les nœuds des deux côtés : `1 + g + d`.",
+   "feedback_autre": "Cherche plutôt la ligne qui combine les résultats des deux sous-arbres : faut-il en garder un seul, ou les deux ?",
    "pieges": {
-    "3": "C'est la convention du cours : l'arbre vide a une hauteur −1. Le −1 affiché vient de la façon de combiner `g` et `d`, deux lignes plus bas.",
-    "8": "L'arbre est bien construit : 5, avec 3 à gauche et 8 à droite. Sa hauteur attendue est 1."
+    "3": "Le cas de base est juste : l'arbre vide a 0 nœud. Le problème vient de la façon de combiner `g` et `d`.",
+    "8": "L'arbre est bien construit : 5, avec 3 à gauche et 8 à droite, soit 3 nœuds.",
+    "9": "Cette ligne finit la construction de l'arbre : 8 est l'enfant droit de 5. L'arbre a bien 3 nœuds."
    },
    "verifications": [
     {
      "code": [],
-     "sortie": "-1"
+     "sortie": "2"
+    },
+    {
+     "code": [
+      "A = Noeud(\"A\", Noeud(\"B\", Noeud(\"D\"), Noeud(\"E\", Noeud(\"G\"))), Noeud(\"C\", None, Noeud(\"F\")))",
+      "print(taille(A))"
+     ],
+     "sortie": "2\n4"
     }
    ],
    "verifications_corrigees": [
     {
      "code": [
       "A = Noeud(\"A\", Noeud(\"B\", Noeud(\"D\"), Noeud(\"E\", Noeud(\"G\"))), Noeud(\"C\", None, Noeud(\"F\")))",
-      "print(hauteur(A))"
+      "print(taille(A))"
      ],
-     "sortie": "1\n3"
+     "sortie": "3\n7"
     }
    ],
    "explication": "Taille : `1 + g + d`, on compte tout. Hauteur : `1 + max(g, d)`, on suit le plus long chemin."
@@ -638,6 +659,206 @@
   {
    "type": "question",
    "id": "q08",
+   "nom": "[Parcours] Reconnaître un parcours",
+   "objectif": "Retrouver quel parcours donne une suite de valeurs.",
+   "enonce": [
+    "On parcourt l'arbre ci-dessous et on obtient : 2 5 9 12 15 18.",
+    "Quel parcours a-t-on fait ?"
+   ],
+   "schema": {
+    "type": "svg",
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 220 152\" width=\"332.2\" height=\"229.5\" role=\"img\" aria-label=\"Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.\"><title>Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.</title><line x1=\"110\" y1=\"22\" x2=\"55\" y2=\"76\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"27.5\" y2=\"130\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"82.5\" y2=\"130\" class=\"trait\"/><line x1=\"110\" y1=\"22\" x2=\"165\" y2=\"76\" class=\"trait\"/><line x1=\"165\" y1=\"76\" x2=\"137.5\" y2=\"130\" class=\"trait\"/><circle cx=\"110\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"110\" y=\"27\" text-anchor=\"middle\" class=\"val\">12</text><circle cx=\"55\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"55\" y=\"81\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"27.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"27.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">2</text><circle cx=\"82.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"82.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">9</text><circle cx=\"165\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"165\" y=\"81\" text-anchor=\"middle\" class=\"val\">18</text><circle cx=\"137.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"137.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">15</text></svg>"
+   },
+   "options": [
+    {
+     "texte": "Le préfixe.",
+     "feedback": "Le préfixe lit la racine avant ses sous-arbres : la suite commencerait par la racine, 12."
+    },
+    {
+     "texte": "La largeur.",
+     "feedback": "La largeur lit niveau par niveau, en partant du haut : la suite commencerait par 12, puis 5 et 18."
+    },
+    {
+     "texte": "Le suffixe.",
+     "feedback": "Le suffixe lit la racine après ses sous-arbres : la suite finirait par la racine, 12."
+    },
+    {
+     "texte": "L'infixe.",
+     "juste": true,
+     "feedback": "Oui : gauche (2 5 9), racine (12), droite (15 18). Et la suite est triée : ce n'est pas un hasard, écran suivant."
+    }
+   ],
+   "explication": "Infixe : sous-arbre gauche, racine, sous-arbre droit, à chaque nœud.",
+   "verifications": [
+    {
+     "code": [
+      "abr = Noeud(12, Noeud(5, Noeud(2), Noeud(9)), Noeud(18, Noeud(15)))",
+      "def prefixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return [a.valeur] + prefixe(a.gauche) + prefixe(a.droit)",
+      "def infixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return infixe(a.gauche) + [a.valeur] + infixe(a.droit)",
+      "def suffixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return suffixe(a.gauche) + suffixe(a.droit) + [a.valeur]",
+      "def largeur(a):",
+      "    file, res = [a], []",
+      "    while file:",
+      "        n = file.pop(0)",
+      "        if n is not None:",
+      "            res.append(n.valeur)",
+      "            file.append(n.gauche)",
+      "            file.append(n.droit)",
+      "    return res",
+      "print(*prefixe(abr))",
+      "print(*infixe(abr))",
+      "print(*suffixe(abr))",
+      "print(*largeur(abr))"
+     ],
+     "sortie": "12 5 2 9 18 15\n2 5 9 12 15 18\n2 9 5 15 18 12\n12 5 18 2 9 15"
+    }
+   ]
+  },
+  {
+   "type": "notion",
+   "titre": "Ranger pour chercher vite",
+   "surtitre": "La suite : les ABR, comme l'arbre de racine 7",
+   "texte": [
+    "Un ==ABR== : pour ==chaque== nœud, plus petit à gauche, plus grand à droite.",
+    "Son parcours infixe est trié ; une recherche suit une seule branche."
+   ],
+   "schema": {
+    "type": "svg",
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 220 174\" width=\"286\" height=\"226.2\" role=\"img\" aria-label=\"Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15. Pour chercher 2, on regarde 12, puis 5, puis 2 : une seule branche, 3 nœuds.\"><title>Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15. Pour chercher 2, on regarde 12, puis 5, puis 2 : une seule branche, 3 nœuds.</title><line x1=\"110\" y1=\"22\" x2=\"55\" y2=\"76\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"55\" y1=\"76\" x2=\"27.5\" y2=\"130\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"55\" y1=\"76\" x2=\"82.5\" y2=\"130\" class=\"trait\"/><line x1=\"110\" y1=\"22\" x2=\"165\" y2=\"76\" class=\"trait\"/><line x1=\"165\" y1=\"76\" x2=\"137.5\" y2=\"130\" class=\"trait\"/><circle cx=\"110\" cy=\"22\" r=\"16\" class=\"case sommet\"/><text x=\"110\" y=\"27\" text-anchor=\"middle\" class=\"val\">12</text><circle cx=\"55\" cy=\"76\" r=\"16\" class=\"case sommet\"/><text x=\"55\" y=\"81\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"27.5\" cy=\"130\" r=\"16\" class=\"case sommet\"/><text x=\"27.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">2</text><circle cx=\"82.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"82.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">9</text><circle cx=\"165\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"165\" y=\"81\" text-anchor=\"middle\" class=\"val\">18</text><circle cx=\"137.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"137.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">15</text><text x=\"131\" y=\"14\" text-anchor=\"start\" class=\"etiq petit\">1</text><text x=\"76\" y=\"68\" text-anchor=\"start\" class=\"etiq petit\">2</text><text x=\"48.5\" y=\"122\" text-anchor=\"start\" class=\"etiq petit\">3</text><text x=\"216\" y=\"168\" text-anchor=\"end\" class=\"muet petit\">chercher 2 : 3 nœuds</text></svg>"
+   },
+   "vocabulaire": "ABR = arbre binaire de recherche = binary search tree (BST) ; clé = key"
+  },
+  {
+   "type": "question",
+   "id": "q09",
+   "nom": "[ABR] Chercher une valeur absente",
+   "objectif": "Compter les nœuds regardés par une recherche dans un ABR.",
+   "enonce": [
+    "On cherche la valeur 7 (la « clé », disent les sujets) dans cet ABR, en partant de la racine.",
+    "Combien de nœuds faut-il regarder pour savoir que 7 est absent ?"
+   ],
+   "schema": {
+    "type": "svg",
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 220 152\" width=\"332.2\" height=\"229.5\" role=\"img\" aria-label=\"Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.\"><title>Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.</title><line x1=\"110\" y1=\"22\" x2=\"55\" y2=\"76\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"27.5\" y2=\"130\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"82.5\" y2=\"130\" class=\"trait\"/><line x1=\"110\" y1=\"22\" x2=\"165\" y2=\"76\" class=\"trait\"/><line x1=\"165\" y1=\"76\" x2=\"137.5\" y2=\"130\" class=\"trait\"/><circle cx=\"110\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"110\" y=\"27\" text-anchor=\"middle\" class=\"val\">12</text><circle cx=\"55\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"55\" y=\"81\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"27.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"27.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">2</text><circle cx=\"82.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"82.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">9</text><circle cx=\"165\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"165\" y=\"81\" text-anchor=\"middle\" class=\"val\">18</text><circle cx=\"137.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"137.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">15</text></svg>"
+   },
+   "options": [
+    {
+     "texte": "3 : 12, 5 et 9.",
+     "juste": true,
+     "feedback": "Oui : 7 < 12, à gauche ; 7 > 5, à droite ; 7 < 9, à gauche : la place est vide, 7 est absent. Grâce à l'ordre, on suit une seule branche."
+    },
+    {
+     "texte": "6 : tous les nœuds.",
+     "feedback": "Dans un arbre quelconque, il faudrait tout regarder. Ici, l'ordre aide : à chaque nœud, on sait de quel côté descendre."
+    },
+    {
+     "texte": "2 : 12 et 5.",
+     "feedback": "Après 5, on ne sait pas encore : 7 > 5 envoie d'un côté où il reste un nœud. On descend jusqu'à une place vide."
+    },
+    {
+     "texte": "4 : 12, 5, 2 et 9.",
+     "feedback": "2 est à gauche de 5, donc plus petit que 5, donc plus petit que 7 : inutile d'y aller. On suit une seule branche."
+    }
+   ],
+   "explication": "Dans un ABR, une recherche suit une seule branche : la suite au cours-quiz « Arbres binaires de recherche ».",
+   "verifications": [
+    {
+     "code": [
+      "abr = Noeud(12, Noeud(5, Noeud(2), Noeud(9)), Noeud(18, Noeud(15)))",
+      "vus = []",
+      "def rechercher(a, v):",
+      "    if a is None:",
+      "        return False",
+      "    vus.append(a.valeur)",
+      "    if v == a.valeur:",
+      "        return True",
+      "    if v < a.valeur:",
+      "        return rechercher(a.gauche, v)",
+      "    return rechercher(a.droit, v)",
+      "print(rechercher(abr, 7), vus)"
+     ],
+     "sortie": "False [12, 5, 9]"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "id": "q10",
+   "nom": "[Parcours] Le parcours en largeur",
+   "objectif": "Appliquer le parcours en largeur, niveau par niveau.",
+   "enonce": [
+    "On reprend l'arbre de racine 7.",
+    "Quel est son parcours en largeur ?"
+   ],
+   "schema": {
+    "type": "svg",
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 260 206\" width=\"291.2\" height=\"230.7\" role=\"img\" aria-label=\"Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.\"><title>Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.</title><line x1=\"130\" y1=\"22\" x2=\"65\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"32.5\" y2=\"130\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"97.5\" y2=\"130\" class=\"trait\"/><line x1=\"97.5\" y1=\"130\" x2=\"81.2\" y2=\"184\" class=\"trait\"/><line x1=\"130\" y1=\"22\" x2=\"195\" y2=\"76\" class=\"trait\"/><circle cx=\"130\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"130\" y=\"27\" text-anchor=\"middle\" class=\"val\">7</text><circle cx=\"65\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"32.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"97.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"81.2\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"81.2\" y=\"189\" text-anchor=\"middle\" class=\"val\">4</text><circle cx=\"195\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"195\" y=\"81\" text-anchor=\"middle\" class=\"val\">9</text></svg>"
+   },
+   "options": [
+    {
+     "texte": "7 3 1 5 4 9",
+     "feedback": "C'est le parcours préfixe : il descend au fond d'une branche avant de passer à la suivante. La largeur lit tout un niveau d'abord."
+    },
+    {
+     "texte": "7 3 9 1 5 4",
+     "juste": true,
+     "feedback": "Exact : niveau 0, 7 ; niveau 1, 3 9 ; niveau 2, 1 5 ; niveau 3, 4. Et son infixe, 1 3 4 5 7 9, est trié : c'est aussi un ABR."
+    },
+    {
+     "texte": "7 9 3 5 1 4",
+     "feedback": "Les niveaux sont justes, mais lus de droite à gauche. Chaque niveau se lit de gauche à droite."
+    },
+    {
+     "texte": "4 1 5 3 9 7",
+     "feedback": "Le parcours part de la racine, en haut, pas du bas de l'arbre."
+    }
+   ],
+   "explication": "En largeur : niveau par niveau, de gauche à droite (on le programme avec une file).",
+   "verifications": [
+    {
+     "code": [
+      "t7 = Noeud(7, Noeud(3, Noeud(1), Noeud(5, Noeud(4))), Noeud(9))",
+      "def prefixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return [a.valeur] + prefixe(a.gauche) + prefixe(a.droit)",
+      "def infixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return infixe(a.gauche) + [a.valeur] + infixe(a.droit)",
+      "def suffixe(a):",
+      "    if a is None:",
+      "        return []",
+      "    return suffixe(a.gauche) + suffixe(a.droit) + [a.valeur]",
+      "def largeur(a):",
+      "    file, res = [a], []",
+      "    while file:",
+      "        n = file.pop(0)",
+      "        if n is not None:",
+      "            res.append(n.valeur)",
+      "            file.append(n.gauche)",
+      "            file.append(n.droit)",
+      "    return res",
+      "print(*largeur(t7))",
+      "print(*prefixe(t7))",
+      "print(*infixe(t7))"
+     ],
+     "sortie": "7 3 9 1 5 4\n7 3 1 5 4 9\n1 3 4 5 7 9"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "id": "q11",
    "nom": "[Récursivité] Programmer le parcours infixe",
    "objectif": "Écrire la dernière ligne d'un parcours en profondeur récursif.",
    "enonce": [
@@ -660,16 +881,16 @@
     },
     {
      "code": [
+      "return g + d + [a.valeur]"
+     ],
+     "feedback": "La racine est placée après ses sous-arbres : c'est le parcours suffixe."
+    },
+    {
+     "code": [
       "return g + [a.valeur] + d"
      ],
      "juste": true,
      "feedback": "Oui : le sous-arbre gauche, la racine, puis le sous-arbre droit. Sur l'arbre A : D B G E A C F."
-    },
-    {
-     "code": [
-      "return g + d + [a.valeur]"
-     ],
-     "feedback": "La racine est placée après ses sous-arbres : c'est le parcours suffixe."
     },
     {
      "code": [
@@ -718,172 +939,6 @@
    ]
   },
   {
-   "type": "question",
-   "id": "q09",
-   "nom": "[Parcours] Le parcours en largeur",
-   "objectif": "Appliquer le parcours en largeur, niveau par niveau.",
-   "enonce": [
-    "On reprend l'arbre de racine 7.",
-    "Quel est son parcours en largeur ?"
-   ],
-   "schema": {
-    "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 260 206\" width=\"260\" height=\"206\" role=\"img\" aria-label=\"Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.\"><title>Arbre binaire de racine 7 : 7 a pour enfant gauche 3 et pour enfant droit 9 ; 3 a pour enfants 1 et 5 ; 5 a seulement un enfant gauche, 4.</title><line x1=\"130\" y1=\"22\" x2=\"65\" y2=\"76\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"32.5\" y2=\"130\" class=\"trait\"/><line x1=\"65\" y1=\"76\" x2=\"97.5\" y2=\"130\" class=\"trait\"/><line x1=\"97.5\" y1=\"130\" x2=\"81.2\" y2=\"184\" class=\"trait\"/><line x1=\"130\" y1=\"22\" x2=\"195\" y2=\"76\" class=\"trait\"/><circle cx=\"130\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"130\" y=\"27\" text-anchor=\"middle\" class=\"val\">7</text><circle cx=\"65\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"65\" y=\"81\" text-anchor=\"middle\" class=\"val\">3</text><circle cx=\"32.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"32.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">1</text><circle cx=\"97.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"97.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"81.2\" cy=\"184\" r=\"16\" class=\"case\"/><text x=\"81.2\" y=\"189\" text-anchor=\"middle\" class=\"val\">4</text><circle cx=\"195\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"195\" y=\"81\" text-anchor=\"middle\" class=\"val\">9</text></svg>"
-   },
-   "options": [
-    {
-     "texte": "7 3 1 5 4 9",
-     "feedback": "C'est le parcours préfixe : il descend au fond d'une branche avant de passer à la suivante. La largeur lit tout un niveau d'abord."
-    },
-    {
-     "texte": "7 9 3 5 1 4",
-     "feedback": "Les niveaux sont justes, mais lus de droite à gauche. Chaque niveau se lit de gauche à droite : 3 avant 9."
-    },
-    {
-     "texte": "4 1 5 3 9 7",
-     "feedback": "On part de la racine, en haut, pas du bas de l'arbre : 7 d'abord."
-    },
-    {
-     "texte": "7 3 9 1 5 4",
-     "juste": true,
-     "feedback": "Exact : niveau 0, 7 ; niveau 1, 3 9 ; niveau 2, 1 5 ; niveau 3, 4."
-    }
-   ],
-   "explication": "En largeur : niveau par niveau, de gauche à droite (on le programme avec une file).",
-   "verifications": [
-    {
-     "code": [
-      "t7 = Noeud(7, Noeud(3, Noeud(1), Noeud(5, Noeud(4))), Noeud(9))",
-      "def largeur(a):",
-      "    file, res = [a], []",
-      "    while file:",
-      "        n = file.pop(0)",
-      "        if n is not None:",
-      "            res.append(n.valeur)",
-      "            file.append(n.gauche)",
-      "            file.append(n.droit)",
-      "    return res",
-      "print(*largeur(t7))"
-     ],
-     "sortie": "7 3 9 1 5 4"
-    }
-   ]
-  },
-  {
-   "type": "question",
-   "id": "q10",
-   "nom": "[Parcours] Le parcours infixe",
-   "objectif": "Appliquer la règle du parcours infixe : gauche, racine, droit.",
-   "enonce": [
-    "On considère l'arbre ci-dessous.",
-    "Quel est son parcours infixe ?"
-   ],
-   "schema": {
-    "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 220 152\" width=\"220\" height=\"152\" role=\"img\" aria-label=\"Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.\"><title>Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.</title><line x1=\"110\" y1=\"22\" x2=\"55\" y2=\"76\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"27.5\" y2=\"130\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"82.5\" y2=\"130\" class=\"trait\"/><line x1=\"110\" y1=\"22\" x2=\"165\" y2=\"76\" class=\"trait\"/><line x1=\"165\" y1=\"76\" x2=\"137.5\" y2=\"130\" class=\"trait\"/><circle cx=\"110\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"110\" y=\"27\" text-anchor=\"middle\" class=\"val\">12</text><circle cx=\"55\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"55\" y=\"81\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"27.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"27.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">2</text><circle cx=\"82.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"82.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">9</text><circle cx=\"165\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"165\" y=\"81\" text-anchor=\"middle\" class=\"val\">18</text><circle cx=\"137.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"137.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">15</text></svg>"
-   },
-   "options": [
-    {
-     "texte": "12 5 2 9 18 15",
-     "feedback": "C'est le parcours préfixe : la racine 12 avant ses sous-arbres. En infixe, chaque racine vient entre son sous-arbre gauche et son sous-arbre droit."
-    },
-    {
-     "texte": "2 9 5 15 18 12",
-     "feedback": "C'est le parcours suffixe : chaque racine après ses deux sous-arbres. En infixe, 5 vient entre 2 et 9."
-    },
-    {
-     "texte": "2 5 9 12 15 18",
-     "juste": true,
-     "feedback": "Exact : à gauche 2 5 9, puis 12, puis à droite 15 18. As-tu remarqué ? Les valeurs sortent dans l'ordre croissant. Ce n'est pas un hasard : écran suivant."
-    },
-    {
-     "texte": "2 5 9 12 18 15",
-     "feedback": "15 est l'enfant gauche de 18 : il se lit avant 18. Même seul, un enfant gauche reste à gauche."
-    }
-   ],
-   "explication": "Infixe : sous-arbre gauche, racine, sous-arbre droit, à chaque nœud.",
-   "verifications": [
-    {
-     "code": [
-      "abr = Noeud(12, Noeud(5, Noeud(2), Noeud(9)), Noeud(18, Noeud(15)))",
-      "def infixe(a):",
-      "    if a is None:",
-      "        return []",
-      "    return infixe(a.gauche) + [a.valeur] + infixe(a.droit)",
-      "print(*infixe(abr))"
-     ],
-     "sortie": "2 5 9 12 15 18"
-    }
-   ]
-  },
-  {
-   "type": "notion",
-   "titre": "Ranger pour chercher vite",
-   "surtitre": "La suite : les ABR, arbres binaires de recherche",
-   "texte": [
-    "Un ==ABR== : pour ==chaque== nœud, plus petit à gauche, plus grand à droite.",
-    "Son parcours infixe est trié ; une recherche suit une seule branche."
-   ],
-   "schema": {
-    "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 220 174\" width=\"220\" height=\"174\" role=\"img\" aria-label=\"Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15. Pour chercher 2, on regarde 12, puis 5, puis 2 : une seule branche, 3 nœuds.\"><title>Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15. Pour chercher 2, on regarde 12, puis 5, puis 2 : une seule branche, 3 nœuds.</title><line x1=\"110\" y1=\"22\" x2=\"55\" y2=\"76\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"55\" y1=\"76\" x2=\"27.5\" y2=\"130\" class=\"trait\" style=\"stroke-width:5\"/><line x1=\"55\" y1=\"76\" x2=\"82.5\" y2=\"130\" class=\"trait\"/><line x1=\"110\" y1=\"22\" x2=\"165\" y2=\"76\" class=\"trait\"/><line x1=\"165\" y1=\"76\" x2=\"137.5\" y2=\"130\" class=\"trait\"/><circle cx=\"110\" cy=\"22\" r=\"16\" class=\"case sommet\"/><text x=\"110\" y=\"27\" text-anchor=\"middle\" class=\"val\">12</text><circle cx=\"55\" cy=\"76\" r=\"16\" class=\"case sommet\"/><text x=\"55\" y=\"81\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"27.5\" cy=\"130\" r=\"16\" class=\"case sommet\"/><text x=\"27.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">2</text><circle cx=\"82.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"82.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">9</text><circle cx=\"165\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"165\" y=\"81\" text-anchor=\"middle\" class=\"val\">18</text><circle cx=\"137.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"137.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">15</text><text x=\"131\" y=\"14\" text-anchor=\"start\" class=\"etiq petit\">1</text><text x=\"76\" y=\"68\" text-anchor=\"start\" class=\"etiq petit\">2</text><text x=\"48.5\" y=\"122\" text-anchor=\"start\" class=\"etiq petit\">3</text><text x=\"216\" y=\"168\" text-anchor=\"end\" class=\"muet petit\">chercher 2 : 3 nœuds</text></svg>"
-   },
-   "vocabulaire": "arbre binaire de recherche = binary search tree (BST)"
-  },
-  {
-   "type": "question",
-   "id": "q11",
-   "nom": "[ABR] Chercher sans tout parcourir",
-   "objectif": "Voir pourquoi l'ordre d'un ABR évite de parcourir tout l'arbre.",
-   "enonce": [
-    "On cherche la valeur 7 dans cet ABR.",
-    "Combien de nœuds faut-il regarder pour savoir que 7 est absent ?"
-   ],
-   "schema": {
-    "type": "svg",
-    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 220 152\" width=\"220\" height=\"152\" role=\"img\" aria-label=\"Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.\"><title>Arbre binaire de racine 12 : 12 a pour enfant gauche 5 et pour enfant droit 18 ; 5 a pour enfants 2 et 9 ; 18 a seulement un enfant gauche, 15.</title><line x1=\"110\" y1=\"22\" x2=\"55\" y2=\"76\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"27.5\" y2=\"130\" class=\"trait\"/><line x1=\"55\" y1=\"76\" x2=\"82.5\" y2=\"130\" class=\"trait\"/><line x1=\"110\" y1=\"22\" x2=\"165\" y2=\"76\" class=\"trait\"/><line x1=\"165\" y1=\"76\" x2=\"137.5\" y2=\"130\" class=\"trait\"/><circle cx=\"110\" cy=\"22\" r=\"16\" class=\"case\"/><text x=\"110\" y=\"27\" text-anchor=\"middle\" class=\"val\">12</text><circle cx=\"55\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"55\" y=\"81\" text-anchor=\"middle\" class=\"val\">5</text><circle cx=\"27.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"27.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">2</text><circle cx=\"82.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"82.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">9</text><circle cx=\"165\" cy=\"76\" r=\"16\" class=\"case\"/><text x=\"165\" y=\"81\" text-anchor=\"middle\" class=\"val\">18</text><circle cx=\"137.5\" cy=\"130\" r=\"16\" class=\"case\"/><text x=\"137.5\" y=\"135\" text-anchor=\"middle\" class=\"val\">15</text></svg>"
-   },
-   "options": [
-    {
-     "texte": "3 : 12, 5 et 9.",
-     "juste": true,
-     "feedback": "Oui : 7 < 12, à gauche ; 7 > 5, à droite ; 7 < 9, à gauche : la place est vide, 7 est absent. Grâce à l'ordre, on suit une seule branche."
-    },
-    {
-     "texte": "6 : tous les nœuds.",
-     "feedback": "Dans un arbre quelconque, oui : il faudrait tout regarder. Ici, l'ordre aide : à chaque nœud, on sait de quel côté aller. 3 nœuds suffisent : 12, 5, 9."
-    },
-    {
-     "texte": "2 : 12 et 5.",
-     "feedback": "Après 5, on ne sait pas encore : 7 > 5 envoie à droite, vers 9. On descend jusqu'à une place vide : 12, 5, 9."
-    },
-    {
-     "texte": "4 : 12, 5, 2 et 9.",
-     "feedback": "2 est à gauche de 5, donc plus petit que 5, donc plus petit que 7 : inutile d'y aller. On suit une seule branche : 12, 5, 9."
-    }
-   ],
-   "explication": "Dans un ABR, une recherche suit une seule branche : la suite au cours-quiz « Arbres binaires de recherche ».",
-   "verifications": [
-    {
-     "code": [
-      "abr = Noeud(12, Noeud(5, Noeud(2), Noeud(9)), Noeud(18, Noeud(15)))",
-      "vus = []",
-      "def rechercher(a, v):",
-      "    if a is None:",
-      "        return False",
-      "    vus.append(a.valeur)",
-      "    if v == a.valeur:",
-      "        return True",
-      "    if v < a.valeur:",
-      "        return rechercher(a.gauche, v)",
-      "    return rechercher(a.droit, v)",
-      "print(rechercher(abr, 7), vus)"
-     ],
-     "sortie": "False [12, 5, 9]"
-    }
-   ]
-  },
-  {
    "type": "bilan",
    "titre": "À retenir",
    "tableau": {
@@ -898,7 +953,7 @@
      ],
      [
       "Mesures",
-      "taille : les nœuds ; hauteur : les arêtes du plus long chemin (nœud seul : 0), sauf convention contraire de l'énoncé"
+      "taille : les nœuds ; hauteur : les arêtes du plus long chemin (un arbre réduit à un nœud : 0), sauf convention contraire de l'énoncé"
      ],
      [
       "Fonctions",
