@@ -796,7 +796,7 @@
    "nom": "[Parcours] Le parcours en largeur",
    "objectif": "Appliquer le parcours en largeur, niveau par niveau.",
    "enonce": [
-    "On reprend l'arbre de racine 7.",
+    "On considère l'arbre de racine 7 ci-dessous.",
     "Quel est son parcours en largeur ?"
    ],
    "schema": {

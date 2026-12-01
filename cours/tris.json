@@ -480,7 +480,7 @@
    "nom": "[En place] Ce que renvoie un tri en place",
    "objectif": "Savoir qu'un tri en place modifie le tableau et renvoie `None`.",
    "enonce": [
-    "On exécute le code suivant, avec la fonction `tri_selection` de l'écran précédent.",
+    "On exécute le code suivant, avec la fonction `tri_selection` du cours.",
     "Qu'affiche ce programme ?"
    ],
    "code": [
@@ -521,7 +521,7 @@
    "nom": "[Erreur] Un tri qui fait perdre le tableau",
    "objectif": "Lire un message d'erreur et retrouver la ligne qui l'a provoqué, même plus haut.",
    "enonce": [
-    "Ce programme range le tableau `t` des tailles de mangues (en cm) et doit afficher la plus petite. La fonction `tri_selection` est celle de l'écran « Le code de la sélection ».",
+    "Ce programme range le tableau `t` des tailles de mangues (en cm) et doit afficher la plus petite. La fonction `tri_selection` est celle du cours.",
     "Il s'arrête à la ligne 3 sur l'erreur affichée sous le code (« on ne peut pas prendre une case de `None` »)."
    ],
    "code": [

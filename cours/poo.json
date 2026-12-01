@@ -155,7 +155,7 @@
    "nom": "[Constructeur] Quand `__init__` est-il exécuté ?",
    "objectif": "Savoir que le constructeur s'exécute à chaque création d'objet.",
    "enonce": [
-    "On reprend la classe `Barge` de l'écran « Classe et objet ».",
+    "On considère la classe `Barge` du cours.",
     "À quel moment la méthode `__init__` est-elle exécutée ?"
    ],
    "options": [
@@ -220,7 +220,7 @@
    "nom": "[Méthodes] Appeler une méthode",
    "objectif": "Appeler une méthode avec la notation pointée, sans donner `self`.",
    "enonce": [
-    "On reprend la classe `Barge` avec sa méthode `embarquer`, et `b1 = Barge(300)`.",
+    "On considère la classe `Barge` ci-dessous, avec sa méthode `embarquer`, et `b1 = Barge(300)`.",
     "Quelle instruction fait monter 50 personnes à bord de `b1` ?"
    ],
    "code": [

@@ -101,7 +101,7 @@
    "nom": "[Vocabulaire] Compter les sommets et les arêtes",
    "objectif": "Modéliser une situation par un graphe : reconnaître ses sommets et ses arêtes.",
    "enonce": [
-    "Le réseau des villages est modélisé par le graphe de l'écran précédent.",
+    "Le réseau des villages est modélisé par le graphe ci-dessous.",
     "Combien ce graphe a-t-il de sommets et d'arêtes ?"
    ],
    "schema": {

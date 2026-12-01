@@ -199,7 +199,7 @@
    "nom": "[Trace] Calculer une factorielle",
    "objectif": "Calculer le résultat d'un appel récursif en remontant les appels.",
    "enonce": [
-    "On utilise la fonction `fact` de l'écran précédent.",
+    "On utilise la fonction `fact` ci-dessous.",
     "Que renvoie `fact(5)` ?"
    ],
    "code": [

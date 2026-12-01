@@ -207,7 +207,7 @@
    "nom": "[Arguments] Un argument oublié",
    "objectif": "Prévoir l'erreur d'un appel qui n'a pas assez d'arguments.",
    "enonce": [
-    "La fonction `monnaie` est celle de la question précédente. On exécute le code suivant.",
+    "La fonction `monnaie` est définie ci-dessous. On exécute le code suivant.",
     "Que se passe-t-il ?"
    ],
    "code": [

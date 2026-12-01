@@ -418,7 +418,7 @@
       "nom": "[Objets] Deux téléphones, deux batteries",
       "objectif": "Suivre l'état de deux objets après plusieurs appels de méthode.",
       "enonce": [
-        "On reprend la classe `Tel`.",
+        "On considère la classe `Tel` ci-dessous.",
         "Qu'affiche ce code ?"
       ],
       "code": [

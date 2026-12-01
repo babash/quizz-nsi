@@ -19,7 +19,7 @@
   "Niveau 3 : je compare le coût du tri fusion (n log₂ n) à celui d'un tri par sélection (n²)."
  ],
  "conventions": [
-  "Les fonctions `fusion(a, b)` et `tri_fusion(t)` sont celles des écrans du cours.",
+  "Les fonctions `fusion(a, b)` et `tri_fusion(t)` sont celles du cours.",
   "log₂(n) est le nombre de fois qu'on peut couper n en deux : log₂(1 000 000) vaut environ 20."
  ],
  "prelude_python": [
@@ -461,7 +461,7 @@
    "nom": "[Erreur] Couper en deux",
    "objectif": "Lire un message d'erreur et retrouver la division entière.",
    "enonce": [
-    "On reprend la fonction `fusion`. Ce programme s'arrête sur l'erreur affichée sous le code (« les indices d'une tranche doivent être des entiers »)."
+    "La fonction `fusion` est celle du cours. Ce programme s'arrête sur l'erreur affichée sous le code (« les indices d'une tranche doivent être des entiers »)."
    ],
    "code": [
     "def tri_fusion(t):",

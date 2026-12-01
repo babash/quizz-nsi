@@ -578,7 +578,7 @@
    "objectif": "Connaître un moyen d'éviter l'interblocage.",
    "enonce": [
     "Les processus P1 et P2 ont besoin tous les deux du scanner et de l'imprimante.",
-    "Quelle règle évite l'interblocage de la question précédente ?"
+    "Quelle règle évite l'interblocage où chacun garde une ressource et attend celle de l'autre ?"
    ],
    "options": [
     {

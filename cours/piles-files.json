@@ -459,7 +459,7 @@
    "nom": "[Erreur] Corriger la boucle qui vide une pile",
    "objectif": "Choisir la boucle qui vide une pile sans erreur, quelle que soit sa taille.",
    "enonce": [
-    "On veut additionner tous les éléments de la pile `p` de la question précédente (elle contient 20, 10), sans connaître sa taille à l'avance.",
+    "On veut additionner tous les éléments d'une pile `p` (elle contient 20, 10), sans connaître sa taille à l'avance.",
     "Quelle boucle convient ?"
    ],
    "options": [

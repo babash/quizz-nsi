@@ -179,7 +179,7 @@
    "nom": "[Prérequis] Un tableau qui n'est pas trié",
    "objectif": "Savoir que la dichotomie ne marche que sur un tableau trié.",
    "enonce": [
-    "La fonction `dichotomie(t, v)` applique la méthode de l'écran précédent : elle renvoie l'indice de `v` dans `t`, ou -1 si elle ne le trouve pas.",
+    "La fonction `dichotomie(t, v)` applique la recherche dichotomique du cours : elle renvoie l'indice de `v` dans `t`, ou -1 si elle ne le trouve pas.",
     "On l'utilise sur un tableau qui n'est pas trié. Qu'affiche ce code ?"
    ],
    "code": [
@@ -250,7 +250,7 @@
    "nom": "[Trace] Chercher une valeur absente",
    "objectif": "Dérouler la dichotomie pas à pas, avec `g`, `d` et `m`.",
    "enonce": [
-    "Voici la fonction `dichotomie`. On cherche 7 dans le tableau trié de l'écran précédent.",
+    "Voici la fonction `dichotomie`. On cherche 7 dans le tableau trié `t` ci-dessous.",
     "Quelles valeurs prend `m`, et que renvoie la fonction ?"
    ],
    "code": [

@@ -247,7 +247,7 @@
     {
      "texte": "`(5,)`",
      "juste": true,
-     "feedback": "Oui. C'est la virgule qui fait le p-uplet : `(5,)` est un p-uplet d'un élément, comme `(13,)` sur l'écran « Immuable »."
+     "feedback": "Oui. C'est la virgule qui fait le p-uplet : `(5,)` est un p-uplet d'un élément, comme `(13,)`."
     },
     {
      "texte": "`(5)`",
