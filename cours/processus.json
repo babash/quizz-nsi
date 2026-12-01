@@ -2,14 +2,14 @@
  "format": "quizz-nsi/1",
  "id": "processus",
  "titre": "Processus et ordonnancement",
- "sous_titre": "L'essentiel en 15 minutes et 12 questions",
+ "sous_titre": "L'essentiel en 12 questions, 20 minutes environ",
  "niveau": "Terminale NSI",
  "programme": "Architectures matérielles, systèmes d'exploitation et réseaux : gestion des processus et des ressources par un système d'exploitation (décrire la création d'un processus, l'ordonnancement de plusieurs processus par le système ; mettre en évidence le risque de l'interblocage)",
  "fiche": "https://babash.github.io/fiches-nsi/fiches/processus/",
  "auteur": "Babash - NSI Tani Malandi",
  "licence": "CC BY-SA 4.0",
  "gabarit": "introduction",
- "duree_minutes": 15,
+ "duree_minutes": 20,
  "sources": [
   "Fiche de révision FichesNSI « Les processus et l'ordonnancement » (Terminale NSI)"
  ],
@@ -45,7 +45,7 @@
    "titre": "Processus et ordonnancement",
    "conventions": false,
    "texte": [
-    "Thème 4 · Systèmes d'exploitation · l'essentiel en 15 minutes."
+    "Thème 4 · Systèmes d'exploitation · l'essentiel en 20 minutes environ."
    ]
   },
   {
@@ -578,7 +578,7 @@
    "objectif": "Connaître un moyen d'éviter l'interblocage.",
    "enonce": [
     "Les processus P1 et P2 ont besoin tous les deux du scanner et de l'imprimante.",
-    "Quelle règle évite l'interblocage de la question précédente ?"
+    "Quelle règle évite l'interblocage où chacun garde une ressource et attend celle de l'autre ?"
    ],
    "options": [
     {

@@ -9,7 +9,7 @@ Lancement, depuis la racine de QuizzNSI :
 Ce qu'il contrôle (le détail est dans cours/FORMAT.md) :
 - la forme : champs obligatoires, types de diapositives, schémas connus ;
 - le gabarit du cours (« gabarit ») :
-  « introduction » : 15 minutes, 12 questions (à choix, plus 2 au plus de type relier, puzzle ou ligne
+  « introduction » : 20 minutes environ, 12 questions (à choix, plus 2 au plus de type relier, puzzle ou ligne
   fautive, jamais de nuage de mots), 8 écrans de cours au plus, 25 mots au plus par écran (hors code) ;
   « revision » (la valeur par défaut, le format d'avant T113) : 20 questions à choix ;
   un cours de démonstration (« demonstration »: true) : moins de questions, aucun gabarit ;
@@ -56,7 +56,7 @@ MESSAGES_OBTENUS = set()   # rempli par executer(), vidé au début de chaque co
 # des cours écrits avant T113 (20 questions à choix, les autres types en bonus, non comptés).
 GABARITS = {
     "introduction": {"questions": 12, "autres_max": 2, "nuage": False, "ecrans_max": 8, "mots_max": 25,
-                     "phrases_max": 2, "code_notion_max": 10, "duree": 15, "bilan_lignes_max": 5},
+                     "phrases_max": 2, "code_notion_max": 10, "duree": 20, "bilan_lignes_max": 5},
     "revision": {"questions": 20},
 }
 ECRANS = {"notion", "classe", "humour", "partie"}   # les écrans de cours (ni question, ni titre, ni bilan)
@@ -547,10 +547,10 @@ def duree_estimee(diapos):
 
 
 def verifier_gabarit(cours, diapos, questions, autres, prelude, r, executer_code=True):
-    """Les règles du gabarit « introduction » : peu d'écrans, peu de mots, 12 questions, 15 minutes."""
+    """Les règles du gabarit « introduction » : peu d'écrans, peu de mots, 12 questions, 20 minutes environ."""
     g = GABARITS["introduction"]
     if cours.get("duree_minutes") != g["duree"]:
-        r.erreur("gabarit", f"une introduction dure {g['duree']} minutes : « duree_minutes » vaut {g['duree']}")
+        r.erreur("gabarit", f"une introduction dure {g['duree']} minutes environ : « duree_minutes » vaut {g['duree']}")
     nuages = [d for d in autres if d.get("type") == "nuage"]
     if nuages:
         r.erreur("gabarit", "pas de nuage de mots dans une introduction (il ne fait pas apprendre la notion)")

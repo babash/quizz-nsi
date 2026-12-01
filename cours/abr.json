@@ -2,14 +2,14 @@
  "format": "quizz-nsi/1",
  "id": "abr",
  "titre": "Arbres binaires de recherche",
- "sous_titre": "L'essentiel en 15 minutes et 12 questions",
+ "sous_titre": "L'essentiel en 12 questions, 20 minutes environ",
  "niveau": "Terminale NSI",
  "programme": "Algorithmique : algorithmes sur les arbres binaires de recherche (rechercher une clé, insérer une clé ; coût logarithmique de la recherche dans un arbre équilibré)",
  "fiche": "https://babash.github.io/fiches-nsi/fiches/abr/",
  "auteur": "Babash - NSI Tani Malandi",
  "licence": "CC BY-SA 4.0",
  "gabarit": "introduction",
- "duree_minutes": 15,
+ "duree_minutes": 20,
  "sources": [
   "Fiche de révision « Les arbres binaires de recherche » (FichesNSI)"
  ],
@@ -21,7 +21,7 @@
  "conventions": [
   "Les clés sont toutes différentes.",
   "La hauteur compte les arêtes : un arbre réduit à un nœud a une hauteur 0, l'arbre vide −1. D'autres sujets comptent les nœuds : lire la convention de l'énoncé.",
-  "Les fonctions `rechercher`, `inserer` et `infixe` sont celles du cours ; `abr` désigne l'ABR (12, 5, 18, 2, 9, 15) de l'écran « Arbre binaire de recherche »."
+  "Les fonctions `rechercher`, `inserer` et `infixe` sont celles du cours ; `abr` désigne l'ABR du cours, obtenu en insérant 12, 5, 18, 2, 9 et 15 dans cet ordre."
  ],
  "prelude_python": [
   "class Noeud:",
@@ -84,7 +84,7 @@
    "type": "titre",
    "titre": "Les arbres binaires de recherche",
    "texte": [
-    "Thème Algorithmique · l'essentiel en 15 minutes."
+    "Thème Algorithmique · l'essentiel en 20 minutes environ."
    ]
   },
   {
@@ -213,7 +213,7 @@
    "nom": "[Recherche] Les nœuds visités",
    "objectif": "Donner le chemin suivi pour rechercher une clé dans un ABR.",
    "enonce": [
-    "On cherche la clé 15 dans l'ABR de l'écran précédent, rappelé ci-dessous.",
+    "On cherche la clé 15 dans l'ABR ci-dessous.",
     "Quels nœuds visite-t-on, dans l'ordre ?"
    ],
    "schema": {
@@ -411,7 +411,7 @@
    "nom": "[Insertion] Où va la clé 7 ?",
    "objectif": "Placer une nouvelle clé dans un ABR.",
    "enonce": [
-    "On insère 7 dans l'ABR (12, 5, 18, 2, 9, 15) de l'écran « Arbre binaire de recherche », avec la fonction `inserer` ci-dessous.",
+    "On insère 7 dans l'ABR du cours (obtenu en insérant 12, 5, 18, 2, 9 et 15), avec la fonction `inserer` ci-dessous.",
     "Où se place la clé 7 ?"
    ],
    "code": [

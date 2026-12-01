@@ -2,14 +2,14 @@
  "format": "quizz-nsi/1",
  "id": "gloutons",
  "titre": "Algorithmes gloutons",
- "sous_titre": "L'essentiel en 15 minutes et 12 questions",
+ "sous_titre": "L'essentiel en 12 questions, 20 minutes environ",
  "niveau": "Première NSI",
  "programme": "Algorithmique : algorithmes gloutons (résoudre un problème grâce à un algorithme glouton ; exemples du rendu de monnaie et du sac à dos ; un algorithme glouton ne donne pas toujours une solution optimale)",
  "fiche": "https://babash.github.io/fiches-nsi/fiches/gloutons/",
  "auteur": "Babash - NSI Tani Malandi",
  "licence": "CC BY-SA 4.0",
  "gabarit": "introduction",
- "duree_minutes": 15,
+ "duree_minutes": 20,
  "sources": [
   "Fiche de révision « Les algorithmes gloutons » (FichesNSI)"
  ],
@@ -60,7 +60,7 @@
    "titre": "Les algorithmes gloutons",
    "conventions": false,
    "texte": [
-    "Algorithmique · l'essentiel en 15 minutes."
+    "Algorithmique · l'essentiel en 20 minutes environ."
    ]
   },
   {
@@ -225,7 +225,7 @@
    "nom": "[Code] Des pièces dans le désordre",
    "objectif": "Comprendre pourquoi on range les pièces de la plus grande à la plus petite.",
    "enonce": [
-    "On appelle la fonction `rendu` de l'écran précédent avec les pièces rangées dans l'ordre croissant.",
+    "On appelle la fonction `rendu` du cours (celle qui reprend chaque pièce avec `while`) avec les pièces rangées dans l'ordre croissant.",
     "Qu'affiche ce programme ?"
    ],
    "code": [
@@ -422,9 +422,13 @@
    "nom": "[Sac à dos] Le choix glouton",
    "objectif": "Appliquer le glouton « valeur par kilo » au problème du sac à dos.",
    "enonce": [
-    "Le panier supporte 10 kg au plus. On prend les produits de l'écran précédent par valeur par kilo décroissante, s'ils rentrent encore.",
+    "Le panier supporte 10 kg au plus. On prend les produits du tableau ci-dessous par valeur par kilo décroissante, s'ils rentrent encore.",
     "Que contient le panier ?"
    ],
+   "schema": {
+    "type": "svg",
+    "code": "<svg class=\"schema-svg\" viewBox=\"0 0 330 150\" width=\"330\" height=\"150\" role=\"img\" aria-label=\"Trois produits pour un panier de 10 kg au plus : mangues, 6 kg, 30 euros, 5 euros le kilo ; papayes, 5 kg, 20 euros, 4 euros le kilo ; ananas, 5 kg, 20 euros, 4 euros le kilo.\"><title>Trois produits, un panier de 10 kg au plus</title><text x=\"10\" y=\"22\" class=\"muet petit\">produit</text><text x=\"130\" y=\"22\" class=\"muet petit\">masse</text><text x=\"200\" y=\"22\" class=\"muet petit\">valeur</text><text x=\"262\" y=\"22\" class=\"muet petit\">par kg</text><line x1=\"6\" y1=\"30\" x2=\"324\" y2=\"30\" class=\"trait\"/><rect x=\"4\" y=\"36\" width=\"322\" height=\"32\" rx=\"4\" class=\"case\"/><text x=\"10\" y=\"58\" class=\"val\">mangues</text><text x=\"130\" y=\"58\" class=\"val\">6 kg</text><text x=\"200\" y=\"58\" class=\"val\">30 €</text><text x=\"262\" y=\"58\">5 €</text><rect x=\"4\" y=\"72\" width=\"322\" height=\"32\" rx=\"4\" class=\"case\"/><text x=\"10\" y=\"94\" class=\"val\">papayes</text><text x=\"130\" y=\"94\" class=\"val\">5 kg</text><text x=\"200\" y=\"94\" class=\"val\">20 €</text><text x=\"262\" y=\"94\" class=\"val\">4 €</text><rect x=\"4\" y=\"108\" width=\"322\" height=\"32\" rx=\"4\" class=\"case\"/><text x=\"10\" y=\"130\" class=\"val\">ananas</text><text x=\"130\" y=\"130\" class=\"val\">5 kg</text><text x=\"200\" y=\"130\" class=\"val\">20 €</text><text x=\"262\" y=\"130\" class=\"val\">4 €</text></svg>"
+   },
    "options": [
     {
      "texte": "Les papayes et les ananas : 40 €.",
