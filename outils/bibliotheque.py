@@ -153,7 +153,7 @@ def carte(c, types, notions, niveaux):
     demo = c.get("demonstration") is True
     ty = types.get(c.get("gabarit"), {})
     puce = "Démonstration" if demo else ty.get("puce", "")
-    meta = "un exemple de chaque type de question" if demo else f"{c['questions']} questions · {c['duree_minutes']}&#xA0;min"
+    meta = "un exemple de chaque type de question" if demo else f"{c['questions']} questions · {c['duree_minutes']}&#xA0;min" + (" environ" if c.get("gabarit") == "introduction" else "")
     classe = "qz-carte" + (" rev" if c.get("gabarit") == "revision" else "") + (" demo" if demo else "")
     libelles = ", ".join(notions[x]["libelle"] for x in c["notions"])
     return (

@@ -15,7 +15,7 @@ Un cours déclare son gabarit dans le champ `gabarit`. Il y en a deux.
 | | `"introduction"` | `"revision"` |
 |---|---|---|
 | **À quoi il sert** | la **première** rencontre avec la notion : l'essentiel, pour en maîtriser la base | un bilan avant un contrôle, sur une notion déjà travaillée |
-| **Durée** (`duree_minutes`) | **15 minutes** | 45 au plus (25 pour le cours de révision) |
+| **Durée** (`duree_minutes`) | **20 minutes environ** (`20`) | 45 au plus (25 pour le cours de révision) |
 | **Questions** | **12** : des questions à choix, et 2 au plus de type `relier`, `puzzle` ou `ligne` ; jamais de `nuage` | **20** questions à choix ; les autres types en bonus, non comptés |
 | **Écrans de cours** (`notion`, `classe`, `humour`, `partie`) | **8 au plus** | sans limite |
 | **Sur chaque écran** | **25 mots au plus** (hors titre, code et vocabulaire anglais) ; une `notion` a 2 phrases au plus, et 10 lignes de code au plus, exécutées par le vérificateur | 3 phrases au plus (avertissement) |
@@ -27,7 +27,7 @@ Un cours sans `gabarit` est une révision : c'est le format des cours écrits av
 
 **Comment le vérificateur compte les mots** : un `` `code` `` en ligne compte pour un mot ; la ponctuation seule (`:`, `→`, `«`, `»`) ne compte pas ; « l'ordre » compte pour un mot. Il compte `texte`, `pistes`, `lignes`, `consigne`, `chute`, `sous_titre` et la `legende` du schéma ; pas le titre (ni la `question` d'une diapositive `classe`), ni le `surtitre`, ni le code, ni le `vocabulaire`.
 
-**La durée estimée**, affichée par le vérificateur pour chaque cours : 0,5 minute pour le titre, pour chaque écran de cours et pour le bilan ; 0,75 minute par question à choix (0,9 si son code a 5 lignes ou plus) ; 1 minute pour une question `relier`, `puzzle` ou `ligne`. C'est l'ordre de grandeur d'une séance projetée : environ 30 secondes pour répondre au téléphone, 15 à 20 secondes de correction commentée. Le vérificateur avertit si l'introduction dépasse 17 minutes estimées.
+**La durée estimée**, affichée par le vérificateur pour chaque cours : 0,5 minute pour le titre, pour chaque écran de cours et pour le bilan ; 0,75 minute par question à choix (0,9 si son code a 5 lignes ou plus) ; 1 minute pour une question `relier`, `puzzle` ou `ligne`. C'est l'ordre de grandeur d'une séance projetée : environ 30 secondes pour répondre au téléphone, 15 à 20 secondes de correction commentée. Elle ne compte ni la discussion ni la minuterie laissée jusqu'au bout : une introduction estimée à 14 minutes en prend environ 20 en classe, d'où la durée affichée, « 20 minutes environ ». Le vérificateur avertit si l'introduction dépasse 22 minutes estimées.
 
 ## Le cours
 
@@ -41,7 +41,7 @@ Un cours sans `gabarit` est une révision : c'est le format des cours écrits av
 | `programme` | oui | la ligne du programme officiel (BO de 2019) |
 | `fiche` | non | le lien de la fiche de cours correspondante (FichesNSI) |
 | `auteur`, `licence` | oui | `"Babash - NSI Tani Malandi"`, `"CC BY-SA 4.0"` |
-| `duree_minutes` | non (oui pour une introduction : 15) | 45 au plus |
+| `duree_minutes` | non (oui pour une introduction : 20, affiché « 20 minutes environ ») | 45 au plus |
 | `demonstration` | non | `true` pour un cours de démonstration (pas un cours de classe) : moins de 20 questions à choix, ou aucune, et pas de `gabarit` ; marqué « démonstration » dans le catalogue et sur l'accueil |
 | `sources` | non | les supports dont le cours s'inspire (contrôles, sujets de bac cités) |
 | `criteres` | oui | les critères de réussite, par niveau (apprentissage visible) |
@@ -172,7 +172,7 @@ On vérifie la bonne réponse, et aussi ce qu'affirment les feedbacks des distra
 `cours/catalogue.json` est la seule source de la bibliothèque de l'accueil : une ligne par cours, dans l'ordre de l'année.
 
 ```json
-{ "id": "arbres-binaires", "titre": "Arbres binaires", "niveau": "Terminale NSI", "theme": "nsi-tle-2019.structures-de-donnees", "gabarit": "introduction", "questions": 12, "duree_minutes": 15, "notions": ["donnees.arbre", "algo.arbre"], "mots_cles": ["arbre binaire", "nœud", "racine", "feuille", "taille", "hauteur"] }
+{ "id": "arbres-binaires", "titre": "Arbres binaires", "niveau": "Terminale NSI", "theme": "nsi-tle-2019.structures-de-donnees", "gabarit": "introduction", "questions": 12, "duree_minutes": 20, "notions": ["donnees.arbre", "algo.arbre"], "mots_cles": ["arbre binaire", "nœud", "racine", "feuille", "taille", "hauteur"] }
 ```
 
 | Champ | Contenu |

@@ -2,14 +2,14 @@
  "format": "quizz-nsi/1",
  "id": "fonctions",
  "titre": "Fonctions",
- "sous_titre": "L'essentiel en 15 minutes et 12 questions",
+ "sous_titre": "L'essentiel en 12 questions, 20 minutes environ",
  "niveau": "Première NSI",
  "programme": "Langages et programmation : constructions élémentaires (appels de fonction) ; spécification ; mise au point de programmes (SNT : définitions et appels de fonctions)",
  "fiche": "https://babash.github.io/fiches-nsi/fiches/fonctions/",
  "auteur": "Babash - NSI Tani Malandi",
  "licence": "CC BY-SA 4.0",
  "gabarit": "introduction",
- "duree_minutes": 15,
+ "duree_minutes": 20,
  "sources": [
   "Fiche de révision « Les fonctions en Python » (FichesNSI)"
  ],
@@ -28,7 +28,7 @@
    "titre": "Fonctions",
    "conventions": false,
    "texte": [
-    "Les bases de Python · l'essentiel en 15 minutes."
+    "Les bases de Python · l'essentiel en 20 minutes environ."
    ]
   },
   {

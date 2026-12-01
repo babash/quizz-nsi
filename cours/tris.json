@@ -2,14 +2,14 @@
  "format": "quizz-nsi/1",
  "id": "tris",
  "titre": "Tris par sélection et insertion",
- "sous_titre": "L'essentiel en 15 minutes et 12 questions",
+ "sous_titre": "L'essentiel en 12 questions, 20 minutes environ",
  "niveau": "Première NSI",
  "programme": "Algorithmique : tris par insertion, par sélection (écrire un algorithme de tri ; décrire un invariant de boucle qui prouve la correction des tris par insertion, par sélection ; coût quadratique dans le pire cas)",
  "fiche": "https://babash.github.io/fiches-nsi/fiches/tris/",
  "auteur": "Babash - NSI Tani Malandi",
  "licence": "CC BY-SA 4.0",
  "gabarit": "introduction",
- "duree_minutes": 15,
+ "duree_minutes": 20,
  "sources": [
   "Fiche de révision « Les tris par sélection et par insertion » (FichesNSI)"
  ],
@@ -93,7 +93,7 @@
    "titre": "Tris par sélection et par insertion",
    "conventions": false,
    "texte": [
-    "Algorithmique · l'essentiel en 15 minutes."
+    "Algorithmique · l'essentiel en 20 minutes environ."
    ]
   },
   {

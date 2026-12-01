@@ -151,11 +151,11 @@ class TestVerifier(unittest.TestCase):
         self.assertTrue(any("11 questions au lieu de 12" in x for x in e))
 
     # ── le gabarit « introduction » (le modèle, piles-files) ──
-    def test_introduction_12_questions_et_15_minutes(self):
+    def test_introduction_12_questions_et_20_minutes(self):
         self.assertEqual(MODELE["gabarit"], "introduction")
         self.assertEqual(len(questions(MODELE)) + len([d for d in MODELE["diapositives"] if d["type"] in ("relier", "puzzle", "ligne")]), 12)
-        e = self.modifie(lambda c: c.update(duree_minutes=20))
-        self.assertTrue(any("15 minutes" in x for x in e))
+        e = self.modifie(lambda c: c.update(duree_minutes=15))
+        self.assertTrue(any("20 minutes" in x for x in e))
 
     def test_introduction_trop_d_ecrans(self):
         e = self.modifie(lambda c: c["diapositives"].insert(1, {"type": "notion", "titre": "Encore", "texte": ["Un écran de trop."]}))
@@ -339,7 +339,7 @@ class TestCatalogue(unittest.TestCase):
     """Le contrôle du catalogue de l'accueil (verifier_cours.py --tous) et de sa bibliothèque (outils/bibliotheque.py)."""
     def entree(self, i, n=12, **autres):
         e = {"id": i, "titre": i, "niveau": "Terminale NSI", "theme": "nsi-tle-2019.structures-de-donnees",
-             "gabarit": "introduction", "questions": n, "duree_minutes": 15, "notions": ["donnees.pile", "donnees.file"],
+             "gabarit": "introduction", "questions": n, "duree_minutes": 20, "notions": ["donnees.pile", "donnees.file"],
              "mots_cles": ["pile", "file"]}
         e.update(autres)
         return {k: v for k, v in e.items() if v is not None}

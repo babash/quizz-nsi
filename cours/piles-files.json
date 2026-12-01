@@ -2,14 +2,14 @@
  "format": "quizz-nsi/1",
  "id": "piles-files",
  "titre": "Piles et files",
- "sous_titre": "L'essentiel en 15 minutes et 12 questions",
+ "sous_titre": "L'essentiel en 12 questions, 20 minutes environ",
  "niveau": "Terminale NSI",
  "programme": "Structures de données : listes, piles, files (interface et implémentation ; distinguer une structure de son implémentation)",
  "fiche": "https://babash.github.io/fiches-nsi/fiches/piles-files/",
  "auteur": "Babash - NSI Tani Malandi",
  "licence": "CC BY-SA 4.0",
  "gabarit": "introduction",
- "duree_minutes": 15,
+ "duree_minutes": 20,
  "sources": [
   "Diaporama « Listes, piles, files : interfaces et implémentations » (Terminale NSI)",
   "Chapitre 1 « Interface et implémentation - Listes, piles, files » (Terminale NSI)",
@@ -67,7 +67,7 @@
    "titre": "Piles et files",
    "conventions": false,
    "texte": [
-    "Thème 1 · Structures de données · l'essentiel en 15 minutes."
+    "Thème 1 · Structures de données · l'essentiel en 20 minutes environ."
    ]
   },
   {

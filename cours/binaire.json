@@ -2,14 +2,14 @@
  "format": "quizz-nsi/1",
  "id": "binaire",
  "titre": "Binaire et hexadécimal",
- "sous_titre": "L'essentiel en 15 minutes et 12 questions",
+ "sous_titre": "L'essentiel en 12 questions, 20 minutes environ",
  "niveau": "Première NSI",
  "programme": "Représentation des données : types et valeurs de base ; écriture d'un entier positif dans une base b ≥ 2 (passer de la représentation d'une base dans une autre ; les bases 2, 10 et 16 sont privilégiées)",
  "fiche": "https://babash.github.io/fiches-nsi/fiches/binaire/",
  "auteur": "Babash - NSI Tani Malandi",
  "licence": "CC BY-SA 4.0",
  "gabarit": "introduction",
- "duree_minutes": 15,
+ "duree_minutes": 20,
  "sources": [
   "Fiche de révision « L'écriture binaire et hexadécimale » (FichesNSI)"
  ],
@@ -30,7 +30,7 @@
    "titre": "Écrire en binaire et en hexadécimal",
    "conventions": false,
    "texte": [
-    "Représentation des données · l'essentiel en 15 minutes."
+    "Représentation des données · l'essentiel en 20 minutes environ."
    ]
   },
   {
