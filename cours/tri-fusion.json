@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision « Diviser pour régner : le tri fusion » (FichesNSI)"
+  "Fiche de révision « Diviser pour régner : le tri fusion » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : je nomme les trois étapes de diviser pour régner.",
@@ -322,7 +322,7 @@
     }
    ],
    "explication": "Tri fusion : diviser (couper), régner (trier les moitiés), combiner (fusionner).",
-   "note_verification": "Question de vocabulaire : les trois étapes de la fiche FichesNSI « Diviser pour régner : le tri fusion »."
+   "note_verification": "Question de vocabulaire : les trois étapes de la fiche de révision « Diviser pour régner : le tri fusion » (Fiches de révision NSI)."
   },
   {
    "type": "notion",
@@ -623,7 +623,7 @@
     }
    ],
    "explication": "Diviser pour régner : couper en sous-problèmes nettement plus petits, souvent de moitié.",
-   "note_verification": "Question de reconnaissance : la dichotomie est citée comme diviser pour régner par la fiche FichesNSI."
+   "note_verification": "Question de reconnaissance : la dichotomie est citée comme diviser pour régner par la fiche de révision (Fiches de révision NSI)."
   },
   {
    "type": "question",

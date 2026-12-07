@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision FichesNSI « Les processus et l'ordonnancement » (Terminale NSI)"
+  "Fiche de révision « Les processus et l'ordonnancement » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : je distingue un programme d'un processus et je connais son PID.",
@@ -96,7 +96,7 @@
     }
    ],
    "explication": "Un programme est un fichier ; un processus est une exécution de ce programme.",
-   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche FichesNSI « Les processus et l'ordonnancement ») ; pas de code à exécuter."
+   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche de révision « Les processus et l'ordonnancement » (Fiches de révision NSI)) ; pas de code à exécuter."
   },
   {
    "type": "question",
@@ -167,7 +167,7 @@
     }
    ],
    "explication": "Sur un cœur, les processus alternent très vite : c'est l'ordonnanceur qui choisit.",
-   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche FichesNSI « Les processus et l'ordonnancement ») ; pas de code à exécuter."
+   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche de révision « Les processus et l'ordonnancement » (Fiches de révision NSI)) ; pas de code à exécuter."
   },
   {
    "type": "notion",
@@ -211,7 +211,7 @@
     }
    ],
    "explication": "Un processus qui attend une ressource (saisie, fichier, imprimante) est bloqué.",
-   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche FichesNSI « Les processus et l'ordonnancement ») ; pas de code à exécuter."
+   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche de révision « Les processus et l'ordonnancement » (Fiches de révision NSI)) ; pas de code à exécuter."
   },
   {
    "type": "question",
@@ -246,7 +246,7 @@
     }
    ],
    "explication": "Bloqué → prêt → élu : jamais directement de bloqué à élu.",
-   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche FichesNSI « Les processus et l'ordonnancement ») ; pas de code à exécuter."
+   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche de révision « Les processus et l'ordonnancement » (Fiches de révision NSI)) ; pas de code à exécuter."
   },
   {
    "type": "notion",
@@ -569,7 +569,7 @@
     }
    ],
    "explication": "Interblocage : chacun détient une ressource et attend celle d'un autre.",
-   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche FichesNSI « Les processus et l'ordonnancement ») ; pas de code à exécuter."
+   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche de révision « Les processus et l'ordonnancement » (Fiches de révision NSI)) ; pas de code à exécuter."
   },
   {
    "type": "question",
@@ -600,7 +600,7 @@
     }
    ],
    "explication": "Demander les ressources dans le même ordre empêche l'attente circulaire.",
-   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche FichesNSI « Les processus et l'ordonnancement ») ; pas de code à exécuter."
+   "note_verification": "Fonctionnement d'un système d'exploitation multitâche (cours de NSI, fiche de révision « Les processus et l'ordonnancement » (Fiches de révision NSI)) ; pas de code à exécuter."
   },
   {
    "type": "bilan",

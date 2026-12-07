@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision « La programmation orientée objet » (FichesNSI)"
+  "Fiche de révision « La programmation orientée objet » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : j'emploie les mots classe, objet, attribut, méthode, constructeur.",
@@ -71,7 +71,7 @@
     }
    ],
    "explication": "Une classe est un plan ; un objet (une instance) est fabriqué avec ce plan.",
-   "note_verification": "Question de vocabulaire, sans code : définitions de la fiche FichesNSI « La programmation orientée objet »."
+   "note_verification": "Question de vocabulaire, sans code : définitions de la fiche de révision « La programmation orientée objet » (Fiches de révision NSI)."
   },
   {
    "type": "notion",

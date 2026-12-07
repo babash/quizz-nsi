@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision « Les dictionnaires en Python » (FichesNSI)"
+  "Fiche de révision « Les dictionnaires en Python » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : je lis la valeur associée à une clé, et j'ajoute ou je modifie une paire.",
