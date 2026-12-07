@@ -39,7 +39,7 @@ Un cours sans `gabarit` est une révision : c'est le format des cours écrits av
 | `titre`, `sous_titre` | `titre` | le titre de la diapositive d'ouverture |
 | `niveau` | oui | `"Terminale NSI"`, `"Première NSI"`, `"Seconde SNT"` |
 | `programme` | oui | la ligne du programme officiel (BO de 2019) |
-| `fiche` | non | le lien de la fiche de cours correspondante (FichesNSI) |
+| `fiche` | non | le lien de la fiche de cours correspondante (Fiches de révision NSI) |
 | `auteur`, `licence` | oui | `"Babash - NSI Tani Malandi"`, `"CC BY-SA 4.0"` |
 | `duree_minutes` | non (oui pour une introduction : 20, affiché « 20 minutes environ ») | 45 au plus |
 | `demonstration` | non | `true` pour un cours de démonstration (pas un cours de classe) : moins de 20 questions à choix, ou aucune, et pas de `gabarit` ; marqué « démonstration » dans le catalogue et sur l'accueil |
