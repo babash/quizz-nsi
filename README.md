@@ -26,7 +26,7 @@ Une seule page projetée par séance : si une deuxième est ouverte (onglet dupl
 
 ## Les cours
 
-22 cours-quiz d'introduction, un par fiche de [FichesNSI](https://babash.github.io/fiches-nsi/), et 3 révisions. Le titre ouvre le mode autonome.
+22 cours-quiz d'introduction, un par fiche des [Fiches de révision NSI](https://babash.github.io/fiches-nsi/), et 3 révisions. Le titre ouvre le mode autonome.
 
 **[L'accueil](https://babash.github.io/quizz-nsi/) les range en bibliothèque, par niveau, et s'affine comme [la bibliothèque du site](https://babash.github.io/Babash-NSI-SNT/bibliotheque/)** : des cases « Niveau », « Type » (cours-quiz d'introduction ou révision) et « Notions travaillées », chacune avec le nombre de quiz qu'elle donne ; plusieurs notions cochées, c'est l'une ou l'autre ; une puce par filtre actif, à retirer d'un clic. Les notions sont celles du thésaurus du site, avec les mêmes identifiants et les mêmes libellés (« Boucle », « Piles », « Files », « Récursivité », « Langage SQL »…), de 2 à 5 par quiz ; seules celles du niveau choisi sont proposées. La recherche lit les titres, les mots-clés et les notions avec les formulations voisines et les mots du code que le site leur donne (« POO », « dichotomie », « recursivite » : les accents ne comptent pas). Chaque carte a deux actions, **Animer en classe** et **Réviser seul·e**, et ses questions à imprimer. Les filtres restent dans l'adresse, avec les noms du site : un lien comme [`?niv=terminale&notion=donnees.pile`](https://babash.github.io/quizz-nsi/?niv=terminale&notion=donnees.pile) se partage tel quel. Sans JavaScript, l'accueil montre la liste complète. Le thème du programme de 2019 reste une donnée du catalogue, sans être un filtre.
 
