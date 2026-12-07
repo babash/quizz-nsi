@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision FichesNSI « Le routage : RIP et OSPF » (Terminale NSI)"
+  "Fiche de révision « Le routage : RIP et OSPF » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : je lis une table de routage : la passerelle et la métrique d'une destination.",
@@ -251,7 +251,7 @@
     }
    ],
    "explication": "RIP : un routeur ne connaît que le prochain saut et la distance.",
-   "note_verification": "Fonctionnement du protocole RIP (à vecteur de distances) : fiche FichesNSI « Le routage : RIP et OSPF »."
+   "note_verification": "Fonctionnement du protocole RIP (à vecteur de distances) : fiche de révision « Le routage : RIP et OSPF » (Fiches de révision NSI)."
   },
   {
    "type": "notion",

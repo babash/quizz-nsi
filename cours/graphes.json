@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision FichesNSI « Les graphes » (Terminale NSI)"
+  "Fiche de révision « Les graphes » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : je reconnais les sommets, les arêtes, les voisins et le degré d'un sommet.",

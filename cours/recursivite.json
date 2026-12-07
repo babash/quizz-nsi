@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision « La récursivité » (FichesNSI)"
+  "Fiche de révision « La récursivité » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : je repère le cas de base et l'appel récursif d'une fonction.",
@@ -70,7 +70,7 @@
     }
    ],
    "explication": "Le cas de base est le cas le plus simple, réglé sans appel : il arrête la récursion.",
-   "note_verification": "Question de vocabulaire, sans code : définition de la fiche FichesNSI « La récursivité »."
+   "note_verification": "Question de vocabulaire, sans code : définition de la fiche de révision « La récursivité » (Fiches de révision NSI)."
   },
   {
    "type": "notion",

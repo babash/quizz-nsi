@@ -11,7 +11,7 @@
  "gabarit": "introduction",
  "duree_minutes": 20,
  "sources": [
-  "Fiche de révision « Les p-uplets (tuples) en Python » (FichesNSI)"
+  "Fiche de révision « Les p-uplets (tuples) en Python » (Fiches de révision NSI, dépôt fiches-nsi)"
  ],
  "criteres": [
   "Niveau 1 : je lis un élément d'un p-uplet et je sais qu'on ne peut pas le modifier.",
