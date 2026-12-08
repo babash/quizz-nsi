@@ -6,9 +6,11 @@
    Sécurité : chaque message reçu est validé par js/messages.js (schéma strict) ; le texte des
    notions et des questions vient du fichier du cours (cours/<id>.json, même site), jamais du canal ;
    les valeurs reçues (points, séries, pseudos du podium) s'affichent par textContent seulement.
-   La séance n'enregistre rien en ligne (le compte commun : plus bas). Sur l'appareil : le code, le pseudo, un identifiant de séance et la paire de clés du
-   téléphone (js/chiffre.js), effacés à la fin de la séance, et sinon au premier chargement d'une page après 12 heures, pour
-   revenir après une coupure avec ses points (même code et même pseudo). La page projetée relie l'identifiant à la clé :
+   La séance n'enregistre rien en ligne (le compte commun : plus bas). Sur l'appareil (localStorage, et sa copie dans
+   l'onglet, sessionStorage) : le code, le pseudo, un identifiant de séance, la paire de clés du téléphone (js/chiffre.js),
+   l'avatar, le numéro d'envoi, et l'historique (réponses et points), pour revenir après une coupure avec ses points (même
+   code et même pseudo) ; tout est effacé à la fin de la séance (oublierSeance), et sinon au premier chargement d'une page
+   de QuizzNSI après 12 heures (js/commun.js, Q.menage). La page projetée relie l'identifiant à la clé :
    un téléphone qui a perdu sa clé ne réutilise jamais l'identifiant, il rejoint avec un nouvel identifiant (docs/DONNEES.md).
    Le compte commun et l'avatar (T275 ; décisions de l'enseignant du 8/12) : le code de l'élève se crée à un seul endroit,
    « Ma planque » (pages eleve/ du site) ; ici, on entre avec ce code (ou avec le compte déjà ouvert sur le téléphone), ou
@@ -16,8 +18,9 @@
    (assets/compte-commun.js du site) et l'envoie, chiffré, à la page projetée : jamais le code ni le jeton du compte.
    QuizzNSI ne crée pas de compte et ne change rien au compte de l'élève (ni pseudo, ni avatar, ni crédits, ni hauts faits) ;
    entrer son code ouvre une session du compte commun, comme dans la planque : un jeton et la date de visite sont enregistrés
-   en base, et le compte reste ouvert sur le téléphone après la séance (dans l'onglet, un jour au plus ; 30 jours avec
-   « C'est mon téléphone »), jusqu'à « Me déconnecter » (fin de la séance) ou « Ce n'est pas moi » (entrée).
+   en base, et l'élève reste connecté·e après la séance (dans cet onglet seulement, un jour au plus après l'entrée du code ;
+   avec « C'est mon téléphone », dans ce navigateur, 30 jours après la dernière visite), jusqu'à « Me déconnecter » (fin de
+   la séance) ou « Ce n'est pas moi » (entrée).
    La charge (T286) : les signes du lobby suivent le rythme de la classe et se coupent au-delà de 40 élèves (js/lobby.js) ;
    l'avatar n'est renvoyé que 3 fois, de plus en plus espacées, faute d'accusé. */
 (function () {
@@ -81,7 +84,7 @@
     $('nomCompte').textContent = compte ? compte.pseudo : (CC && CC.qui() ? CC.qui().pseudo || '' : '');
     peindre('avatarEntree', compte ? compte.av : null, { taille: 96, etat: 'lobby', label: compte ? 'Ton avatar' : 'Avatar' });
   }
-  // Le compte ouvert sur ce téléphone (par « Ma planque » ou une autre application du site) : sa fiche, pour l'avatar.
+  // Le compte ouvert sur ce téléphone (par « Ma planque », ou par QuizzNSI lors d'une séance précédente) : sa fiche, pour l'avatar.
   function lireCompte() {
     if (!CC || !CC.qui()) return Promise.resolve(false);
     choisirMode('moi'); montrerCompte(); $('etatCompte').textContent = 'Lecture de ton avatar…';
@@ -153,6 +156,8 @@
   function lireOnglet() {
     const a = Q.session.lire('eleve', null);
     if (!a || typeof a !== 'object') return null;
+    // comme la copie durable : plus rien après 12 heures (Q.menage l'efface déjà au chargement)
+    if (!Number.isFinite(a.jusqua) || a.jusqua < Date.now()) { Q.session.oublier('eleve'); return null; }
     const f = Q.filtrerPseudo(a.pseudo);
     if (!(Q.lireCode(a.code) === a.code && f.ok && f.pseudo === a.pseudo && Q.messages.estId(a.id))) return null;
     const cle = Q.chiffre.estGarde(a.cle) ? a.cle : null;
@@ -851,8 +856,16 @@
     s.appendChild(el('p', { class: 'ap-petit' }, 'Rejouer : les questions dans un nouvel ordre, les réponses mélangées, corrigées tout de suite. Rien n\'est envoyé.'));
     const ouvert = blocCompteOuvert(); if (ouvert) s.appendChild(ouvert);
     ecran(s);
-    // la séance est finie : le code, le pseudo, l'identifiant et l'historique gardés sur l'appareil sont effacés
-    Q.stock.oublier('eleve'); Q.stock.oublier('hist:' + moi.id);
+    oublierSeance();
+  }
+  /* La séance est finie (ou l'élève se déconnecte) : tout ce que l'appareil gardait d'elle est effacé, la copie durable
+     (localStorage : l'entrée « eleve » et l'historique) comme celle de l'onglet (sessionStorage : code, pseudo, identifiant,
+     paire de clés, avatar, numéro d'envoi), et le code de séance quitte l'adresse de la page. Rechargée, la page montre
+     l'entrée, vide. L'écran de fin reste affiché tant que la page est ouverte. */
+  function oublierSeance() {
+    Q.stock.oublier('eleve'); Q.session.oublier('eleve');
+    if (moi) Q.stock.oublier('hist:' + moi.id);
+    try { if (location.search || location.hash) history.replaceState(null, '', location.pathname); } catch (e) { /* rien */ }
   }
 
   /* ── La planque et le retour (contrat de l'Architecte, T281) ──
@@ -872,22 +885,25 @@
     return A.SITE + 'eleve/?retour=' + encodeURIComponent(r);
   }
 
-  /* La fin de la séance, avec un compte : le compte reste ouvert sur ce téléphone (règle du compte commun). On le dit, et
-     « Me déconnecter » le ferme ici (la session est supprimée en base) : utile sur un téléphone prêté. */
+  /* La fin de la séance, avec un compte : la session du compte commun reste ouverte (règle du compte commun), avec les
+     mots de « Ma planque » (T288, S8) : `qui().appareil` dit le cas. Avec « C'est mon téléphone », dans tout ce navigateur
+     (localStorage), 30 jours après la dernière visite ; sans, dans cet onglet seulement (sessionStorage), un jour au plus
+     après l'entrée du code, et fermer l'onglet déconnecte. « Me déconnecter » la ferme (la session est supprimée en base,
+     et l'appareil l'oublie) : utile sur un téléphone prêté. */
   function blocCompteOuvert() {
     const s = CC && CC.qui && CC.qui();
     if (!s) return null;
-    const texte = el('p', {}, el('strong', {}, 'Tu restes connecté·e sur ce téléphone'), s.appareil
-      ? ' : tu as coché « C\'est mon téléphone », ton compte y reste ouvert 30 jours après ta dernière visite.'
-      : ' : ton compte reste ouvert dans cet onglet (un jour au plus).');
-    const b = el('button', { type: 'button', class: 'ap-bt', id: 'deconnecter' }, 'Me déconnecter de ce téléphone');
+    const texte = s.appareil
+      ? el('p', {}, el('strong', {}, 'Tu restes connecté·e dans ce navigateur'), ' : tu as coché « C\'est mon téléphone ». Ton compte y reste ouvert 30 jours après ta dernière visite.')
+      : el('p', {}, el('strong', {}, 'Tu es connecté·e dans cet onglet seulement'), ' : un jour au plus après l\'entrée de ton code. Fermer l\'onglet te déconnecte.');
+    const b = el('button', { type: 'button', class: 'ap-bt', id: 'deconnecter' }, 'Me déconnecter');
     const z = el('div', { class: 'ap-carte qz-compte-fin' }, texte, el('p', { class: 'ap-petit' }, 'Ce n\'est pas ton téléphone ? Déconnecte-toi avant de le rendre.'), b);
     b.addEventListener('click', () => {
       b.disabled = true;
       CC.quitter().then(() => {
-        compte = null;
-        z.replaceChildren(el('p', { role: 'status' }, el('strong', {}, 'C\'est fait'), ' : ton compte est fermé sur ce téléphone. Ton code marche toujours, ailleurs ou plus tard.'));
-        Q.annoncer('Compte fermé sur ce téléphone.');
+        compte = null; oublierSeance();
+        z.replaceChildren(el('p', { role: 'status' }, el('strong', {}, 'C\'est fait'), ' : tu es déconnecté·e. Ton code marche toujours, ailleurs ou plus tard.'));
+        Q.annoncer('Tu es déconnecté·e.');
       }, () => { b.disabled = false; });
     });
     return z;

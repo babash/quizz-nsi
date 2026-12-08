@@ -16,6 +16,13 @@
 (function () {
   'use strict';
   const Q = window.QuizzNSI, $ = Q.$, B = Q.bareme, el = Q.el, MN = Q.bareme.minuterie;
+  /* Une adresse affichée (sans https://) : elle ne passe à la ligne qu'après une barre oblique ou avant « ? » et « & »,
+     jamais au milieu d'un nom (« quizz-n / si ») ; du texte et des <wbr>, jamais de HTML venu d'ailleurs. */
+  function ecrireLien(z, url) {
+    const morceaux = String(url).replace(/^https?:\/\//, '').split(/(?<=\/)|(?=[?&])/);
+    // chaque morceau est insécable (css : .qz-lien span, white-space: nowrap) : rien ne coupe « quizz-nsi » à son trait d'union
+    z.replaceChildren(...morceaux.flatMap((m, i) => (i ? [el('wbr')] : []).concat([el('span', {}, m)])));
+  }
   let cours, seance = null, st, presents = new Map(), renvoi = null;
   const L = Q.lobby;
   let nbPresence = 0; // les élèves dans la présence (même compte que sur les téléphones : js/lobby.js)
@@ -258,8 +265,8 @@
       }
       c.li.classList.toggle('absent', !presents.has(j.id));
       const ps = c.li.querySelector('.ap-pseudo');
-      ps.replaceChildren(j.pseudo, st.commence && !anciens.has(j.id) ? flammeDe(st.joueurs[j.id]) : '',
-        presents.has(j.id) ? '' : el('small', {}, anciens.has(j.id) ? ' (ancien appareil, déconnecté·e)' : ' (déconnecté·e)'));
+      ecrirePseudo(ps, j.pseudo, st.commence && !anciens.has(j.id) ? flammeDe(st.joueurs[j.id]) : null,
+        presents.has(j.id) ? null : el('small', {}, anciens.has(j.id) ? ' (ancien appareil, déconnecté·e)' : ' (déconnecté·e)'));
       ps.title = j.pseudo;
       const b = c.li.querySelector('.retirer');
       if (anciens.has(j.id)) { if (b) b.remove(); }
@@ -270,9 +277,10 @@
     const vide = z.querySelector('li.vide');
     if (!l.length && !vide) z.appendChild(el('li', { class: 'vide' }, 'Personne pour l\'instant.'));
     if (l.length && vide) vide.remove();
-    // la taille d'abord (les cases sont posées, sans dessin), puis les dessins : un avatar n'est redessiné que si sa
-    // description ou la taille a changé
+    // la taille d'abord (les cases sont posées, sans dessin), puis les pseudos à leur place, puis les dessins : un avatar
+    // n'est redessiné que si sa description ou la taille a changé
     ajusterPlateau();
+    ajusterPseudos(z);
     for (const j of l) {
       const c = cases.get(j.id);
       const av = st.joueurs[j.id].av, cleAv = av ? A.canon(av) : '', dessin = A.moteur() ? 'moteur' : 'base';
@@ -280,6 +288,37 @@
         if (c.p) c.p.detruire();
         c.p = A.dessiner(c.li.firstChild, av, { taille: taillePlateau, etat: 'lobby', label: 'Avatar de ' + j.pseudo });
         c.av = cleAv; c.dessin = dessin; c.t = taillePlateau;
+      }
+    }
+  }
+  /* Un pseudo sous un avatar du plateau ou un buste (T295) : il passe à la ligne après « - », « _ », « . » ou une espace, ou
+     avant les chiffres qui le terminent, jamais au milieu d'un mot. Un morceau trop large pour sa case est écrit plus petit
+     (jusqu'à 85 %) ; s'il ne tient toujours pas, il est coupé une fois, en son milieu, avec un trait d'union.
+     Du texte seulement (textContent), jamais de HTML. */
+  const COUPURE = String.fromCharCode(0xAD); // le trait d'union conditionnel : visible seulement si la ligne s'y coupe
+  function ecrirePseudo(z, pseudo, ...apres) {
+    const morceaux = String(pseudo).split(/(?<=[-_.\s])|(?<=\D)(?=\d+$)/).filter(Boolean);
+    z.replaceChildren(...morceaux.flatMap((m, i) => (i ? [el('wbr')] : []).concat([el('span', { class: 'qz-ps' }, m)])), ...apres.filter(x => x));
+    z.style.fontSize = '';
+  }
+  function ajusterPseudos(racine) {
+    const ps = [...racine.querySelectorAll('.ap-pseudo')].filter(p => p.offsetParent && p.querySelector('.qz-ps'));
+    for (const p of ps) { p.style.fontSize = ''; p.style.minHeight = ''; for (const m of p.querySelectorAll('.qz-ps')) if (m.dataset.m) { m.textContent = m.dataset.m; delete m.dataset.m; } }
+    // d'abord toutes les mesures, puis toutes les écritures (une seule mise en page)
+    const mesures = ps.map(p => { const place = p.parentElement.getBoundingClientRect().width - 2, ms = [...p.querySelectorAll('.qz-ps')];
+      return { p, place, base: parseFloat(getComputedStyle(p).fontSize), haut: p.getBoundingClientRect().height, ms: ms.map(m => ({ m, l: m.getBoundingClientRect().width })) }; });
+    for (const { p, place, base, haut, ms } of mesures) {
+      const large = Math.max(0, ...ms.map(x => x.l));
+      if (!(large > place) || !(place > 0)) continue;
+      const k = Math.max(0.85, place / large);
+      p.style.fontSize = (Math.floor(base * k * 2) / 2) + 'px';
+      p.style.minHeight = haut + 'px'; // la même hauteur qu'avant : les « Retirer » et les bustes restent alignés
+      if (k > 0.85) continue;
+      for (const { m, l } of ms) {
+        const t = m.textContent;
+        if (l * 0.85 <= place || t.length < 6) continue;
+        const i = Math.round(t.length / 2);
+        m.dataset.m = t; m.textContent = t.slice(0, i) + COUPURE + t.slice(i);
       }
     }
   }
@@ -329,18 +368,21 @@
     if (!voir) return;
     const anciens = anciensAppareils(), l = presentsActifs().map(p => Object.assign({ id: p.id }, st.joueurs[p.id])).filter(j => !anciens.has(j.id)).sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'));
     const r = $('reponsesRangee'), garder = new Set();
+    let nouveaux = false;
     // d'abord les cases (pseudo, place), pour choisir la taille ; puis les dessins, une seule fois à la bonne taille
     for (const j of l) {
       garder.add(j.id);
       let b = bustes.get(j.id);
-      if (!b) { const s = el('span', { class: 'qz-buste' }, el('span', { class: 'qz-av-case' }), el('span', { class: 'ap-pseudo' })); b = { s, p: null, av: undefined, dessin: null, etat: null, serie: -1, t: 0 }; bustes.set(j.id, b); }
-      b.s.lastChild.textContent = j.pseudo; b.s.title = j.pseudo;
+      if (!b) { const s = el('span', { class: 'qz-buste' }, el('span', { class: 'qz-av-case' }), el('span', { class: 'ap-pseudo' })); b = { s, p: null, av: undefined, dessin: null, etat: null, serie: -1, t: 0 }; bustes.set(j.id, b); nouveaux = true; }
+      if (b.pseudo !== j.pseudo) { ecrirePseudo(b.s.lastChild, j.pseudo); b.pseudo = j.pseudo; nouveaux = true; }
+      b.s.title = j.pseudo;
       r.appendChild(b.s);
     }
     for (const [id, b] of bustes) if (!garder.has(id)) { if (b.p) b.p.detruire(); b.s.remove(); bustes.delete(id); }
     // la taille ne se recalcule que si le nombre de bustes, la fenêtre ou la question a changé
     const cle = l.length + ':' + window.innerWidth + 'x' + window.innerHeight + ':' + d.id;
-    if (cle !== cleBustes) { cleBustes = cle; ajusterBustes(); }
+    if (cle !== cleBustes) { cleBustes = cle; ajusterBustes(); nouveaux = true; }
+    if (nouveaux) ajusterPseudos(r);
     for (const j of l) {
       const b = bustes.get(j.id);
       const av = j.av, cleAv = av ? A.canon(av) : '', dessin = A.moteur() ? 'moteur' : 'base';
@@ -446,6 +488,27 @@
      aucun ; sinon, pour chaque élève, le délai que son téléphone respecte (à 20 % près), et pour toute la classe 0,5 signe
      par seconde (après une courte rafale). Le moteur en montre 6 au plus à la fois, les autres attendent. */
   const gardeSignes = L.creerGarde();
+  /* La place d'une bulle (T295) : à 96 px, au-dessus de l'avatar, dans la place réservée ; plus petit, à côté de l'avatar, à
+     sa hauteur (css/habillage.css) : du côté du centre du plateau, ou de l'autre côté si une autre bulle y est déjà, sans
+     jamais sortir du plateau. Elle est placée dès que le moteur l'affiche (il en garde 6 au plus, les autres attendent),
+     avant d'être peinte. Une bulle ne prend jamais le clic (pointer-events: none). */
+  function placerBulle(b) {
+    const z = $('eleves'), li = b.closest('.ap-joueur');
+    if (!li || z.dataset.taille === '96') return;
+    const zr = z.getBoundingClientRect(), lr = li.getBoundingClientRect();
+    const autres = [...z.querySelectorAll('.eq-bulle')].filter(x => x !== b).map(x => x.getBoundingClientRect());
+    const cout = gauche => {
+      li.classList.toggle('qz-bulle-g', gauche);
+      const r = b.getBoundingClientRect();
+      let c = r.left < zr.left - 1 || r.right > zr.right + 1 ? 1e9 : 0;
+      for (const o of autres) c += Math.max(0, Math.min(r.right, o.right) - Math.max(r.left, o.left)) * Math.max(0, Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top));
+      return c;
+    };
+    const centre = lr.left + lr.width / 2 > zr.left + zr.width / 2, c1 = cout(centre);
+    if (c1 > 0 && cout(!centre) >= c1) li.classList.toggle('qz-bulle-g', centre);
+  }
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('eq-bulle')) placerBulle(n); })
+    .observe($('eleves'), { childList: true, subtree: true });
   function recevoirSigne(sg, de) {
     const j = st.joueurs[sg.id], c = cases.get(sg.id), t = Date.now();
     if (st.commence || !j || j.retire || !j.de || j.de !== de || !presents.has(sg.id) || !c || !c.p) return;
@@ -854,7 +917,7 @@
     $('podiumCorps').replaceChildren(...noeudsPodium(final));
     // à la fin de la séance : le QR code « rejouer » (lien fabriqué ici à partir de l'identifiant du cours)
     $('rejouerBloc').hidden = !st.fini;
-    if (st.fini) { $('qrRejouer').innerHTML = qrSvg(Q.lienRejouer(cours.id)); $('lienRejouer').textContent = Q.lienRejouer(cours.id).replace(/^https?:\/\//, ''); }
+    if (st.fini) { $('qrRejouer').innerHTML = qrSvg(Q.lienRejouer(cours.id)); ecrireLien($('lienRejouer'), Q.lienRejouer(cours.id)); }
     const b = $('podiumBoite');
     if (!b.open) { try { b.showModal(); } catch (e) { b.setAttribute('open', ''); } }
   }
@@ -874,12 +937,12 @@
   // Après la fin de la séance, il montre le QR code « rejouer » : chaque élève rejoue le quizz seul·e.
   function qrSvg(lien) { try { const q = qrcode(0, 'M'); q.addData(lien); q.make(); return q.createSvgTag({ scalable: true, margin: 0 }); } catch (e) { return ''; } }
   function modeQrGrand() {
-    const fin = !!(st && st.fini), sansProto = l => l.replace(/^https?:\/\//, '');
+    const fin = !!(st && st.fini);
     $('qrTitre').textContent = fin ? 'Rejouer le quizz seul·e' : 'Rejoindre la séance';
     $('qrEtape2').hidden = $('codeGrand').hidden = fin;
     $('qrNb').textContent = fin ? 'Les questions dans un nouvel ordre, les réponses mélangées. Rien n\'est envoyé.' : 'Dans la séance : ' + pluriel(presentsActifs().length, 'élève') + '.';
-    if (fin) { $('lienGrand').textContent = sansProto(Q.lienRejouer(cours.id)); $('qrGrand').innerHTML = qrSvg(Q.lienRejouer(cours.id)); $('qrGrand').setAttribute('aria-label', 'QR code pour rejouer le quizz seul·e'); }
-    else { $('lienGrand').textContent = sansProto(Q.lienEleve(st.code)); $('qrGrand').innerHTML = qrSvg(Q.lienEleve(st.code)); $('qrGrand').setAttribute('aria-label', 'QR code du lien de la séance'); }
+    if (fin) { ecrireLien($('lienGrand'), Q.lienRejouer(cours.id)); $('qrGrand').innerHTML = qrSvg(Q.lienRejouer(cours.id)); $('qrGrand').setAttribute('aria-label', 'QR code pour rejouer le quizz seul·e'); }
+    else { ecrireLien($('lienGrand'), Q.lienEleve(st.code)); $('qrGrand').innerHTML = qrSvg(Q.lienEleve(st.code)); $('qrGrand').setAttribute('aria-label', 'QR code du lien de la séance'); }
   }
   function basculerQrGrand() {
     const b = $('qrBoite');
@@ -897,8 +960,8 @@
     presents = new Map();
     const lien = Q.lienEleve(st.code);
     $('code').textContent = st.code; $('codePetit').textContent = st.code; $('codeBarre').textContent = st.code;
-    $('lien').textContent = lien.replace(/^https?:\/\//, ''); $('lienPetit').textContent = lien.replace(/^https?:\/\//, '');
-    $('codeGrand').textContent = st.code; $('lienGrand').textContent = lien.replace(/^https?:\/\//, '');
+    ecrireLien($('lien'), lien); ecrireLien($('lienPetit'), lien);
+    $('codeGrand').textContent = st.code; ecrireLien($('lienGrand'), lien);
     try {
       const q = qrcode(0, 'M'); q.addData(lien); q.make();
       const svgQr = q.createSvgTag({ scalable: true, margin: 0 });

@@ -289,6 +289,16 @@ essai('stockage : une entrée « eleve » périmée ou mal formée est effacée'
   m.set('quizz-nsi:hist:0123456789abcdef', JSON.stringify({ id: 'autre', jusqua: t + 1000 })); Q.menage(t); assert.equal(m.has('quizz-nsi:hist:0123456789abcdef'), false);
   m.set('quizz-nsi:hist:0123456789abcdef', JSON.stringify({ id: '0123456789abcdef', jusqua: t + 1000 })); Q.menage(t); assert.equal(m.has('quizz-nsi:hist:0123456789abcdef'), true);
   m.set('theme', 'dark'); Q.menage(t); assert.equal(m.has('theme'), true); // les réglages ne sont pas concernés
+  // la copie de l'entrée dans l'onglet (sessionStorage) suit la même règle des 12 heures (T295)
+  const o = new Map();
+  globalThis.sessionStorage = { getItem: k => (o.has(k) ? o.get(k) : null), setItem: (k, v) => o.set(k, String(v)), removeItem: k => o.delete(k) };
+  o.set('quizz-nsi:eleve', JSON.stringify({ id: '0123456789abcdef', pseudo: 'Ixo', code: 'ABCD', jusqua: t - 1 }));
+  assert.equal(Q.menage(t), true); assert.equal(o.has('quizz-nsi:eleve'), false);
+  o.set('quizz-nsi:eleve', '{pas du json'); Q.menage(t); assert.equal(o.has('quizz-nsi:eleve'), false);
+  o.set('quizz-nsi:eleve', JSON.stringify({ pseudo: 'Ixo' })); Q.menage(t); assert.equal(o.has('quizz-nsi:eleve'), false); // sans date
+  o.set('quizz-nsi:eleve', JSON.stringify({ jusqua: t + 3600 * 1000 })); Q.menage(t); assert.equal(o.has('quizz-nsi:eleve'), true);
+  o.set('quizz-nsi:animer:piles-files', '{}'); Q.menage(t); assert.equal(o.has('quizz-nsi:animer:piles-files'), true); // l'état de la page projetée n'est pas concerné
+  delete globalThis.sessionStorage;
   delete globalThis.localStorage;
 });
 essai('stockage : la progression du mode révision est gardée un jour au plus', () => {

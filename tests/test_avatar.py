@@ -12,7 +12,7 @@ démonstration du module du site, en mémoire), le temps réel par tests/faux-te
 1. Le code se crée dans « Ma planque » seulement : depuis l'entrée, le lien ouvre la planque avec l'adresse de retour
    (?retour=, contrat de T281 : même onglet, sans code, jeton ni pseudo) ; on y crée son code (le bandeau de retour est caché
    pendant que le code est montré) ; « C'est noté », puis « Revenir à la séance » : l'entrée dit « Ton compte », avec le
-   pseudo et l'avatar. À la fin d'une séance, « Me déconnecter de ce téléphone » ferme la session.
+   pseudo et l'avatar. À la fin d'une séance, « Me déconnecter » ferme la session ; rien de la séance ne reste sur l'appareil.
 2. Une séance complète : la page projetée (1440 px), Zoé avec son code (390 px), Ixo sans compte (390 px) ; un espion qui écoute
    tout le canal. Le plateau, les signes du lobby (geste, phrase), « Masquer les pseudos », l'avatar changé au lobby puis
    figé à « Commencer », les bustes pendant la question (fanion, jamais juste ou faux), le buste du téléphone, le podium.
@@ -388,15 +388,27 @@ def essais(nav, faux):
     prof.screenshot(path=os.path.join(SORTIE, "podium-1440.png"))
     attendre(a, "() => /Fin de la séance/.test(document.body.innerText)")
     a.screenshot(path=os.path.join(SORTIE, "fin-tel-390.png"), full_page=True)
-    # la fin, avec un compte : « Tu restes connecté·e sur ce téléphone » et « Me déconnecter de ce téléphone » ; sans compte, rien
-    assert "Tu restes connecté·e sur ce téléphone" in a.inner_text("#ecran") and a.is_visible("#deconnecter")
+    # la fin, avec un compte (Zoé n'a pas coché « C'est mon téléphone ») : les mots de « Ma planque » (T288, S8), et
+    # « Me déconnecter » ; sans compte, rien. Rien de la séance ne reste sur l'appareil (T295).
+    assert "Tu es connecté·e dans cet onglet seulement" in a.inner_text("#ecran") and "sur ce téléphone" not in a.inner_text(".qz-compte-fin")
+    assert a.inner_text("#deconnecter").strip() == "Me déconnecter"
     attendre(b, "() => /Fin de la séance/.test(document.body.innerText)")
-    assert not b.is_visible("#deconnecter") and "connecté·e sur ce téléphone" not in b.inner_text("#ecran"), "sans compte : rien à déconnecter"
+    assert not b.is_visible("#deconnecter") and "connecté·e dans" not in b.inner_text("#ecran"), "sans compte : rien à déconnecter"
+    for p, nom in ((a, "Zoé"), (b, "Ixo")):
+        reste = p.evaluate("() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => /^quizz-nsi:(eleve|hist:)/.test(k))")
+        assert reste == [], f"{nom} : rien de la séance ne reste sur l'appareil après la fin ({reste})"
     a.click("#deconnecter")
-    attendre(a, "() => /ton compte est fermé sur ce téléphone/.test(document.getElementById('ecran').innerText)")
+    attendre(a, "() => /tu es déconnecté·e/.test(document.getElementById('ecran').innerText)")
     assert a.evaluate("() => window.CompteCommun.qui()") is None, "après « Me déconnecter », plus de compte ouvert sur le téléphone"
     a.screenshot(path=os.path.join(SORTIE, "fin-deconnecte-390.png"), full_page=True)
-    print("  fin : « Tu restes connecté·e sur ce téléphone », puis « Me déconnecter de ce téléphone » ferme la session (sans compte : rien)")
+    # rechargées, les deux pages montrent l'entrée, vide : ni pseudo, ni avatar, ni code de séance
+    for p, nom in ((a, "Zoé"), (b, "Ixo")):
+        p.reload()
+        attendre(p, "() => !document.getElementById('entree').hidden && document.getElementById('jeu').hidden")
+        p.wait_for_timeout(800)
+        assert p.input_value("#champCode") == "" and p.input_value("#champPseudo") == "" and nom not in p.inner_text("body"), f"{nom} : la page rechargée après la fin ne montre rien de la séance"
+    a.screenshot(path=os.path.join(SORTIE, "fin-recharge-390.png"), full_page=True)
+    print("  fin : « Tu es connecté·e dans cet onglet seulement », puis « Me déconnecter » ferme la session (sans compte : rien) ; rien de la séance ne reste, rechargée la page montre l'entrée vide")
     print("  podium : les avatars font la fête sur leur marche ; la classe applaudit dessous")
 
     # l'espion : ni code, ni jeton, ni pseudo de compte dans le canal ; les avatars, chiffrés, de longueur constante

@@ -9,7 +9,8 @@
     return '<header class="f-entete"><div><p class="f-niveau">' + e(cours.niveau) + ' · ' + e(titre) + '</p><h1>' + t(cours.titre) + '</h1></div>'
       + (corrige ? '' : '<div class="f-champs"><p>Prénom : ……………………………</p><p>Classe : ………… Date : …………</p></div>') + '</header>';
   }
-  const pied = cours => '<p class="f-pied">' + e(cours.auteur) + ' · ' + e(cours.licence) + ' · QuizzNSI</p>';
+  // la ligne de fin de feuille : l'auteur, la licence, le code source (une adresse complète : la feuille devient un PDF) et l'IA
+  const pied = cours => '<p class="f-pied">' + e(cours.auteur) + ' · ' + e(cours.licence) + ' · QuizzNSI · code source sur GitHub : https://github.com/babash/quizz-nsi · conçu avec l\'aide de l\'IA</p>';
 
   // Les autres types de questions, sur papier : la consigne, les éléments, et la place pour répondre.
   const autres = cours => cours.interactifs.filter(d => d.type !== 'question');

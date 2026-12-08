@@ -259,9 +259,10 @@
     .map(c => SOSIES[c] || c).filter(c => /[\p{L}\p{N}]/u.test(c)).join('');
 
   /* ── Ménage du stockage ──────────────────── */
-  // L'entrée « eleve » (code, pseudo, identifiant) et l'historique de séance « hist:<identifiant> »
-  // sont effacés à la fin de la séance (par la page élève), et sinon au premier chargement d'une page de
-  // QuizzNSI après 12 heures ; une entrée mal formée est effacée au premier chargement.
+  // L'entrée « eleve » (code, pseudo, identifiant, paire de clés, avatar, numéro d'envoi ; sur l'appareil et sa copie
+  // dans l'onglet) et l'historique de séance « hist:<identifiant> » sont effacés à la fin de la séance (par la page
+  // élève), et sinon au premier chargement d'une page de QuizzNSI après 12 heures (la copie de l'onglet : dans cet
+  // onglet ; fermer l'onglet l'efface) ; une entrée mal formée est effacée au premier chargement.
   Q.DUREE_ELEVE = 12 * 3600 * 1000;
   // La progression du mode révision (« quizz-nsi:revision:<cours> ») est gardée un jour au plus.
   Q.DUREE_REVISION = 24 * 3600 * 1000;
@@ -287,6 +288,14 @@
         if (!ok) { localStorage.removeItem(k); efface = true; }
       }
     } catch (e) { /* stockage bloqué : rien à effacer */ }
+    // la copie de l'entrée dans l'onglet (sessionStorage) suit la même règle des 12 heures
+    try {
+      const k = 'quizz-nsi:eleve', brut = sessionStorage.getItem(k);
+      if (brut !== null) {
+        let v = null; try { v = JSON.parse(brut); } catch (e) { v = null; }
+        if (!(v && typeof v === 'object' && Number.isFinite(v.jusqua) && v.jusqua > t && v.jusqua <= t + Q.DUREE_ELEVE)) { sessionStorage.removeItem(k); efface = true; }
+      }
+    } catch (e) { /* pas d'onglet (essais) ou stockage bloqué : rien à effacer */ }
     return efface;
   };
 

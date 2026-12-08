@@ -2,10 +2,15 @@
 
    Décisions de l'enseignant du 8/12 : une séance est prévue pour 40 élèves en même temps (CAPACITE) ; les signes du lobby
    (gestes et phrases des avatars) suivent « un rythme pour la classe » : pas de quota par élève, mais un délai entre deux
-   signes d'un·e même élève qui grandit avec le nombre de présent·e·s, pour que la classe entière n'envoie jamais plus de
-   SIGNES_PAR_S signes par seconde. Le temps réel de Supabase (offre gratuite) compte chaque message une fois envoyé, puis une
-   fois par appareil qui le reçoit : un signe coûte donc environ autant d'événements qu'il y a d'appareils dans la séance.
-   À 40 élèves, 0,5 signe par seconde fait environ 21 événements par seconde (la limite est de 100 en moyenne sur 60 s).
+   signes d'un·e même élève qui grandit avec le nombre de présent·e·s (n ÷ SIGNES_PAR_S secondes), et un premier signe
+   retardé d'un temps tiré au hasard (jusqu'à la moitié de ce délai, js/rejoindre.js). Une fois la classe installée, les
+   téléphones envoient ainsi SIGNES_PAR_S signe par seconde en moyenne (0,53 mesuré sur 10 min à 40 élèves) ; pendant
+   l'arrivée et les premières minutes, un peu plus (mesuré à 40 élèves qui signent dès que c'est permis : 0,69 à 0,71 par
+   seconde en moyenne sur un lobby de 100 s, jusqu'à 1,2 sur 10 s), car le délai reste petit tant que la classe se remplit.
+   L'écran, lui, n'en montre jamais plus de RESERVE d'un coup, puis SIGNES_PAR_S par seconde (accepterSigne). Le temps réel
+   de Supabase (offre gratuite) compte chaque message une fois envoyé, puis une fois par appareil qui le reçoit : un signe
+   coûte donc environ autant d'événements qu'il y a d'appareils dans la séance. À 40 élèves, 0,5 signe par seconde fait
+   environ 21 événements par seconde (la limite est de 100 en moyenne sur 60 s).
 
    Au-delà de CAPACITE élèves présent·e·s, les signes se coupent d'eux-mêmes (le téléphone et la page projetée le disent) :
    les questions et le podium continuent.

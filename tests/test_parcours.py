@@ -453,6 +453,10 @@ def seance(nav, base):
     prof.keyboard.press("q")
     prof.wait_for_selector("#qrBoite:not([open])", state="attached")
     assert eleve_1.evaluate("localStorage.getItem('quizz-nsi:eleve')") is None, "l'entrée « eleve » doit être effacée à la fin de la séance"
+    # la copie de l'onglet aussi (T295) : rien de la séance ne reste sur l'appareil, ni dans l'adresse
+    reste = eleve_1.evaluate("() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => /^quizz-nsi:(eleve|hist:)/.test(k))")
+    assert reste == [], f"rien de la séance ne doit rester sur l'appareil après la fin : {reste}"
+    assert "?" not in eleve_1.url, "le code de séance quitte l'adresse à la fin"
     attendre_texte(eleve_2, "#ecran", f"{attendu['Ixo']} points")
     print(f"  séance : {N} questions à choix, points Kobalt {attendu['Kobalt']}, Ixo {attendu['Ixo']}, envois {prof.evaluate('window.__fauxTempsReel.envois')}")
     ctx.close()
