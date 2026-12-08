@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuizzNSI · rejoindre la séance</title>
-<meta name="description" content="Rejoindre la séance de la classe avec un prénom ou un pseudo, et répondre aux questions pendant le cours.">
+<meta name="description" content="Rejoindre la séance de la classe avec son code et son avatar (ou sans compte, avec un pseudo), et répondre aux questions pendant le cours.">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E0C14" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -24,8 +24,8 @@
   <a class="ap-logo" href="index.html">Quizz<b>NSI</b></a>
   <span class="ap-lieu" id="lieu">Rejoindre la séance</span>
   <span class="ap-espace"></span>
-  <!-- À côté du chrono, la place du buste de l'élève (charte/applis.md du site : .ap-moi-q) : il viendra avec le compte commun. -->
-  <span class="ap-moi-q"><span class="ap-chrono-tel" id="chrono" aria-live="off" hidden></span></span>
+  <!-- À côté du chrono, le buste de l'élève (charte/applis.md du site : .ap-moi-q), pendant la séance. -->
+  <span class="ap-moi-q"><span id="monAvatar" class="qz-av-case" hidden></span><span class="ap-chrono-tel" id="chrono" aria-live="off" hidden></span></span>
 </header>
 <div class="ap ap-bandeau qz-bandeau">
   <!-- La place du bouton « prénom · mes applications » (.ap-moi) du compte commun : en attendant, le pseudo et les points. -->
@@ -44,15 +44,42 @@
       <input type="text" id="champCode" class="ap-champ ap-champ-code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" required aria-describedby="erreurCode">
       <p class="erreur-champ" id="erreurCode" role="alert"></p>
     </div>
-    <div>
+    <!-- Un compte est ouvert sur ce téléphone (le même pour toutes les applications du site) : son pseudo et son avatar. -->
+    <div class="ap-carte qz-compte" id="blocMoi" hidden>
+      <span class="qz-av-case" id="avatarEntree"></span>
+      <div class="qz-compte-texte">
+        <p class="ap-signal">Ton compte</p>
+        <p class="qz-compte-nom" id="nomCompte"></p>
+        <p class="ap-petit" id="etatCompte" role="status"></p>
+        <button class="ap-discret" type="button" id="pasMoi">Ce n'est pas moi</button>
+      </div>
+    </div>
+    <!-- Sinon : le code de l'élève (deux mots et trois chiffres), créé dans « Ma planque » sur le site. -->
+    <div id="blocCode">
+      <label class="ap-label" for="champMonCode">Ton code (deux mots et trois chiffres)</label>
+      <input type="text" id="champMonCode" class="ap-champ" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="aideMonCode erreurMonCode">
+      <p class="ap-petit" id="aideMonCode">Le code de ton compte, le même pour toutes les applications du site : il apporte ton avatar.</p>
+      <p class="erreur-champ" id="erreurMonCode" role="alert"></p>
+      <label class="qz-case qz-case-tel"><input type="checkbox" id="monTel"> C'est mon téléphone : rester connecté·e</label>
+    </div>
+    <!-- Le pseudo dans la séance : sans compte, ou pour en prendre un autre le temps de la séance. -->
+    <div id="blocPseudo" hidden>
       <label class="ap-label" for="champPseudo">Ton prénom ou un pseudo</label>
-      <input type="text" id="champPseudo" class="ap-champ" autocomplete="off" spellcheck="false" maxlength="16" required aria-describedby="aidePseudo erreurPseudo">
+      <input type="text" id="champPseudo" class="ap-champ" autocomplete="off" spellcheck="false" maxlength="16" aria-describedby="aidePseudo erreurPseudo">
       <p class="ap-petit" id="aidePseudo">Au choix : ton prénom ou un pseudo, de 2 à 16 caractères. Jamais ton nom de famille.</p>
       <p class="erreur-champ" id="erreurPseudo" role="alert"></p>
     </div>
+    <div class="ap-message qz-sans-compte" id="infoSansCompte" hidden>
+      <span class="qz-av-case" id="avatarBase"></span>
+      <p>Sans compte, tu joues avec l'Esprit en capuche, le même pour tout le monde.</p>
+    </div>
     <button class="ap-bt ap-bt-principal ap-bt-large ap-bt-grand" type="submit" id="rejoindre">Rejoindre</button>
-    <p class="ap-petit">Rien n'est enregistré en ligne : ton pseudo et tes réponses passent seulement en direct dans la séance. Sur ce téléphone, ton pseudo, tes réponses et tes points sont gardés pendant la séance pour revenir après une coupure, puis effacés à la fin (sinon, à ta première visite de QuizzNSI après 12 heures).</p>
+    <p class="ap-petit qz-centre" id="creerCode">Pas encore de code ? <a class="ap-lien" id="lienPlanque" href="https://babash.github.io/Babash-NSI-SNT/eleve/">Crée-le dans « Ma planque »</a>, puis reviens ici avec le bouton Retour.</p>
+    <p class="ap-petit qz-centre" id="autrePseudo" hidden><button class="ap-discret" type="button" id="changerPseudo">Un autre pseudo pour cette séance</button></p>
     <p class="ap-entree-ou">ou</p>
+    <button class="ap-discret" type="button" id="sansCompte">Jouer sans compte</button>
+    <button class="ap-discret" type="button" id="avecCompte" hidden>J'ai un code</button>
+    <p class="ap-petit">QuizzNSI n'enregistre rien en ligne : ton pseudo, ton avatar et tes réponses passent seulement en direct dans la séance. Sur ce téléphone, ton pseudo, ton avatar, tes réponses et tes points sont gardés pendant la séance pour revenir après une coupure, puis effacés à la fin (sinon, à ta première visite de QuizzNSI après 12 heures).</p>
     <p class="ap-petit qz-centre">Pas de séance en classe ? <a class="ap-lien" href="revision.html">Réviser seul·e</a> : le même cours et les mêmes questions, corrigées tout de suite.</p>
   </form>
   <section id="jeu" hidden>
@@ -64,6 +91,7 @@
 <script src="config.js"></script>
 <script src="vendor/temps-reel.js"></script>
 <script src="js/commun.js"></script>
+<script src="js/avatar.js"></script>
 <script src="js/activites.js"></script>
 <script src="js/chiffre.js"></script>
 <script src="js/messages.js"></script>

@@ -178,6 +178,48 @@ main:focus { outline: none; }
 .ap .fin-liens { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 6px; }
 #autreHote { margin: 12px 16px; }
 
+/* ── 9 bis. Les avatars (T275) : le compte commun à l'entrée, le lobby, la question, le podium ──
+   Les avatars sont dessinés par le moteur du site (assets/equipage.js) ; sans lui, l'image de l'avatar de base (img/). */
+.qz-av-case { display: inline-flex; align-items: flex-end; justify-content: center; line-height: 0; flex: none; }
+.qz-av-base { display: block; image-rendering: pixelated; }
+.ap .qz-compte { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+.qz-compte-texte { min-width: 0; }
+.ap .qz-compte .ap-signal { margin: 0; }
+.ap .qz-compte-nom { font: 700 1.35rem/1.2 var(--td-texte); margin: 2px 0 0; overflow-wrap: anywhere; }
+.ap .qz-compte .ap-discret { padding: 6px 0 0; }
+.ap .qz-sans-compte { display: flex; align-items: center; gap: 12px; }
+.ap .qz-sans-compte p { margin: 0; }
+.qz-case-tel { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 700; }
+.qz-case-tel input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--td-trait-fort); }
+.qz-entree #creerCode, .qz-entree #autrePseudo { margin: -4px 0 0; }
+#monAvatar { margin-right: 2px; }
+/* le lobby du téléphone */
+.qz-attente .qz-av-lobby { display: flex; margin: 6px auto 4px; min-height: 112px; }
+.ap .qz-changer-av { margin: 6px 0 14px; }
+.ap .qz-changer-av .ap-petit { display: block; margin-top: 4px; }
+.ap .qz-signes { text-align: left; padding: 12px; margin-top: 8px; }
+.ap .qz-signes .ap-label { margin: 0 0 8px; }
+.qz-gestes { display: flex; flex-wrap: wrap; gap: 6px; }
+.qz-phrase { display: flex; gap: 6px; margin: 10px 0 8px; }
+.qz-phrase .ap-champ { flex: 1 1 auto; min-width: 0; width: auto; font-family: var(--td-texte); }
+/* le plateau de la page projetée : une case par élève, son pseudo et « Retirer » */
+.qz-salle-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.ap .qz-plateau { list-style: none; margin: 8px 0; padding-left: 0; padding-right: 0; max-height: 58vh; overflow: auto; }
+.qz-plateau .ap-joueur.absent .qz-av-case { opacity: .45; }                  /* déconnecté·e : le mot aussi, sous le pseudo */
+.qz-plateau .ap-joueur .ap-pseudo small { display: block; font-weight: 400; font-size: .8rem; color: var(--td-encre-douce); white-space: normal; }
+.qz-plateau .retirer { margin-top: 4px; min-height: 30px; padding: 2px 8px; font-size: .8rem; }
+.qz-plateau li.vide { grid-column: 1 / -1; padding: 4px 10px; color: var(--td-encre-douce); border: 1.4px dashed var(--td-trait-fort); justify-self: start; }
+/* pendant la question : les bustes, sous l'écran de question (qui ne change pas) */
+.qz-reponses { padding: 8px 16px; }
+.qz-buste { display: inline-flex; flex-direction: column; align-items: center; width: 64px; }
+.qz-buste .ap-pseudo { font-size: .8rem; max-width: 64px; margin-top: 2px; }
+.ap-sans-pseudos .qz-buste .ap-pseudo { visibility: hidden; }
+.qz-reponses .ap-legende .ap-bt { margin-left: auto; }
+/* le podium */
+.qz-podium-avatars { display: flex; justify-content: center; align-items: flex-end; gap: 4px; min-height: 96px; }
+.qz-classe { margin-top: 10px; }
+.ap .qz-classe .ap-sous { margin: 0; }
+
 /* ── 10. Le bilan du mode autonome (dans la dernière diapositive) ── */
 .qz-bilan-perso { margin-top: 14px; }
 .qz-arevoir { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 6px; }

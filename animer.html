@@ -51,11 +51,13 @@
         <p id="etatConnexion" class="etat" role="status"></p>
       </div>
       <div class="qz-salle">
-        <h1 class="ap-titre" id="titreLobby">Dans la séance : <span id="nbEleves">0</span></h1>
-        <p class="ap-petit">Un prénom ou un pseudo, au choix de chaque élève, jamais un nom de famille. Un pseudo déplacé se retire d'un clic : l'élève en choisit un autre.</p>
-        <!-- La place du plateau des avatars (charte/applis.md du site, .ap-plateau) : il viendra avec le compte commun.
-             En attendant, la liste des pseudos, chacun avec son bouton « Retirer ». -->
-        <ul class="eleves qz-eleves" id="eleves" aria-live="polite"></ul>
+        <div class="qz-salle-tete">
+          <h1 class="ap-titre" id="titreLobby">Dans la séance : <span id="nbEleves">0</span></h1>
+          <button class="ap-bt ap-bt-mini" type="button" data-pseudos aria-pressed="false">Masquer les pseudos</button>
+        </div>
+        <p class="ap-petit">Un prénom ou un pseudo, au choix de chaque élève, jamais un nom de famille. Un pseudo déplacé se retire d'un clic : l'élève en choisit un autre. Chaque élève vient avec l'avatar de son compte (ou l'Esprit en capuche, sans compte), peut le changer jusqu'à « Commencer », et lui faire dire une phrase toute faite.</p>
+        <!-- Le plateau des avatars (charte/applis.md du site, .ap-plateau) : un avatar par élève, son pseudo et « Retirer ». -->
+        <ul class="ap-plateau qz-plateau" id="eleves" aria-label="Les élèves dans la séance"></ul>
         <div class="ap-carte qz-reglages">
           <h2 class="ap-sous">Réglages de la séance</h2>
           <div class="ligne-reglage">
@@ -65,6 +67,11 @@
           <div class="ligne-reglage">
             <label for="podium">Classement</label>
             <select id="podium" class="ap-champ"><option value="fin" selected>Podium à la fin seulement</option><option value="chaque">Podium après chaque question</option><option value="jamais">Pas de classement</option></select>
+          </div>
+          <div class="ligne-reglage">
+            <label for="adresse">« Ne vous inquiétez pas, … »</label>
+            <select id="adresse" class="ap-champ" aria-describedby="aideAdresse"><option value="monsieur" selected>Monsieur</option><option value="madame">Madame</option></select>
+            <span class="ap-petit" id="aideAdresse">une phrase que les élèves peuvent t'envoyer au lobby</span>
           </div>
           <div class="ligne-reglage">
             <label for="series">Afficher les séries</label>
@@ -81,6 +88,11 @@
   </section>
 
   <div id="scene" tabindex="-1" hidden></div>
+  <!-- Pendant la question, la variante discrète (charte/applis.md du site, .ap-reponses) : un buste par élève connecté·e. -->
+  <div id="reponsesQ" class="ap ap-reponses qz-reponses" hidden>
+    <div class="ap-reponses-rangee" id="reponsesRangee"></div>
+    <p class="ap-legende"><span>Fanion : a répondu</span><span>Flamme : bonnes réponses d'affilée</span><button class="ap-bt ap-bt-mini" type="button" data-pseudos aria-pressed="false">Masquer les pseudos</button></p>
+  </div>
 
   <aside id="carteRejoindre" class="ap ap-carte carte-rejoindre" hidden>
     <div id="qrPetit" class="ap-qr" role="img" aria-label="QR code du lien de la séance"></div>
@@ -141,6 +153,7 @@
 <script src="vendor/temps-reel.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="js/commun.js"></script>
+<script src="js/avatar.js"></script>
 <script src="js/activites.js"></script>
 <script src="js/chiffre.js"></script>
 <script src="js/messages.js"></script>

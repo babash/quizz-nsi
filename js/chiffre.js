@@ -35,6 +35,9 @@
      TAILLE octets (JSON.parse les ignore), donc donnees fait toujours DONNEES caractères. Un·e élève qui écoute le canal
      ne peut relier aucun envoi à un pseudo, ni par la clé, ni par la taille. */
   const TAILLE = 384, DONNEES = Math.ceil((TAILLE + 16) * 4 / 3); // 16 octets d'étiquette AES-GCM ; 534 caractères
+  /* L'avatar d'un·e élève (T275), au lobby : sa description (600 octets au plus) part dans une enveloppe à part (message
+     « av »), plus longue mais elle aussi de longueur constante ; les réponses gardent la leur. */
+  const TAILLE_AV = 768, DONNEES_AV = Math.ceil((TAILLE_AV + 16) * 4 / 3); // 1046 caractères
   const decouper = e => ({ x: e.slice(0, 43), y: e.slice(43) });
 
   /* La page projetée : sa clé publique, et le déchiffrement d'une enveloppe { iv, donnees }. Elle essaie les clés
@@ -47,7 +50,7 @@
     return {
       publique: p.publique,
       async dechiffrer(m, candidats) {
-        if (!m || typeof m.iv !== 'string' || m.iv.length !== 16 || !B64.test(m.iv) || typeof m.donnees !== 'string' || m.donnees.length !== DONNEES || !B64.test(m.donnees)) return null;
+        if (!m || typeof m.iv !== 'string' || m.iv.length !== 16 || !B64.test(m.iv) || typeof m.donnees !== 'string' || (m.donnees.length !== DONNEES && m.donnees.length !== DONNEES_AV) || !B64.test(m.donnees)) return null;
         const iv = depuisB64(m.iv), donnees = depuisB64(m.donnees);
         const essais = await Promise.all([...new Set(candidats || [])].filter(e => typeof e === 'string' && /^[A-Za-z0-9_-]{86}$/.test(e)).map(async e => {
           try { const k = await commune(e); if (!k) return null; return { e, clair: await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, donnees) }; } catch (x) { return null; }
@@ -82,12 +85,13 @@
     const cles = new Map();
     return {
       publique, cle,
-      async chiffrer(objet, publiqueHote) {
-        const k = publiqueHote.x + publiqueHote.y;
+      // long : l'enveloppe de l'avatar (TAILLE_AV) ; sinon celle d'une réponse (TAILLE)
+      async chiffrer(objet, publiqueHote, long) {
+        const k = publiqueHote.x + publiqueHote.y, n = long ? TAILLE_AV : TAILLE;
         if (!cles.has(k)) cles.set(k, cleCommune(prive, publiqueHote));
         const iv = crypto.getRandomValues(new Uint8Array(12)), texte = new TextEncoder().encode(JSON.stringify(objet));
-        if (texte.length > TAILLE) throw new Error('réponse trop longue');
-        const plein = new Uint8Array(TAILLE).fill(0x20); plein.set(texte); // longueur constante (espaces)
+        if (texte.length > n) throw new Error('réponse trop longue');
+        const plein = new Uint8Array(n).fill(0x20); plein.set(texte); // longueur constante (espaces)
         const donnees = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cles.get(k), plein);
         return { iv: versB64(iv), donnees: versB64(donnees) }; // ni identifiant ni clé de l'expéditeur
       },
@@ -96,5 +100,5 @@
   // l'empreinte d'une clé publique (ce que la page projetée relie à l'identifiant d'un·e élève)
   const empreinte = c => estClePublique(c) ? c.x + c.y : null;
 
-  Q.chiffre = { disponible, hote, eleve, estClePublique, estGarde, empreinte, DONNEES };
+  Q.chiffre = { disponible, hote, eleve, estClePublique, estGarde, empreinte, DONNEES, DONNEES_AV };
 })(typeof window !== 'undefined' ? window : globalThis);

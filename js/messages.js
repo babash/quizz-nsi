@@ -118,6 +118,10 @@
         }
         return { t: 'nuage', cours: m.cours, qid: m.qid, mots };
       }
+      // l'accusé de réception des avatars (T275) : les nombres tirés au hasard des envois « av » reçus, comme « recus »
+      case 'avok':
+        if (!cles(m, ['t', 'n']) || !Array.isArray(m.n) || m.n.length > MAX_ELEVES || !m.n.every(x => typeof x === 'string' && NONCE.test(x))) return null;
+        return { t: 'avok', n: m.n.slice() };
       case 'fin': {
         if (!cles(m, ['t', 'cours', 'podium']) || !estCours(m.cours)) return null;
         const pd = podium(m.podium); if (pd === undefined) return null;
@@ -136,6 +140,23 @@
     // l'expéditeur, et de longueur constante
     if (m.t === 'rep') return cles(m, ['t', 'iv', 'donnees']) && Q.chiffre && typeof m.iv === 'string' && /^[A-Za-z0-9_-]{16}$/.test(m.iv)
       && typeof m.donnees === 'string' && m.donnees.length === Q.chiffre.DONNEES && /^[A-Za-z0-9_-]+$/.test(m.donnees) ? { t: 'rep', iv: m.iv, donnees: m.donnees } : null;
+    // l'avatar (T275) : la même enveloppe chiffrée, plus longue, de longueur constante elle aussi
+    if (m.t === 'av') return cles(m, ['t', 'iv', 'donnees']) && Q.chiffre && typeof m.iv === 'string' && /^[A-Za-z0-9_-]{16}$/.test(m.iv)
+      && typeof m.donnees === 'string' && m.donnees.length === Q.chiffre.DONNEES_AV && /^[A-Za-z0-9_-]+$/.test(m.donnees) ? { t: 'av', iv: m.iv, donnees: m.donnees } : null;
+    return null;
+  }
+  /* Le contenu déchiffré d'un envoi « av » : { id, av, n } (av : la description de l'avatar, contrôlée ensuite par le moteur,
+     js/avatar.js, valider ; n : un nombre tiré au hasard, pour l'accusé de réception « avok »). */
+  function avatarClair(m) {
+    if (!objet(m) || !cles(m, ['id', 'av', 'n']) || !estId(m.id) || typeof m.n !== 'string' || !NONCE.test(m.n) || !objet(m.av)) return null;
+    return { id: m.id, av: m.av, n: m.n };
+  }
+  /* Un signe du lobby, déchiffré d'une enveloppe « rep » (T275) : { id, b } (b : le numéro d'une phrase de la liste fermée du
+     moteur, Equipage.phrases) ou { id, g } (g : un geste de la liste fermée). Jamais de texte : un numéro ou un nom connu. */
+  function signe(m) {
+    if (!objet(m) || !estId(m.id) || !Q.avatar) return null;
+    if (cles(m, ['id', 'b']) && 'b' in m) { const b = Q.avatar.phrase(m.b); return b === null ? null : { id: m.id, b }; }
+    if (cles(m, ['id', 'g']) && 'g' in m) { const g = Q.avatar.geste(m.g); return g === null ? null : { id: m.id, g }; }
     return null;
   }
   /* Le contenu déchiffré d'une réponse : { id, qid, c, n } pour une question à choix (c de 0 à 3),
@@ -172,6 +193,6 @@
     return { id: p.id, role: 'eleve', pseudo: f.ok ? f.pseudo : null, cle: p.cle ? { x: p.cle.x, y: p.cle.y } : null };
   }
 
-  Q.messages = { versEleve, versHote, reponse, formeReponse, presence, retenus, estId, estQid, estCours, dureeAccordee };
+  Q.messages = { versEleve, versHote, reponse, formeReponse, presence, retenus, estId, estQid, estCours, dureeAccordee, avatarClair, signe };
   if (typeof module !== 'undefined' && module.exports) module.exports = Q.messages;
 })(typeof window !== 'undefined' ? window : globalThis);
