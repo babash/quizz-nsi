@@ -9,7 +9,8 @@
     return '<header class="f-entete"><div><p class="f-niveau">' + e(cours.niveau) + ' · ' + e(titre) + '</p><h1>' + t(cours.titre) + '</h1></div>'
       + (corrige ? '' : '<div class="f-champs"><p>Prénom : ……………………………</p><p>Classe : ………… Date : …………</p></div>') + '</header>';
   }
-  const pied = cours => '<p class="f-pied">' + e(cours.auteur) + ' · ' + e(cours.licence) + ' · QuizzNSI</p>';
+  // la ligne de fin de feuille : l'auteur, la licence, le code source (une adresse complète : la feuille devient un PDF) et l'IA
+  const pied = cours => '<p class="f-pied">' + e(cours.auteur) + ' · ' + e(cours.licence) + ' · QuizzNSI · code source sur GitHub : https://github.com/babash/quizz-nsi · conçu avec l\'aide de l\'IA</p>';
 
   // Les autres types de questions, sur papier : la consigne, les éléments, et la place pour répondre.
   const autres = cours => cours.interactifs.filter(d => d.type !== 'question');
@@ -28,7 +29,7 @@
 
   function sujet(cours) {
     const n = autres(cours).length;
-    let h = entete(cours, cours.demonstration === true ? 'démonstration, ' + n + ' activité' + (n > 1 ? 's' : '') : 'cours-quiz, ' + cours.total + ' questions');
+    let h = entete(cours, cours.demonstration === true ? 'démonstration, ' + n + ' activité' + (n > 1 ? 's' : '') : 'cours-quizz, ' + cours.total + ' questions');
     h += '<div class="f-consignes">' + (cours.questions.length ? '<p><strong>Consigne :</strong> pour chaque question à choix, cocher la seule bonne réponse.</p>' : '')
       + '<p><strong>Conventions</strong></p><ul>' + (cours.conventions || []).map(c => '<li>' + t(c) + '</li>').join('') + '</ul></div>';
     h += cours.interactifs.map(q => q.type !== 'question' ? sujetAutre(q) : '<section class="f-question"><h2><span class="f-num">' + q.numero + '.</span> ' + t(q.nom) + '</h2>'

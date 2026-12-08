@@ -259,9 +259,10 @@
     .map(c => SOSIES[c] || c).filter(c => /[\p{L}\p{N}]/u.test(c)).join('');
 
   /* ── Ménage du stockage ──────────────────── */
-  // L'entrée « eleve » (code, pseudo, identifiant) et l'historique de séance « hist:<identifiant> »
-  // sont effacés à la fin de la séance (par la page élève), et sinon au premier chargement d'une page de
-  // QuizzNSI après 12 heures ; une entrée mal formée est effacée au premier chargement.
+  // L'entrée « eleve » (code, pseudo, identifiant, paire de clés, avatar, numéro d'envoi ; sur l'appareil et sa copie
+  // dans l'onglet) et l'historique de séance « hist:<identifiant> » sont effacés à la fin de la séance (par la page
+  // élève), et sinon au premier chargement d'une page de QuizzNSI après 12 heures (la copie de l'onglet : dans cet
+  // onglet ; fermer l'onglet l'efface) ; une entrée mal formée est effacée au premier chargement.
   Q.DUREE_ELEVE = 12 * 3600 * 1000;
   // La progression du mode révision (« quizz-nsi:revision:<cours> ») est gardée un jour au plus.
   Q.DUREE_REVISION = 24 * 3600 * 1000;
@@ -287,6 +288,14 @@
         if (!ok) { localStorage.removeItem(k); efface = true; }
       }
     } catch (e) { /* stockage bloqué : rien à effacer */ }
+    // la copie de l'entrée dans l'onglet (sessionStorage) suit la même règle des 12 heures
+    try {
+      const k = 'quizz-nsi:eleve', brut = sessionStorage.getItem(k);
+      if (brut !== null) {
+        let v = null; try { v = JSON.parse(brut); } catch (e) { v = null; }
+        if (!(v && typeof v === 'object' && Number.isFinite(v.jusqua) && v.jusqua > t && v.jusqua <= t + Q.DUREE_ELEVE)) { sessionStorage.removeItem(k); efface = true; }
+      }
+    } catch (e) { /* pas d'onglet (essais) ou stockage bloqué : rien à effacer */ }
     return efface;
   };
 
@@ -326,13 +335,31 @@
   };
 
   /* ── Thème clair ou obscur ───────────────── */
+  // La clé « theme » du site Ressources NSI et SNT (même stockage : même adresse babash.github.io) : « light », « dark »,
+  // ou absente pour suivre l'appareil. js/socle.js l'applique avant l'affichage ; le bouton bascule et garde le choix.
+  const FOND = { light: '#FFFFFF', dark: '#0E0C14' }; // la barre du navigateur : le fond du site
   Q.theme = function () {
-    const r = document.documentElement, t = Q.stock.lire('theme', null);
+    const r = document.documentElement;
+    let t = null; try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
     if (t === 'light' || t === 'dark') r.dataset.theme = t;
+    const sombre = () => r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const barre = () => document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', r.dataset.theme ? FOND[r.dataset.theme] : /dark/.test(m.getAttribute('media') || '') ? FOND.dark : FOND.light));
+    // le libellé dit ce que fait le bouton (pas d'état « enfoncé » : ce n'est pas un filtre) ; sur un petit écran,
+    // « Obscur » ou « Clair » seulement (css/habillage.css), le nom complet restant celui du bouton
+    const libelle = b => {
+      const mot = sombre() ? 'clair' : 'obscur';
+      b.setAttribute('aria-label', 'Affichage ' + mot);
+      b.replaceChildren(Q.el('span', { class: 'qz-long' }, 'Affichage ' + mot), Q.el('span', { class: 'qz-court', 'aria-hidden': 'true' }, mot[0].toUpperCase() + mot.slice(1)));
+    };
+    barre();
     document.querySelectorAll('[data-bascule-theme]').forEach(b => {
-      const maj = () => { const sombre = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; b.setAttribute('aria-pressed', String(sombre)); b.textContent = sombre ? 'Affichage clair' : 'Affichage obscur'; };
-      maj();
-      b.addEventListener('click', () => { const sombre = b.getAttribute('aria-pressed') === 'true'; r.dataset.theme = sombre ? 'light' : 'dark'; Q.stock.ecrire('theme', r.dataset.theme); maj(); });
+      libelle(b);
+      b.addEventListener('click', () => {
+        r.dataset.theme = sombre() ? 'light' : 'dark';
+        try { localStorage.setItem('theme', r.dataset.theme); } catch (e) { /* stockage bloqué : le choix vaut pour cette page */ }
+        document.querySelectorAll('[data-bascule-theme]').forEach(libelle);
+        barre();
+      });
     });
   };
 

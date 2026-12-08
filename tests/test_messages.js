@@ -9,7 +9,13 @@ globalThis.location = { search: '' };
 require(path.join(__dirname, '..', 'js', 'commun.js'));
 require(path.join(__dirname, '..', 'js', 'chiffre.js'));
 require(path.join(__dirname, '..', 'js', 'activites.js'));
+const AV = require(path.join(__dirname, '..', 'js', 'avatar.js'));
 const M = require(path.join(__dirname, '..', 'js', 'messages.js'));
+const LB = require(path.join(__dirname, '..', 'js', 'lobby.js'));
+// le moteur d'avatars du site (assets/equipage.js) : une copie du site, par QUIZZ_SITE ou à côté de ce dépôt
+const fs = require('node:fs');
+const SITE = process.env.QUIZZ_SITE || path.join(__dirname, '..', '..', 'Babash-NSI-SNT');
+const EQ = fs.existsSync(path.join(SITE, 'assets', 'equipage.js')) ? require(path.resolve(SITE, 'assets', 'equipage.js')) : null;
 
 const MOI = '0123456789abcdef', AUTRE = 'fedcba9876543210';
 const BALISE = '<img src=x onerror="globalThis.__pwned=1">XSSMARK';
@@ -28,10 +34,12 @@ const VERS_ELEVE = {
   correction: { t: 'correction', cours: 'piles-files', qid: 'q02', precedente: 'q01', bonne: 3, rep: [1, 2, 0, 0],
     bareme: { participation: 10, juste: 100, rapidite: 20, rebond: 30 }, duree: 45, podium: [{ pseudo: 'Kobalt', total: 400, place: 1 }], series: true, retenus: ['0011223344556677'] },
   fin: { t: 'fin', cours: 'piles-files', podium: [{ pseudo: 'Ixo', total: 500, place: 1 }] },
+  avok: { t: 'avok', n: ['00112233aabbccdd', 'ffeeddccbbaa9988'] },
   nuage: { t: 'nuage', cours: 'demo-types-de-questions', qid: 'a01', mots: [{ k: 0, m: 'boucle', n: 3 }, { k: 4, m: 'tant-que', n: 1 }] },
   corrige: { t: 'corrige', cours: 'revision-conditions-boucles', qid: 'a02', precedente: 'q05', duree: 0, nb: 3, justes: 1, podium: [{ pseudo: 'Kobalt', total: 400, place: 1 }], series: false, retenus: ['0011223344556677', '8899aabbccddeeff'] },
 };
-const VERS_HOTE = { bonjour: { t: 'bonjour', id: MOI }, rep: { t: 'rep', iv: 'abcdefghijklmnop', donnees: 'QUJD'.repeat(133) + 'QU' } };
+const VERS_HOTE = { bonjour: { t: 'bonjour', id: MOI }, rep: { t: 'rep', iv: 'abcdefghijklmnop', donnees: 'QUJD'.repeat(133) + 'QU' },
+  av: { t: 'av', iv: 'abcdefghijklmnop', donnees: 'QUJD'.repeat(261) + 'QU' } };
 
 // tous les chemins des feuilles d'un objet (les champs à forger)
 function chemins(o, base = []) {
@@ -75,6 +83,92 @@ for (const [type, m] of Object.entries(VERS_HOTE)) {
     for (const v of FORGES) { assert.equal(M.versHote(remplacer(m, ch, v)), null, `${type}.${ch.join('.')} accepté`); n++; }
   }
 }
+// T275, l'avatar : l'enveloppe « av » a sa propre longueur constante ; une enveloppe d'une longueur est refusée sous l'autre type
+assert.equal(globalThis.QuizzNSI.chiffre.DONNEES_AV, 1046);
+assert.equal(M.versHote(Object.assign({}, VERS_HOTE.av, { t: 'rep' })), null); n++;
+assert.equal(M.versHote(Object.assign({}, VERS_HOTE.rep, { t: 'av' })), null); n++;
+// le contenu déchiffré d'un « av » : { id, av, n, q } seulement, av un objet simple, q le numéro de l'envoi (T286)
+const Q1 = 1765180000000;
+assert.deepEqual(M.avatarClair({ id: MOI, av: { v: 1 }, n: '00112233aabbccdd', q: Q1 }), { id: MOI, av: { v: 1 }, n: '00112233aabbccdd', q: Q1 });
+for (const f of [{ id: 'x', av: {}, n: '00112233aabbccdd', q: Q1 }, { id: MOI, av: [], n: '00112233aabbccdd', q: Q1 }, { id: MOI, av: null, n: '00112233aabbccdd', q: Q1 }, { id: MOI, av: 'jeton', n: '00112233aabbccdd', q: Q1 },
+  { id: MOI, av: {}, n: 'zz', q: Q1 }, { id: MOI, av: {}, n: '00112233aabbccdd', q: Q1, jeton: 'abc' }, { id: MOI, av: {}, n: '00112233aabbccdd', q: Q1, code: 'PIRATE-ETRAVE-772' }, null, 'av',
+  // sans numéro (la forme de T275, jamais publiée) ; un numéro nul, négatif, décimal, en texte, trop grand
+  { id: MOI, av: {}, n: '00112233aabbccdd' }, ...[0, -1, 2.5, '1765180000000', 2 ** 60, null, BALISE].map(q => ({ id: MOI, av: {}, n: '00112233aabbccdd', q }))]) { assert.equal(M.avatarClair(f), null, JSON.stringify(f)); n++; }
+// les signes du lobby : un numéro de phrase (0 à 20) ou un geste de la liste fermée, jamais un texte, avec le numéro d'envoi
+assert.deepEqual(M.signe({ id: MOI, b: 0, q: Q1 }), { id: MOI, b: 0, q: Q1 }); assert.deepEqual(M.signe({ id: MOI, b: 20, q: Q1 }), { id: MOI, b: 20, q: Q1 });
+for (const g of AV.GESTES) assert.deepEqual(M.signe({ id: MOI, g, q: Q1 }), { id: MOI, g, q: Q1 });
+for (const f of [{ id: MOI, b: 21 }, { id: MOI, b: -1 }, { id: MOI, b: 2.5 }, { id: MOI, b: '3' }, { id: MOI, b: BALISE }, { id: MOI, g: 'danse' }, { id: MOI, g: BALISE }, { id: MOI, g: 'constructor' },
+  { id: MOI, g: '__proto__' }, { id: MOI, b: 1, g: 'salue' }, { id: MOI, texte: 'coucou' }, { id: MOI, b: 1, texte: BALISE }, { id: 'x', b: 1 }, { b: 1 }].map(x => Object.assign(x, { q: Q1 }))
+  .concat([null, { id: MOI, b: 1 }, { id: MOI, g: 'salue' }, { id: MOI, b: 1, q: 0 }, { id: MOI, g: 'salue', q: '5' }, { id: MOI, b: 1, q: 1.5 }])) { assert.equal(M.signe(f), null, JSON.stringify(f)); n++; }
+
+// T286, le rejeu d'un avatar : la page projetée compare le numéro au dernier pris pour cet appareil (js/lobby.js)
+{
+  const j = {};
+  assert.equal(LB.avatarRecu(j, { n: 'aaaaaaaaaaaaaaaa', q: 10 }), 'nouveau');
+  Object.assign(j, { avN: 'aaaaaaaaaaaaaaaa', avQ: 10 });
+  assert.equal(LB.avatarRecu(j, { n: 'aaaaaaaaaaaaaaaa', q: 10 }), 'meme');      // le même envoi, renvoyé par le téléphone : accusé de nouveau
+  assert.equal(LB.avatarRecu(j, { n: 'bbbbbbbbbbbbbbbb', q: 10 }), 'ancien');    // un numéro déjà vu, avec un autre nombre : ignoré
+  assert.equal(LB.avatarRecu(j, { n: 'cccccccccccccccc', q: 9 }), 'ancien');     // un numéro plus petit (rejeu d'un ancien avatar) : ignoré
+  assert.equal(LB.avatarRecu(j, { n: 'dddddddddddddddd', q: 11 }), 'nouveau');   // l'avatar suivant
+  n += 4;
+}
+// T286, les signes : rejeu, numéro plus petit, rythme de l'élève, débit de la classe, signes coupés au-delà de 40
+{
+  assert.equal(LB.CAPACITE, 40); assert.equal(LB.SIGNES_PAR_S, 0.5);
+  assert.equal(LB.delaiSigne(1), 4000); assert.equal(LB.delaiSigne(2), 4000); assert.equal(LB.delaiSigne(10), 20000); assert.equal(LB.delaiSigne(40), 80000);
+  assert.ok(!LB.signesCoupes(40) && LB.signesCoupes(41));
+  const g = LB.creerGarde(), a = {}, b = {};
+  let t = 1000;
+  assert.ok(LB.accepterSigne(g, a, 'a', 5, t, 2));                         // le premier signe
+  assert.ok(!LB.accepterSigne(g, a, 'a', 5, t + 9000, 2));                 // rejeu du même : ignoré, même plus tard
+  assert.ok(!LB.accepterSigne(g, a, 'a', 4, t + 9000, 2));                 // un numéro plus petit : ignoré
+  assert.ok(!LB.accepterSigne(g, a, 'a', 6, t + 1000, 2));                 // trop tôt pour cet·te élève (4 s à 2 élèves)
+  assert.ok(LB.accepterSigne(g, a, 'a', 7, t + 4000, 2));                  // après le délai : affiché
+  assert.ok(!LB.accepterSigne(g, a, 'a', 6, t + 20000, 2));                // le signe 6, arrivé en retard après le 7 : ignoré
+  assert.ok(!LB.accepterSigne(g, b, 'b', 1, t + 5000, 41));                // plus de 40 élèves : coupés
+  assert.ok(!LB.accepterSigne(g, b, 'b', undefined, t + 5000, 2) && !LB.accepterSigne(g, null, 'b', 2, t + 5000, 2)); // sans numéro, ou élève inconnu·e
+  n += 9;
+  // un téléphone trafiqué qui ignore son délai n'affiche rien de plus : la page projetée applique le délai de l'élève
+  const g2 = LB.creerGarde(), m = {};
+  let affiches = 0; for (let i = 1; i <= 100; i++) if (LB.accepterSigne(g2, m, 'm', i, 1000 + i * 100, 40)) affiches++;
+  assert.equal(affiches, 1, 'un téléphone trafiqué (100 signes en 10 s) : un seul affiché'); n++;
+  // toute la classe trafiquée : 40 téléphones qui envoient chacun un signe par seconde pendant 2 minutes
+  const g3 = LB.creerGarde(), eleves = Array.from({ length: 40 }, () => ({}));
+  let total = 0; for (let s2 = 0; s2 < 120; s2++) for (let i = 0; i < 40; i++) if (LB.accepterSigne(g3, eleves[i], 'e' + i, s2 + 1, 1000 + s2 * 1000 + i * 10, 40)) total++;
+  assert.ok(total <= LB.RESERVE + 120 * LB.SIGNES_PAR_S + 1, 'débit de la classe dépassé : ' + total); n++;
+  console.log('signes : à 40 élèves, ' + total + ' signes affichés en 2 minutes pour 4800 envoyés par une classe trafiquée (plafond : ' + (LB.RESERVE + 60) + ')');
+  // une classe honnête de 40 qui signe dès que c'est permis : rien n'est refusé, en dehors des rafales
+  const g4 = LB.creerGarde(), honnetes = Array.from({ length: 40 }, () => ({ prochain: 0, q: 0 }));
+  let acc = 0, env = 0;
+  for (let tt = 0; tt < 600000; tt += 250) for (let i = 0; i < 40; i++) { const h = honnetes[i]; if (tt + i * 1999 >= h.prochain) { h.q++; env++; h.prochain = tt + i * 1999 + LB.delaiSigne(40); if (LB.accepterSigne(g4, h, 'h' + i, h.q, tt + i * 1999 + 300, 40)) acc++; } }
+  assert.ok(env / 600 <= LB.SIGNES_PAR_S * 1.6, 'débit honnête : ' + env / 600);
+  console.log('signes : une classe honnête de 40 envoie ' + (env / 600).toFixed(2) + ' signe/s en 10 min ; ' + acc + ' affichés sur ' + env);
+  n += 1;
+  // le nombre d'élèves : les identifiants distincts des présences « eleve » valides
+  const p = (id, role) => ({ id, role, pseudo: 'Zoé', cle: CLE });
+  assert.equal(LB.compterEleves([p(MOI, 'eleve'), p(MOI, 'eleve'), p(AUTRE, 'eleve'), { id: '1111111111111111', role: 'hote' }, { id: 'x', role: 'eleve' }, null, BALISE]), 2);
+  assert.equal(LB.compterEleves(null), 0); n += 2;
+}
+// la validation d'un avatar reçu (js/avatar.js) : gardé tel quel s'il vient du catalogue, sinon l'avatar de base (null)
+if (EQ) {
+  const base = EQ.neutre(), zoe = EQ.normaliser({ lignee: 'cyber', coiffure: 'afro_pixel', haut: 'maillot_comores', bas: 'salouva', couleurs: { accent: 'rose' } });
+  assert.deepEqual(AV.valider(base, EQ), base); assert.deepEqual(AV.valider(zoe, EQ), zoe);
+  const melange = {}; for (const k of Object.keys(zoe).reverse()) melange[k] = zoe[k];   // le canal ne garde pas l'ordre des clés
+  assert.deepEqual(AV.valider(melange, EQ), zoe); n++;
+  const fautifs = [Object.assign({}, zoe, { haut: 'inconnu' }), Object.assign({}, zoe, { html: BALISE }), Object.assign({}, zoe, { coiffure: BALISE }),
+    Object.assign({}, zoe, { objets: Object.assign({}, zoe.objets, { main: 'objet_inconnu' }) }), Object.assign({}, zoe, { teint: 99 }), Object.assign({}, zoe, { couleurs: Object.assign({}, zoe.couleurs, { haut: 'red;background:url(x)' }) }),
+    Object.assign({}, zoe, { pseudo: 'Zoé' }), Object.assign({}, zoe, { jeton: 'abc' }), Object.assign({}, zoe, { fauteuil: 'oui' }), Object.assign({}, zoe, { v: 2 }),
+    Object.assign({}, zoe, { objets: 'x'.repeat(700) }), Object.assign({}, zoe, { bourre: 'x'.repeat(601) }), { v: 1 }, {}, [], null, 'avatar', 3];
+  let profond = {}; for (let i = 0; i < 50; i++) profond = { a: profond }; fautifs.push(Object.assign({}, zoe, { objets: profond }));
+  const large = Object.assign({}, zoe); for (let i = 0; i < 40; i++) large['k' + i] = 1; fautifs.push(large);
+  for (const f of fautifs) { assert.equal(AV.valider(f, EQ), null, 'avatar fautif accepté : ' + JSON.stringify(f).slice(0, 60)); n++; }
+  // une description de 601 octets ou plus est refusée, même faite de champs connus
+  const long = Object.assign({}, zoe, { cheveux: '#aabbcc' }); assert.ok(AV.taille(long) <= AV.MAX_OCTETS && AV.valider(long, EQ));
+  assert.equal(AV.valider(Object.assign({}, zoe), null), null, 'sans moteur : rien n\'est validé'); n++;
+  // un objet du catalogue que l'élève n'a pas gagné passe (risque accepté le 8/12 : l'avatar d'une séance est celui que le téléphone déclare)
+  assert.ok(AV.valider(EQ.normaliser(Object.assign({}, zoe, { objets: Object.assign({}, zoe.objets, { main: 'de_flottille' }) })), EQ));
+  console.log('avatars : moteur ' + EQ.version + ', ' + fautifs.length + ' descriptions fautives remplacées par l\'avatar de base');
+} else console.log('avatars : moteur du site introuvable (QUIZZ_SITE), validation non essayée');
 // T131b, écoute passive : l'enveloppe d'une réponse ne porte ni clé ni identifiant, et a une longueur constante
 assert.equal(globalThis.QuizzNSI.chiffre.DONNEES, 534);
 for (const f of [{ de: CLE }, { id: MOI }, { donnees: 'QUJD'.repeat(133) + 'Q' }, { donnees: 'QUJD'.repeat(134) }, { donnees: 'QUJDRA' }]) {
@@ -204,6 +298,14 @@ assert.equal(globalThis.__pwned, undefined);
   }
   for (const [i, v] of envs.entries()) assert.equal((await h.dechiffrer(v, connues)).de, C.empreinte([e1, ...autres][i % 3].publique));
   await assert.rejects(e1.chiffrer({ r: 'x'.repeat(400) }, h.publique)); // trop long : jamais envoyé (la longueur trahirait)
+  // T275 : l'avatar part dans l'enveloppe longue, de longueur constante elle aussi, lisible par la page projetée seule
+  const grand = { id: MOI, av: { v: 1, bourre: 'x'.repeat(560) }, n: '00112233aabbccdd', q: 2 ** 53 - 1 }, petit = { id: MOI, av: { v: 1 }, n: '00112233aabbccdd', q: 1 };
+  const ea = await e1.chiffrer(grand, h.publique, true), eb = await e1.chiffrer(petit, h.publique, true);
+  assert.equal(ea.donnees.length, C.DONNEES_AV); assert.equal(eb.donnees.length, C.DONNEES_AV);
+  assert.ok(M.versHote(Object.assign({ t: 'av' }, ea))); assert.equal(M.versHote(Object.assign({ t: 'rep' }, ea)), null);
+  assert.deepEqual((await h.dechiffrer(ea, connues)).objet, grand);
+  assert.ok(!publics.some(x => JSON.stringify(ea).includes(x)), 'une valeur publique dans l\'enveloppe de l\'avatar');
+  await assert.rejects(e1.chiffrer({ id: MOI, av: { bourre: 'x'.repeat(800) }, n: '00112233aabbccdd' }, h.publique, true)); n += 6;
   // le coût pour 35 élèves : une tentative par clé reliée, en parallèle
   const classe = []; for (let i = 0; i < 34; i++) classe.push(await C.eleve());
   const toutes = [...classe.map(e => C.empreinte(e.publique)), E1];

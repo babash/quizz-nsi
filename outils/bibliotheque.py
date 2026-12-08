@@ -4,7 +4,7 @@
     python3 -I outils/bibliotheque.py            # contrôle le catalogue et que index.html est à jour
     python3 -I outils/bibliotheque.py --ecrire   # réécrit la bibliothèque de index.html d'après le catalogue
 
-Le catalogue décrit chaque cours-quiz : niveau, type (gabarit), durée, nombre de questions, notions
+Le catalogue décrit chaque cours-quizz : niveau, type (gabarit), durée, nombre de questions, notions
 travaillées (de 2 à 5, prises dans la liste fermée « notions », reprise du thésaurus du site Ressources
 NSI et SNT), mots-clés (pour la recherche) et thème du programme de 2019 (une donnée, pas un filtre).
 La liste écrite dans index.html (entre les marques « bibliotheque:debut » et « bibliotheque:fin ») en est
@@ -154,18 +154,19 @@ def carte(c, types, notions, niveaux):
     ty = types.get(c.get("gabarit"), {})
     puce = "Démonstration" if demo else ty.get("puce", "")
     meta = "un exemple de chaque type de question" if demo else f"{c['questions']} questions · {c['duree_minutes']}&#xA0;min" + (" environ" if c.get("gabarit") == "introduction" else "")
-    classe = "qz-carte" + (" rev" if c.get("gabarit") == "revision" else "") + (" demo" if demo else "")
+    # le socle du site (assets/applis.css) : « Cours-quizz » en cadre plein, « Révision » en cadre pointillé (et le mot)
+    classe = "qz-carte ap-carte-quiz" + (" rev ap-revision" if c.get("gabarit") == "revision" else "") + (" demo" if demo else "")
     libelles = ", ".join(notions[x]["libelle"] for x in c["notions"])
     return (
         f'<li class="{classe}" data-cours="{i}" data-niveau="{a(niveaux[c["niveau"]]["id"])}" data-type="{a(c.get("gabarit", "demonstration"))}"'
         f' data-notions="{a(" ".join(c["notions"]))}" data-mots="{a(mots_de_recherche(c, notions))}">'
-        f'<span class="puce">{t(puce)}</span>'
+        f'<span class="ap-puce">{t(puce)}</span>'
         f'<h3 id="t-{i}">{t(c["titre"])}</h3>'
         f'<p class="qz-meta">{meta}</p>'
         f'<p class="qz-notions"><span class="visuel-cache">Notions travaillées : </span>{t(libelles)}</p>'
-        f'<div class="qz-actions">'
-        f'<a class="bt p" href="animer.html?cours={i}" aria-describedby="t-{i}">Animer en classe</a>'
-        f'<a class="bt" href="revision.html?cours={i}" aria-describedby="t-{i}">Réviser seul·e</a></div>'
+        f'<div class="qz-actions ap-actions">'
+        f'<a class="ap-bt ap-bt-principal" href="animer.html?cours={i}" aria-describedby="t-{i}">Animer en classe</a>'
+        f'<a class="ap-bt" href="revision.html?cours={i}" aria-describedby="t-{i}">Réviser seul·e</a></div>'
         f'<p class="qz-papier">Sur papier : <a href="imprimer.html?cours={i}" aria-describedby="t-{i}">les questions</a>'
         f' · <a href="imprimer.html?cours={i}&amp;corrige" aria-describedby="t-{i}">le corrigé</a></p>'
         f"</li>"
@@ -179,7 +180,7 @@ def rendre(cat):
     niveaux = {x["titre"]: x for x in cat["niveaux"]}
     classe = [c for c in cat["cours"] if c.get("demonstration") is not True]
     demos = [c for c in cat["cours"] if c.get("demonstration") is True]
-    L = [f'<p id="compteur" class="qz-compteur" role="status">{len(classe)} cours-quiz, rangés par niveau.</p>',
+    L = [f'<p id="compteur" class="qz-compteur" role="status">{len(classe)} cours-quizz, rangés par niveau.</p>',
          '<div class="qz-puces" id="puces" hidden></div>']
     for n in cat["niveaux"]:
         du_niveau = [c for c in classe if c["niveau"] == n["titre"]]
@@ -215,9 +216,9 @@ def bloc(cat):
         DEBUT,
         '<div class="qz-corps">',
         '<aside class="qz-filtres" id="filtres" aria-label="Chercher et filtrer" hidden>',
-        '<form id="form-filtres" role="search" aria-label="Chercher un cours-quiz">',
-        '<label class="lab" for="recherche">Chercher</label>',
-        '<input id="recherche" name="q" type="search" class="champ" placeholder="pile, boucle, SQL…" autocomplete="off" spellcheck="false" aria-describedby="aide-recherche">',
+        '<form id="form-filtres" role="search" aria-label="Chercher un cours-quizz">',
+        '<label class="ap-label" for="recherche">Chercher</label>',
+        '<input id="recherche" name="q" type="search" class="ap-champ" placeholder="pile, boucle, SQL…" autocomplete="off" spellcheck="false" aria-describedby="aide-recherche">',
         '<p class="qz-aide" id="aide-recherche">Dans les titres, les mots-clés et les notions ; les accents ne comptent pas.</p>',
         "</form>",
         '<details class="qz-plus" id="plus-filtres"><summary>Filtres <span class="nb" id="nb-filtres"></span></summary>',
@@ -226,7 +227,7 @@ def bloc(cat):
         "</aside>",
         '<div class="qz-res" id="bibliotheque">',
         rendre(cat),
-        '<div class="qz-aucun carte pointille" id="aucun" hidden tabindex="-1"></div>',
+        '<div class="qz-aucun ap-carte ap-carte-pointille" id="aucun" hidden tabindex="-1"></div>',
         "</div>",
         "</div>",
         '<script type="application/json" id="vocabulaire">' + vocabulaire(cat) + "</script>",

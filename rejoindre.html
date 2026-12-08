@@ -1,54 +1,102 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-appli="quizz-nsi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuizzNSI · rejoindre la séance</title>
-<meta name="description" content="Rejoindre la séance de la classe avec un prénom ou un pseudo, et répondre aux questions pendant le cours.">
+<meta name="description" content="Rejoindre la séance de la classe avec son code et son avatar (ou sans compte, avec un pseudo), et répondre aux questions pendant le cours.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0C14" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- Le style vient du site Ressources NSI et SNT (une seule source : palette, polices, socle des applications).
+     S'il ne répond pas, js/socle.js charge css/repli.css à la place : la page reste lisible et utilisable. -->
+<script src="js/socle.js"></script>
+<link rel="stylesheet" href="https://babash.github.io/Babash-NSI-SNT/assets/signal-commun.css" onerror="QuizzNSIRepli()">
+<link rel="stylesheet" href="https://babash.github.io/Babash-NSI-SNT/assets/applis.css" onerror="QuizzNSIRepli()">
 <link rel="stylesheet" href="css/polices.css">
 <link rel="stylesheet" href="css/quizz.css">
 <link rel="stylesheet" href="css/seance.css">
-<script>try{var t=localStorage.getItem('quizz-nsi:theme');t=t&&JSON.parse(t);if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="css/habillage.css">
 </head>
 <body class="eleve">
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<header class="barre">
-  <a class="marque" href="index.html">Quizz<b>NSI</b></a>
-  <span class="moi" id="moi"></span>
-  <span class="points" id="points"></span>
-  <div class="actions">
-    <button class="bouton petit" type="button" id="quitter" hidden>Quitter</button>
-    <button class="bouton petit" type="button" data-bascule-theme>Affichage obscur</button>
-  </div>
+<header class="ap ap-barre qz-barre qz-barre-tel">
+  <a class="ap-logo" href="index.html">Quizz<b>NSI</b></a>
+  <span class="ap-lieu" id="lieu">Rejoindre la séance</span>
+  <span class="ap-espace"></span>
+  <!-- À côté du chrono, le buste de l'élève (charte/applis.md du site : .ap-moi-q), pendant la séance. -->
+  <span class="ap-moi-q"><span id="monAvatar" class="qz-av-case" hidden></span><span class="ap-chrono-tel" id="chrono" aria-live="off" hidden></span></span>
 </header>
+<div class="ap ap-bandeau qz-bandeau">
+  <!-- La place du bouton « prénom · mes applications » (.ap-moi) du compte commun : en attendant, le pseudo et les points. -->
+  <span class="qz-moi"><span id="moi"></span> <span class="qz-points" id="points"></span></span>
+  <span class="ap-espace"></span>
+  <button class="ap-bt ap-bt-mini" type="button" id="quitter" hidden>Quitter</button>
+  <button class="ap-bt ap-bt-mini" type="button" data-bascule-theme>Affichage obscur</button>
+</div>
+<div class="ap-touche" aria-hidden="true"></div>
 <main id="contenu" tabindex="-1">
   <p class="visuel-cache" id="annonce" aria-live="polite"></p>
-  <form id="entree" class="formulaire" novalidate>
-    <h1>Rejoindre la séance</h1>
-    <label for="champCode">Code de la séance (4 lettres, au tableau)</label>
-    <input type="text" id="champCode" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" required aria-describedby="erreurCode">
-    <p class="erreur-champ" id="erreurCode" role="alert"></p>
-    <label for="champPseudo">Ton prénom ou un pseudo</label>
-    <input type="text" id="champPseudo" autocomplete="off" spellcheck="false" maxlength="16" required aria-describedby="aidePseudo erreurPseudo">
-    <p class="aide" id="aidePseudo">Au choix : ton prénom ou un pseudo, de 2 à 16 caractères. Jamais ton nom de famille.</p>
-    <p class="erreur-champ" id="erreurPseudo" role="alert"></p>
-    <button class="bouton fort" type="submit" id="rejoindre">Rejoindre</button>
-    <p class="aide">Rien n'est enregistré en ligne : ton pseudo et tes réponses passent seulement en direct dans la séance. Sur ce téléphone, ton pseudo, tes réponses et tes points sont gardés pendant la séance pour revenir après une coupure, puis effacés à la fin (sinon, à ta première visite de QuizzNSI après 12 heures).</p>
-    <p class="aide">Pas de séance en classe ? <a href="revision.html">Réviser seul·e</a> : le même cours et les mêmes questions, corrigées tout de suite.</p>
+  <form id="entree" class="ap ap-entree qz-entree" novalidate>
+    <h1 class="ap-titre">Rejoindre la séance</h1>
+    <div>
+      <label class="ap-label" for="champCode">Code de la séance (4 lettres, au tableau)</label>
+      <input type="text" id="champCode" class="ap-champ ap-champ-code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" required aria-describedby="erreurCode">
+      <p class="erreur-champ" id="erreurCode" role="alert"></p>
+    </div>
+    <!-- Un compte commun est ouvert sur ce téléphone (par « Ma planque » ou QuizzNSI) : son pseudo et son avatar. -->
+    <div class="ap-carte qz-compte" id="blocMoi" hidden>
+      <span class="qz-av-case" id="avatarEntree"></span>
+      <div class="qz-compte-texte">
+        <p class="ap-signal">Ton compte</p>
+        <p class="qz-compte-nom" id="nomCompte"></p>
+        <p class="ap-petit" id="etatCompte" role="status"></p>
+        <button class="ap-discret" type="button" id="pasMoi">Ce n'est pas moi</button>
+      </div>
+    </div>
+    <!-- Sinon : le code de l'élève (deux mots et trois chiffres), créé dans « Ma planque » sur le site. -->
+    <div id="blocCode">
+      <label class="ap-label" for="champMonCode">Ton code (deux mots et trois chiffres)</label>
+      <input type="text" id="champMonCode" class="ap-champ" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="aideMonCode erreurMonCode">
+      <p class="ap-petit" id="aideMonCode">Le code de ton compte, celui de « Ma planque » sur le site : il apporte ton pseudo et ton avatar.</p>
+      <p class="erreur-champ" id="erreurMonCode" role="alert"></p>
+      <label class="qz-case qz-case-tel"><input type="checkbox" id="monTel" aria-describedby="aideMonTel"> C'est mon téléphone : rester connecté·e</label>
+      <p class="ap-petit" id="aideMonTel">Coché : tu restes connecté·e dans ce navigateur, 30 jours après ta dernière visite. Sinon : dans cet onglet seulement, un jour au plus.</p>
+    </div>
+    <!-- Le pseudo dans la séance : sans compte, ou pour en prendre un autre le temps de la séance. -->
+    <div id="blocPseudo" hidden>
+      <label class="ap-label" for="champPseudo">Ton prénom ou un pseudo</label>
+      <input type="text" id="champPseudo" class="ap-champ" autocomplete="off" spellcheck="false" maxlength="16" aria-describedby="aidePseudo erreurPseudo">
+      <p class="ap-petit" id="aidePseudo">Au choix : ton prénom ou un pseudo, de 2 à 16 caractères. Jamais ton nom de famille.</p>
+      <p class="erreur-champ" id="erreurPseudo" role="alert"></p>
+    </div>
+    <div class="ap-message qz-sans-compte" id="infoSansCompte" hidden>
+      <span class="qz-av-case" id="avatarBase"></span>
+      <p>Sans compte, tu joues avec l'Esprit en capuche, le même pour tout le monde.</p>
+    </div>
+    <button class="ap-bt ap-bt-principal ap-bt-large ap-bt-grand" type="submit" id="rejoindre">Rejoindre</button>
+    <p class="ap-petit qz-centre" id="creerCode">Pas encore de code ? <a class="ap-lien" id="lienPlanque" href="https://babash.github.io/Babash-NSI-SNT/eleve/">Crée-le dans « Ma planque »</a>, puis reviens avec le bouton « Revenir à la séance ».</p>
+    <p class="ap-petit qz-centre" id="autrePseudo" hidden><button class="ap-discret" type="button" id="changerPseudo">Un autre pseudo pour cette séance</button></p>
+    <p class="ap-entree-ou" id="ouCompte">ou</p>
+    <button class="ap-discret" type="button" id="sansCompte">Jouer sans compte</button>
+    <button class="ap-discret" type="button" id="avecCompte" hidden>J'ai un code</button>
+    <p class="ap-petit" id="infoDonnees">Sans compte, rien n'est enregistré en ligne. Avec ton code, une session de ton compte s'ouvre, comme dans «&#xA0;Ma planque&#xA0;» : la base garde un jeton et la date de ta visite, et tu restes connecté·e après la séance (dans cet onglet, un jour au plus ; avec «&#xA0;C'est mon téléphone&#xA0;», dans ce navigateur, 30 jours après ta dernière visite), jusqu'à «&#xA0;Me déconnecter&#xA0;» à la fin. Tes réponses passent seulement en direct dans la séance : elles ne sont enregistrées nulle part en ligne. Sur ce téléphone, ton pseudo, ton avatar, tes réponses et tes points sont gardés pendant la séance pour revenir après une coupure, puis effacés à la fin (sinon, au premier chargement d'une page de QuizzNSI après 12 heures).</p>
+    <p class="ap-petit qz-centre">Pas de séance en classe ? <a class="ap-lien" href="revision.html">Réviser seul·e</a> : le même cours et les mêmes questions, corrigées tout de suite.</p>
   </form>
   <section id="jeu" hidden>
     <p id="connexion" class="etat" role="status"></p>
     <div id="ecran" tabindex="-1"></div>
   </section>
 </main>
-<footer class="pied">QuizzNSI · Babash&#xA0;-&#xA0;NSI Tani Malandi · contenus <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="license noopener">CC BY-SA 4.0</a> · code <a href="https://opensource.org/license/mit" rel="license noopener">MIT</a> · <a href="https://github.com/babash/quizz-nsi" rel="noopener">Code source sur GitHub</a> · conçu avec l'aide de l'IA</footer>
+<footer class="ap qz-pied">QuizzNSI · Babash&#xA0;-&#xA0;NSI Tani Malandi · contenus <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="license noopener">CC BY-SA 4.0</a> · code <a href="https://opensource.org/license/mit" rel="license noopener">MIT</a> · <a href="https://github.com/babash/quizz-nsi" rel="noopener">Code source sur GitHub</a> · conçu avec l'aide de l'IA</footer>
 <script src="config.js"></script>
 <script src="vendor/temps-reel.js"></script>
 <script src="js/commun.js"></script>
+<script src="js/avatar.js"></script>
 <script src="js/activites.js"></script>
 <script src="js/chiffre.js"></script>
 <script src="js/messages.js"></script>
+<script src="js/lobby.js"></script>
 <script src="js/bareme.js"></script>
 <script src="js/seance.js"></script>
 <script src="js/diapos.js"></script>
