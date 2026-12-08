@@ -8,4 +8,8 @@
 window.QUIZZ_CONFIG = {
   SUPABASE_URL: 'https://cukahpyqkljiddmimpyi.supabase.co',
   SUPABASE_KEY: 'sb_publishable_dYwCrwaqiDOm8knczJu3Kw_5InHwyPB',
+  // Le compte commun du site Ressources NSI et SNT (T275) : l'élève entre avec son code (créé dans « Ma planque ») et vient
+  // avec son avatar ; le même projet Supabase, lu par assets/compte-commun.js du site (lecture de l'avatar seulement :
+  // QuizzNSI ne crée pas de compte et n'écrit rien dans le compte commun). false : seulement l'entrée avec un pseudo.
+  COMPTE_COMMUN: true,
 };

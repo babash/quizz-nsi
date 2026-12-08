@@ -26,6 +26,11 @@
   /* L'entrée : 'code' (pas de compte ouvert ici : le code de l'élève), 'moi' (le compte ouvert sur ce téléphone) ou
      'sans' (sans compte). compte : { pseudo, av } lu dans le compte commun. */
   let mode = 'code', compte = null, CC = null, monAv = null, lobbyAv = null, fige = false, avEnvoi = null, signePret = 0;
+  // le compte commun : 'attente' (son module se charge depuis le site), 'ok', 'ko' (le site ne répond pas), 'coupe' (config.js)
+  let etatCC = 'attente', chargementCC = Promise.resolve(false);
+  // les avatars de l'entrée : un dessin à la fois par emplacement (le précédent est détruit)
+  const peints = new Map();
+  function peindre(id, av, o) { if (peints.has(id)) peints.get(id).detruire(); peints.set(id, A.dessiner($(id), av, o)); }
   const ESSAIS_AVANT_ALERTE = 4; // 4 envois, toutes les 2 s, sans accusé de réception : on prévient
   const lesCours = new Map();
 
@@ -54,11 +59,12 @@
     mode = m;
     const sans = m === 'sans', avecCompte = m === 'moi';
     $('blocMoi').hidden = !avecCompte; $('blocCode').hidden = m !== 'code'; $('creerCode').hidden = m !== 'code';
-    $('infoSansCompte').hidden = !sans; $('sansCompte').hidden = sans || !CC; $('avecCompte').hidden = !sans || !CC;
+    $('infoSansCompte').hidden = !sans; $('sansCompte').hidden = sans; $('avecCompte').hidden = !sans || etatCC === 'ko' || etatCC === 'coupe';
+    $('ouCompte').hidden = sans && $('avecCompte').hidden;
     $('autrePseudo').hidden = !avecCompte;
     montrerPseudo(sans);
     $('erreurPseudo').textContent = ''; $('erreurMonCode').textContent = '';
-    if (sans) A.dessiner($('avatarBase'), null, { taille: 48, cadre: 'buste', label: 'L\'Esprit en capuche' });
+    if (sans) peindre('avatarBase', null, { taille: 48, cadre: 'buste', label: 'L\'Esprit en capuche' });
   }
   function montrerPseudo(v) {
     $('blocPseudo').hidden = !v;
@@ -66,7 +72,7 @@
   }
   function montrerCompte() {
     $('nomCompte').textContent = compte ? compte.pseudo : (CC && CC.qui() ? CC.qui().pseudo || '' : '');
-    A.dessiner($('avatarEntree'), compte ? compte.av : null, { taille: 96, etat: 'lobby', label: compte ? 'Ton avatar' : 'Avatar' });
+    peindre('avatarEntree', compte ? compte.av : null, { taille: 96, etat: 'lobby', label: compte ? 'Ton avatar' : 'Avatar' });
   }
   // Le compte ouvert sur ce téléphone (par « Ma planque » ou une autre application du site) : sa fiche, pour l'avatar.
   function lireCompte() {
@@ -93,6 +99,7 @@
     // avec son code : le compte s'ouvre sur ce téléphone (comme dans « Ma planque »), puis on lit son pseudo et son avatar
     if (mode === 'code') {
       const saisi = $('champMonCode').value;
+      if (etatCC === 'attente') { enCours = true; $('rejoindre').disabled = true; await chargementCC; enCours = false; $('rejoindre').disabled = false; }
       if (!CC) { $('erreurMonCode').textContent = 'Le compte commun ne répond pas pour l\'instant : choisis « Jouer sans compte ».'; return; }
       if (!CC.normaliserCode(saisi)) { $('erreurMonCode').textContent = 'Entre ton code (deux mots et trois chiffres), ou choisis « Jouer sans compte ».'; $('champMonCode').focus(); return; }
       enCours = true; $('rejoindre').disabled = true; $('rejoindre').textContent = 'Vérification du code…';
@@ -807,17 +814,20 @@
     // L'entrée sans compte, discrète : d'emblée si l'élève l'avait choisie pour cette séance, ou si le compte commun
     // est coupé dans config.js ; sinon, le code de l'élève, ou son compte déjà ouvert sur ce téléphone.
     const sansCompte = CFG.COMPTE_COMMUN === false;
+    if (sansCompte) etatCC = 'coupe';
     choisirMode(sansCompte || (ancien && !ancien.compte) ? 'sans' : 'code');
-    if (!sansCompte) A.chargerCompte().then(present => {
+    if (!sansCompte) chargementCC = A.chargerCompte().then(present => {
       CC = present ? A.compteCommun() : null;
       if (CC) {
         try { CC.configurer({ en_ligne: true, url: CFG.SUPABASE_URL, cle_publique: CFG.SUPABASE_KEY }); } catch (e) { CC = null; }
         if (CC && CC.mode() !== 'supabase') CC = null; // jamais la démonstration du compte commun dans une vraie séance
       }
-      if (!CC) { if (mode !== 'sans') { choisirMode('sans'); $('erreurPseudo').textContent = 'Le compte commun ne répond pas pour l\'instant : tu peux jouer sans compte, avec un pseudo.'; } return; }
+      etatCC = CC ? 'ok' : 'ko';
+      if (!CC) { if (mode !== 'sans') { choisirMode('sans'); $('erreurPseudo').textContent = 'Le compte commun ne répond pas pour l\'instant : tu peux jouer sans compte, avec un pseudo.'; } else choisirMode('sans'); return false; }
       if (mode !== 'sans') { if (CC.qui()) lireCompte(); else choisirMode('code'); }
       else choisirMode('sans'); // « J'ai un code » s'affiche maintenant que le compte commun répond
       if (!$('jeu').hidden) relireAvatar(); // page rechargée en pleine séance : l'avatar a peut-être changé au lobby
+      return true;
     });
     A.chargerMoteur().then(() => { if (mode === 'moi') montrerCompte(); else if (mode === 'sans') choisirMode('sans'); if (moi && !$('jeu').hidden) dessinerMonAvatar(); });
     // retour de « Ma planque » (bouton Retour, ou autre onglet) : le compte ouvert là-bas, ou l'avatar changé

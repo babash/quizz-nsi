@@ -75,6 +75,12 @@ def serveur():
     return s, f"http://127.0.0.1:{s.server_address[1]}/"
 
 
+def sans_compte(p):
+    """L'entrée sans compte (T275) : le lien discret « Jouer sans compte », puis le pseudo comme avant."""
+    if p.is_visible("#sansCompte"):
+        p.click("#sansCompte")
+
+
 def surveiller(page, nom):
     page.on("pageerror", lambda e: erreurs.append(f"{nom} : {e}"))
     page.on("console", lambda m: erreurs.append(f"{nom} (console) : {m.text}") if m.type == "error" else None)
@@ -209,7 +215,7 @@ def injection(nav, base):
         e.set_viewport_size({"width": 320, "height": 740})
         surveiller(e, "injection " + pseudo)
         e.goto(base + f"rejoindre.html?s={code}")
-        e.fill("#champPseudo", pseudo)
+        sans_compte(e); e.fill("#champPseudo", pseudo)
         e.click("#rejoindre")
         eleves.append(e)
     attendre_texte(prof, "#eleves", "Kobalt " + MARQUE)
@@ -333,14 +339,14 @@ def seance(nav, base):
         p.emulate_media(color_scheme=theme)
         surveiller(p, pseudo)
         p.goto(base + f"rejoindre.html?s={code}")
-        p.fill("#champPseudo", pseudo)
+        sans_compte(p); p.fill("#champPseudo", pseudo)
         p.click("#rejoindre")
         return p
 
     # un pseudo avec un caractère invisible est refusé avant tout envoi
     p0 = ctx.new_page(); surveiller(p0, "invisible")
     p0.goto(base + f"rejoindre.html?s={code}")
-    p0.fill("#champPseudo", "Ko" + chr(0x200B) + "balt")
+    sans_compte(p0); p0.fill("#champPseudo", "Ko" + chr(0x200B) + "balt")
     p0.click("#rejoindre")
     assert "invisible" in p0.inner_text("#erreurPseudo"), p0.inner_text("#erreurPseudo")
     p0.close()
@@ -360,7 +366,7 @@ def seance(nav, base):
     prof.click('#eleves li:has-text("Pseudo Bizarre") button.retirer')
     attendre_texte(intrus, "#erreurPseudo", "retiré")
     prof.wait_for_function("() => !document.querySelector('#eleves').innerText.includes('Pseudo Bizarre')")
-    intrus.fill("#champPseudo", "Pseudo Bizarre")
+    sans_compte(intrus); intrus.fill("#champPseudo", "Pseudo Bizarre")
     intrus.click("#rejoindre")
     attendre_texte(intrus, "#erreurPseudo", "retiré")  # le pseudo retiré reste refusé
     intrus.close()
@@ -498,7 +504,7 @@ def qr_et_retard(nav, base):
     e.set_viewport_size({"width": 320, "height": 740})
     surveiller(e, "en retard")
     e.goto(base + f"rejoindre.html?s={code}")
-    e.fill("#champPseudo", "Retard")
+    sans_compte(e); e.fill("#champPseudo", "Retard")
     e.click("#rejoindre")
     e.wait_for_selector('button.option[data-choix="0"]:not([disabled])')
     attendre_texte(e, ".q-num", f"Question 1 sur {T}")
@@ -549,7 +555,7 @@ def minuterie_et_flammes(nav, base):
         p.emulate_media(color_scheme=theme)
         surveiller(p, pseudo)
         p.goto(base + f"rejoindre.html?s={code}")
-        p.fill("#champPseudo", pseudo)
+        sans_compte(p); p.fill("#champPseudo", pseudo)
         p.click("#rejoindre")
         return p
     a = eleve("Naïma", "light")
@@ -778,7 +784,7 @@ def series_masquees(nav, base):
     e.set_viewport_size({"width": 320, "height": 740})
     surveiller(e, "séries masquées élève")
     e.goto(base + f"rejoindre.html?s={code}")
-    e.fill("#champPseudo", "Soilihi")
+    sans_compte(e); e.fill("#champPseudo", "Soilihi")
     e.click("#rejoindre")
     attendre_texte(prof, "#eleves", "Soilihi")
     prof.select_option("#duree", "0")
@@ -840,7 +846,7 @@ def autres_types(nav, base):
         e.emulate_media(color_scheme=theme)
         surveiller(e, "autres types : " + pseudo)
         e.goto(base + f"rejoindre.html?s={code}")
-        e.fill("#champPseudo", pseudo)
+        sans_compte(e); e.fill("#champPseudo", pseudo)
         e.click("#rejoindre")
         tel.append(e)
     attendre_texte(prof, "#eleves", "Ixo")
@@ -989,7 +995,7 @@ def sans_chiffrement(nav, base):
         p = ctx.new_page()
         surveiller(p, nom)
         p.goto(base + "rejoindre.html?s=ABCD")
-        p.fill("#champPseudo", "Ixo")
+        sans_compte(p); p.fill("#champPseudo", "Ixo")
         p.click("#rejoindre")
         attendre_texte(p, "#ecran", "Ce navigateur ne peut pas participer à la séance en direct")
         assert p.locator('#ecran a[href="revision.html"]').count() == 1
@@ -999,7 +1005,7 @@ def sans_chiffrement(nav, base):
     p = ctx.new_page()
     surveiller(p, "accusé absent")
     p.goto(base + "rejoindre.html?s=WXYZ")
-    p.fill("#champPseudo", "Ixo")
+    sans_compte(p); p.fill("#champPseudo", "Ixo")
     p.click("#rejoindre")
     faux = ctx.new_page()
     faux.goto(base + "index.html")
@@ -1346,7 +1352,7 @@ def retours(nav, base):
     tels = {}
     for nom in ("Naïma", "Ilyes"):
         p = ctx.new_page(); p.set_viewport_size({"width": 320, "height": 740}); surveiller(p, "retours " + nom)
-        p.goto(base + f"rejoindre.html?s={code}"); p.fill("#champPseudo", nom); p.click("#rejoindre"); attendre_texte(prof, "#eleves", nom)
+        p.goto(base + f"rejoindre.html?s={code}"); sans_compte(p); p.fill("#champPseudo", nom); p.click("#rejoindre"); attendre_texte(prof, "#eleves", nom)
         tels[nom] = p
     A, B = tels["Naïma"], tels["Ilyes"]
     prof.select_option("#duree", "0"); prof.select_option("#podium", "fin"); prof.click("#commencer")
@@ -1377,7 +1383,7 @@ def retours(nav, base):
     prof.click("#action"); attendre_texte(A, ".q-num", "correction")
     # 3. clé perdue : stockage effacé ; Naïma revient sous le même pseudo, avec un nouvel identifiant
     A.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
-    A.reload(); A.fill("#champCode", code); A.fill("#champPseudo", "Naïma"); A.click("#rejoindre")
+    A.reload(); A.fill("#champCode", code); sans_compte(A); A.fill("#champPseudo", "Naïma"); A.click("#rejoindre")
     prof.wait_for_function("() => [...document.querySelectorAll('#eleves li')].filter(l => l.innerText.includes('Naïma')).length === 2")
     lignes = prof.evaluate("() => [...document.querySelectorAll('#eleves li')].filter(l => l.innerText.includes('Naïma')).map(l => ({ t: l.innerText, retirer: !!l.querySelector('[data-retirer]') }))")
     anciens = [l for l in lignes if "ancien appareil, déconnecté·e" in l["t"]]

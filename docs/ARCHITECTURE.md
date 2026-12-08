@@ -11,6 +11,7 @@
 | `css/quizz.css`, `css/seance.css`, `css/polices.css` | **l'écran de question, inchangé** (décision du 25/11) : les diapositives, les questions et leur correction, hors de toute boîte `.ap` (le socle ne les touche pas), sur leur fond d'avant (`body.qz-scene`), avec les mêmes fichiers de police que le site déclarés comme avant (`QuizzNSI Texte`, `QuizzNSI Mono`) et Chakra Petch, intégrée. S'y ajoute seulement le chrono de la maquette validée : l'anneau en haut à droite de la question projetée, le temps dans la barre du téléphone |
 | `js/commun.js` | lecture d'un cours, mise en forme du texte, coloration du Python, schémas SVG, pseudo, stockage, thème |
 | `js/diapos.js` | le rendu des diapositives, des questions, des corrections et des apparitions progressives |
+| `js/avatar.js`, `img/avatar-de-base*.svg` | l'avatar commun en séance (T275) : chargement à la demande du moteur d'avatars (`assets/equipage.js`) et du compte commun (`assets/compte-commun.js`) depuis le site, validation d'une description reçue, dessin ; sans le site, l'avatar de base dessiné d'avance (`outils/avatar_de_base.js`) |
 | `js/seance.js` | la séance en direct (canaux temps réel, ou mode démo entre les onglets) |
 | `js/messages.js` | la validation stricte de chaque message reçu |
 | `js/chiffre.js` | le chiffrement des réponses pour la page projetée, et la paire de clés de chaque téléphone (gardée pour la séance), à laquelle la page projetée relie l'identifiant de l'élève |
@@ -38,8 +39,10 @@ python3 -I outils/bibliotheque.py --ecrire              # réécrit la biblioth�
 ```bash
 node tests/test_moteur.js                                   # barème (rapidité avec pause et ajouts), minuterie, séries, changer d'avis,
                                                             # envois d'une autre clé ignorés, choix retenu au téléphone, pseudo, échappement, schémas
-node tests/test_messages.js                                 # messages forgés : tous rejetés ; clé gardée du téléphone, enveloppe au nom d'un·e autre illisible
+QUIZZ_SITE=../Babash-NSI-SNT node tests/test_messages.js    # messages forgés (avatars et signes compris) : tous rejetés ; clé gardée du téléphone, enveloppe au nom d'un·e autre illisible
 python3 -I -m unittest discover -s tests -p "test_v*.py"    # le vérificateur
+QUIZZ_SITE=../Babash-NSI-SNT python3 -I tests/test_avatar.py  # l'avatar commun : planque, séance avec et sans compte, forgés, panne du site, rendus
+                                                            # (faux compte commun : tests/faux_compte_commun.js ; jamais la vraie base)
 QUIZZ_SITE=../Babash-NSI-SNT python3 -I tests/test_parcours.py   # Playwright : séance à 2 élèves, injection, minuterie et flammes, mode autonome,
                                                             # impression, 320/768/1440 px, clair et obscur, habillage et repli
 ```

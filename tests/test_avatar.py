@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+"""QuizzNSI : l'avatar commun en séance (T275), dans un vrai navigateur (Playwright, Chromium).
+
+Lancement, depuis la racine de QuizzNSI (QUIZZ_SITE : le dossier d'une copie du site, avec assets/, donnees/compte-commun/ et eleve/) :
+    QUIZZ_SITE=../Babash-NSI-SNT python3 -I tests/test_avatar.py [DOSSIER_DES_CAPTURES]
+
+Comme en ligne, QuizzNSI et le site sont servis à la même adresse (https://babash.github.io/quizz-nsi/ et
+https://babash.github.io/Babash-NSI-SNT/, depuis les fichiers locaux) : le compte ouvert dans « Ma planque » se retrouve
+dans QuizzNSI. Aucune requête ne sort : la base est remplacée par un faux compte commun (tests/faux_compte_commun.js, la
+démonstration du module du site, en mémoire), le temps réel par tests/faux-temps-reel.js.
+
+1. Le code se crée dans « Ma planque » seulement : depuis l'entrée, le lien ouvre la planque ; on y crée son code ; au
+   retour (bouton Retour), l'entrée dit « Ton compte », avec le pseudo et l'avatar.
+2. Une séance complète : la page projetée (1440 px), Zoé avec son code (390 px), Ixo sans compte (390 px) ; un espion qui écoute
+   tout le canal. Le plateau, les signes du lobby (geste, phrase), « Masquer les pseudos », l'avatar changé au lobby puis
+   figé à « Commencer », les bustes pendant la question (fanion, jamais juste ou faux), le buste du téléphone, le podium.
+3. Les messages forgés par un téléphone de la séance (Mallory, sans compte, qui chiffre lui-même) : avatar de 601 octets et
+   plus, objet hors catalogue, avatar au nom d'un·e autre, phrase n° 21, geste inconnu, texte libre, avatar changé après
+   « Commencer » : rien ne passe ; ni code, ni jeton, ni clé du compte dans le canal.
+4. La panne du site : sans le moteur d'avatars ni le compte commun, on entre sans compte, l'avatar de base s'affiche, la
+   séance marche.
+5. Les rendus : entrée, lobby, question, podium, à 320, 390, 768 et 1440 px, en clair et en obscur, sans défilement horizontal.
+Aucune erreur JavaScript n'est tolérée.
+"""
+import json
+import mimetypes
+import os
+import subprocess
+import sys
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+RACINE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+SITE_LOCAL = os.environ.get("QUIZZ_SITE")
+if not SITE_LOCAL or not os.path.isfile(os.path.join(SITE_LOCAL, "assets", "compte-commun.js")):
+    sys.exit("QUIZZ_SITE doit donner le dossier d'une copie du site (assets/, donnees/compte-commun/, eleve/)")
+SITE_LOCAL = os.path.abspath(SITE_LOCAL)
+SORTIE = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(RACINE, "tests", "captures-avatar")
+os.makedirs(SORTIE, exist_ok=True)
+FAUX_TR = open(os.path.join(RACINE, "tests", "faux-temps-reel.js"), encoding="utf-8").read()
+Q = "https://babash.github.io/quizz-nsi/"
+S = "https://babash.github.io/Babash-NSI-SNT/"
+BASE = "https://cukahpyqkljiddmimpyi.supabase.co"
+TYPES = {".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".html": "text/html", ".woff2": "font/woff2", ".png": "image/png"}
+erreurs, externes = [], []
+
+
+def faux_compte():
+    p = subprocess.Popen(["node", os.path.join(RACINE, "tests", "faux_compte_commun.js"), SITE_LOCAL], stdout=subprocess.PIPE, text=True)
+    return p, "http://127.0.0.1:" + p.stdout.readline().strip()
+
+
+def rpc(faux, f, **p):
+    return json.loads(urllib.request.urlopen(urllib.request.Request(faux + "/rest/v1/rpc/" + f, data=json.dumps(p).encode(), method="POST")).read())
+
+
+def fichier(racine, chemin):
+    chemin = chemin.split("?")[0].split("#")[0]
+    if chemin == "" or chemin.endswith("/"):
+        chemin += "index.html"
+    c = os.path.normpath(os.path.join(racine, chemin))
+    if not c.startswith(racine) or not os.path.isfile(c):
+        return None, None
+    return open(c, "rb").read(), TYPES.get(os.path.splitext(c)[1], mimetypes.guess_type(c)[0] or "application/octet-stream")
+
+
+def contexte(nav, faux, sans_site=False, **kw):
+    ctx = nav.new_context(**kw)
+
+    def route(r):
+        u = r.request.url
+        if u.endswith("/vendor/temps-reel.js"):
+            return r.fulfill(status=200, content_type="text/javascript", body=FAUX_TR)
+        for prefixe, racine in ((Q, RACINE), (S, SITE_LOCAL)):
+            if u.startswith(prefixe):
+                if sans_site and racine == SITE_LOCAL:
+                    return r.abort()
+                corps, t = fichier(racine, u[len(prefixe):])
+                if corps is None:
+                    erreurs.append("fichier absent : " + u)
+                    return r.fulfill(status=404, body="")
+                return r.fulfill(status=200, body=corps, content_type=t)
+        if u.startswith(BASE + "/rest/v1/rpc/"):
+            if sans_site:
+                return r.abort()
+            req = urllib.request.Request(faux + u[len(BASE):], data=r.request.post_data_buffer, method="POST",
+                                         headers={"apikey": r.request.headers.get("apikey", ""), "Content-Type": "application/json"})
+            return r.fulfill(status=200, content_type="application/json", body=urllib.request.urlopen(req).read(), headers={"Access-Control-Allow-Origin": "*"})
+        if u.startswith("data:") or u.startswith("blob:"):
+            return r.continue_()
+        externes.append(u)
+        return r.abort()
+    ctx.route("**/*", route)
+    return ctx
+
+
+def surveiller(page, nom):
+    page.on("pageerror", lambda e: erreurs.append(f"{nom} : {e}"))
+    page.on("console", lambda m: erreurs.append(f"{nom} (console) : {m.text}") if m.type == "error" else None)
+
+
+def attendre(page, js, arg=None, temps=15000):
+    page.wait_for_function(js, arg=arg, timeout=temps)
+
+
+def joueurs(prof):
+    return prof.evaluate("() => { const s = JSON.parse(sessionStorage.getItem('quizz-nsi:animer:piles-files') || '{}'); return Object.values(s.joueurs || {}); }")
+
+
+def canon(v):
+    return json.dumps(v, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
+def sans_defilement(page, nom):
+    l = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    assert l <= 1, f"{nom} : défilement horizontal de {l} px"
+
+
+def theme(page, t):
+    page.emulate_media(color_scheme=t)
+
+
+def main():
+    proc, faux = faux_compte()
+    try:
+        with sync_playwright() as pw:
+            nav = pw.chromium.launch()
+            essais(nav, faux)
+            nav.close()
+        journal = json.loads(urllib.request.urlopen(faux + "/journal").read())
+    finally:
+        proc.kill()
+    # QuizzNSI ne fait que lire : entrer (le code de l'élève), reprendre (sa fiche), quitter (« Ce n'est pas moi »)
+    appels = sorted({j["fonction"] for j in journal if j["cle"] == "presente"})
+    print("  compte commun : appels de QuizzNSI et de la planque :", ", ".join(appels))
+    assert not erreurs, "erreurs JavaScript :\n" + "\n".join(erreurs[:20])
+    assert not externes, "requêtes vers un autre site : " + ", ".join(externes[:10])
+    print("avatar : tout est conforme ; captures dans", SORTIE)
+
+
+def essais(nav, faux):
+    # le compte de Zoé, avec un avatar à elle (porté comme dans « Ma planque »)
+    c = rpc(faux, "commun_creer", p_pseudo="Zoé", p_garde_jours=1)
+    av = c["fiche"]["avatar"]
+    av.update({"lignee": "cyber", "coiffure": "afro_pixel", "haut": "maillot_comores", "bas": "salouva"})
+    av["couleurs"]["accent"] = "rose"
+    assert rpc(faux, "commun_porter", p_jeton=c["jeton"], p_avatar=av)["ok"]
+    code_zoe, jeton_zoe = c["code_affiche"], c["jeton"]
+
+    # ── 1. Le code se crée dans « Ma planque » ──
+    ctx0 = contexte(nav, faux, viewport={"width": 390, "height": 844})
+    d = ctx0.new_page(); surveiller(d, "Naïm")
+    d.goto(Q + "rejoindre.html?s=ABCD")
+    attendre(d, "() => !document.getElementById('blocCode').hidden")
+    assert d.get_attribute("#lienPlanque", "href") == S + "eleve/"
+    assert d.is_visible("#sansCompte") and not d.is_visible("#blocPseudo"), "l'entrée sans compte doit rester discrète"
+    d.click("#lienPlanque")
+    d.wait_for_url(S + "eleve/")
+    d.locator("form:has(button:has-text('Créer mon code')) input[type=text]").first.fill("Naïm")
+    d.click("button:has-text('Créer mon code')")
+    d.wait_for_selector("text=Note-le dans ton cahier", timeout=15000)
+    d.go_back()
+    d.wait_for_url("**/rejoindre.html?s=ABCD")
+    attendre(d, "() => !document.getElementById('blocMoi').hidden && document.getElementById('nomCompte').textContent === 'Naïm'")
+    attendre(d, "() => !!document.querySelector('#avatarEntree .eq, #avatarEntree svg')")
+    d.screenshot(path=os.path.join(SORTIE, "entree-compte-390.png"), full_page=True)
+    # « Ce n'est pas moi » ferme le compte sur ce téléphone et revient au code
+    d.click("#pasMoi")
+    attendre(d, "() => !document.getElementById('blocCode').hidden && document.getElementById('blocMoi').hidden")
+    ctx0.close()
+    print("  planque : le code créé dans « Ma planque », retour par le bouton Retour, « Ton compte » et l'avatar ; « Ce n'est pas moi »")
+
+    # ── 2. Une séance complète ──
+    ctx = contexte(nav, faux, viewport={"width": 1440, "height": 900})
+    prof = ctx.new_page(); surveiller(prof, "prof")
+    prof.goto(Q + "animer.html?cours=piles-files")
+    attendre(prof, "() => /^[A-Z]{4}$/.test(document.getElementById('code').textContent.trim())")
+    code = prof.inner_text("#code").strip()
+    espion = ctx.new_page()
+    espion.goto(Q + "index.html")
+    espion.evaluate("canal => { window.__vus = []; window.__pres = []; const bc = new BroadcastChannel('faux:' + canal); bc.onmessage = ({ data }) => { if (data.k === 'b') window.__vus.push(data.payload); else if (data.k === 'p') window.__pres.push(data.info); }; bc.postMessage({ k: 'p', cle: 'espion', info: { id: 'eeeeeeeeeeeeeeee', role: 'spectateur' } }); }", "quizz-nsi:" + code)
+
+    a = ctx.new_page(); surveiller(a, "Zoé"); a.set_viewport_size({"width": 390, "height": 844})
+    a.goto(Q + f"rejoindre.html?s={code}")
+    attendre(a, "() => !document.getElementById('blocCode').hidden")
+    a.screenshot(path=os.path.join(SORTIE, "entree-code-390.png"), full_page=True)
+    a.fill("#champMonCode", "nimporte quoi 000"); a.click("#rejoindre")
+    attendre(a, "() => document.getElementById('erreurMonCode').textContent.length > 0")
+    a.fill("#champMonCode", code_zoe.lower().replace("-", " ")); a.click("#rejoindre")   # lecture tolérante du code
+    attendre(a, "() => !document.getElementById('jeu').hidden && !!document.getElementById('lobbyTel')")
+
+    b = ctx.new_page(); surveiller(b, "Ixo"); b.set_viewport_size({"width": 390, "height": 844})
+    b.goto(Q + f"rejoindre.html?s={code}")
+    attendre(b, "() => !document.getElementById('sansCompte').hidden")
+    b.click("#sansCompte"); b.fill("#champPseudo", "Ixo")
+    b.screenshot(path=os.path.join(SORTIE, "entree-sans-compte-390.png"), full_page=True)
+    b.click("#rejoindre")
+    attendre(b, "() => !!document.getElementById('lobbyTel')")
+
+    attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur').length === 2")
+    attendre(prof, "() => { const s = JSON.parse(sessionStorage.getItem('quizz-nsi:animer:piles-files') || '{}'); return Object.values(s.joueurs || {}).some(j => j.av); }")
+    js = {j["pseudo"]: j for j in joueurs(prof)}
+    attendu = a.evaluate("d => Equipage.normaliser(d)", av)
+    assert canon(js["Zoé"]["av"]) == canon(attendu), "l'avatar de Zoé n'est pas celui de son compte"
+    assert js["Ixo"].get("av") is None, "sans compte : l'avatar de base"
+    attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur .eq').length === 2")
+    print("  lobby : l'avatar du compte de Zoé, l'Esprit en capuche d'Ixo, sur le plateau")
+
+    # les signes du lobby : un geste, la phrase 19 (Madame), « Masquer les pseudos »
+    prof.select_option("#adresse", "madame")
+    a.click(".qz-gestes button:has-text('Sauter de joie')")
+    b.select_option("#phraseTel", "19"); b.click(".qz-phrase button")
+    attendre(prof, "() => [...document.querySelectorAll('#eleves .eq-bulle')].some(x => x.textContent === 'Ne vous inquiétez pas, Madame.')")
+    prof.screenshot(path=os.path.join(SORTIE, "lobby-signes-1440.png"))
+    a.screenshot(path=os.path.join(SORTIE, "lobby-tel-390.png"), full_page=True)
+    assert b.is_disabled(".qz-phrase button"), "un signe toutes les 4 s au plus"
+    prof.click("[data-pseudos] >> nth=0")
+    assert prof.evaluate("getComputedStyle(document.querySelector('#eleves .ap-pseudo')).visibility") == "hidden"
+    assert prof.get_attribute("[data-pseudos] >> nth=0", "aria-pressed") == "true"
+    prof.screenshot(path=os.path.join(SORTIE, "lobby-sans-pseudos-1440.png"))
+    prof.click("[data-pseudos] >> nth=0")
+    print("  lobby : geste et phrase de la liste fermée (« Madame »), un signe toutes les 4 s, pseudos masqués d'un clic")
+
+    # 3. Mallory, sans compte, forge des messages chiffrés avec sa propre clé (le seul moyen d'être lu par la page projetée)
+    m = ctx.new_page(); surveiller(m, "Mallory"); m.set_viewport_size({"width": 390, "height": 844})
+    m.goto(Q + f"rejoindre.html?s={code}")
+    attendre(m, "() => !document.getElementById('sansCompte').hidden")
+    m.click("#sansCompte"); m.fill("#champPseudo", "Mallory"); m.click("#rejoindre")
+    attendre(m, "() => !!document.getElementById('lobbyTel')")
+    attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur').length === 3")
+    FORGER = """async ([canal, envois]) => {
+      const Q = window.QuizzNSI, moi = Q.session.lire('eleve', null), ch = await Q.chiffre.eleve(moi.cle);
+      const hote = window.__presHote;
+      const bc = new BroadcastChannel('faux:' + canal);
+      for (const [t, clair, long] of envois) {
+        const c = JSON.parse(JSON.stringify(clair).replaceAll('MOI', moi.id));
+        bc.postMessage({ k: 'b', event: 'm', payload: Object.assign({ t }, await ch.chiffrer(c, hote, long)) });
+        await new Promise(r => setTimeout(r, 1700));
+      }
+      bc.close();
+    }"""
+    hote = [p for p in espion.evaluate("window.__pres") if p.get("role") == "hote"][-1]["cle"]
+    m.evaluate("h => { window.__presHote = h; }", hote)
+    id_zoe = next(i for i, j in prof.evaluate("() => Object.entries(JSON.parse(sessionStorage.getItem('quizz-nsi:animer:piles-files')).joueurs)") if j["pseudo"] == "Zoé")
+    trop_long = dict(attendu, bourre="x" * 620)
+    hors = json.loads(json.dumps(attendu)); hors["objets"]["main"] = "objet_inconnu"
+    n = "00112233aabbccd"
+    m.evaluate(FORGER, ["quizz-nsi:" + code, [
+        ["av", {"id": "MOI", "av": trop_long, "n": n + "1"}, True],
+        ["av", {"id": "MOI", "av": hors, "n": n + "2"}, True],
+        ["av", {"id": id_zoe, "av": hors, "n": n + "3"}, True],            # au nom de Zoé, avec la clé de Mallory
+        ["rep", {"id": "MOI", "b": 21}, False],
+        ["rep", {"id": "MOI", "g": "danse"}, False],
+        ["rep", {"id": "MOI", "texte": "<img src=x onerror=alert(1)>XSSMARK"}, False],
+    ]])
+    prof.wait_for_timeout(800)
+    js = {j["pseudo"]: j for j in joueurs(prof)}
+    assert js["Mallory"].get("av") is None, "un avatar forgé (trop long, hors catalogue) doit donner l'avatar de base"
+    assert canon(js["Zoé"]["av"]) == canon(attendu), "l'avatar de Zoé a changé par un message forgé"
+    assert "XSSMARK" not in prof.content() and "danse" not in prof.inner_text("#eleves")
+    print("  forgés : avatar de 620 octets, objet hors catalogue, avatar au nom d'un·e autre, phrase n° 21, geste inconnu, texte libre : ignorés")
+
+    # l'avatar changé au lobby (dans « Ma planque », un autre onglet) : relu au retour, envoyé, pris par la page projetée
+    av2 = json.loads(json.dumps(av)); av2["coiffure"] = "tresses_fibre"
+    assert rpc(faux, "commun_porter", p_jeton=jeton_zoe, p_avatar=av2)["ok"]
+    a.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+    attendu2 = a.evaluate("d => Equipage.normaliser(d)", av2)
+    attendre(prof, "c => { const s = JSON.parse(sessionStorage.getItem('quizz-nsi:animer:piles-files')); return Object.values(s.joueurs).some(j => j.pseudo === 'Zoé' && j.av && j.av.coiffure === c); }", "tresses_fibre")
+    print("  lobby : l'avatar changé dans « Ma planque » est relu au retour et remplace l'ancien")
+
+    # « Commencer » : les avatars sont figés
+    prof.click("#commencer")
+    for _ in range(40):
+        if "question" in prof.inner_text("#compteur"):
+            break
+        prof.click("#action"); prof.wait_for_timeout(120)
+    av3 = json.loads(json.dumps(av2)); av3["coiffure"] = "rase"
+    assert rpc(faux, "commun_porter", p_jeton=jeton_zoe, p_avatar=av3)["ok"]
+    a.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+    m.evaluate(FORGER, ["quizz-nsi:" + code, [["av", {"id": "MOI", "av": attendu, "n": n + "4"}, True]]])
+    attendre(a, "() => !!document.querySelector('button.option')")
+    attendre(prof, "() => !document.getElementById('reponsesQ').hidden && document.querySelectorAll('#reponsesRangee .qz-buste').length === 3")
+    prof.wait_for_timeout(600)
+    js = {j["pseudo"]: j for j in joueurs(prof)}
+    assert js["Zoé"]["av"]["coiffure"] == "tresses_fibre", "après « Commencer », l'avatar ne change plus"
+    assert js["Mallory"].get("av") is None, "après « Commencer », un premier avatar déjà reçu ne change plus"
+    assert not a.is_visible("#lobbyTel")
+    a.screenshot(path=os.path.join(SORTIE, "question-tel-390.png"))
+    a.click("button.option[data-choix='1']")
+    attendre(prof, "() => document.querySelectorAll('#reponsesRangee .eq-fanion').length === 1")
+    lab = prof.get_attribute("#reponsesRangee .qz-buste .qz-av-case >> nth=2", "aria-label")
+    assert lab == "Zoé, a répondu", lab
+    attendre(a, "() => !!document.querySelector('#monAvatar .eq-fanion')")
+    prof.screenshot(path=os.path.join(SORTIE, "question-1440.png"))
+    a.screenshot(path=os.path.join(SORTIE, "question-tel-repondu-390.png"))
+    texte_q = prof.inner_text("#reponsesQ")
+    assert "juste" not in texte_q.lower() and "faux" not in texte_q.lower()
+    b.click("button.option[data-choix='2']")
+    prof.click("#action")   # la correction
+    attendre(prof, "() => document.getElementById('reponsesQ').hidden")
+    attendre(a, "() => !!document.querySelector('.verdict, .v-titre')")
+    print("  question : avatars figés, bustes « réfléchit » puis fanion « a répondu » (jamais juste ou faux), buste du téléphone")
+
+    # le podium
+    for _ in range(90):
+        t = prof.inner_text("#action")
+        prof.click("#action")
+        if "Terminer" in t:
+            break
+        prof.wait_for_timeout(60)
+    attendre(prof, "() => document.getElementById('podiumBoite').open && document.querySelectorAll('#podiumCorps .ap-place .eq').length >= 1")
+    prof.wait_for_timeout(2000)
+    prof.screenshot(path=os.path.join(SORTIE, "podium-1440.png"))
+    attendre(a, "() => /Fin de la séance/.test(document.body.innerText)")
+    a.screenshot(path=os.path.join(SORTIE, "fin-tel-390.png"), full_page=True)
+    print("  podium : les avatars font la fête sur leur marche ; la classe applaudit dessous")
+
+    # l'espion : ni code, ni jeton, ni pseudo de compte dans le canal ; les avatars, chiffrés, de longueur constante
+    vus = espion.evaluate("window.__vus")
+    pres = espion.evaluate("window.__pres")
+    tout = json.dumps(vus) + json.dumps(pres)
+    for secret in (code_zoe, code_zoe.replace("-", ""), jeton_zoe, "jeton", "tresses_fibre", "afro_pixel"):
+        assert secret not in tout, "dans le canal : " + secret
+    avs = [v for v in vus if v.get("t") == "av"]
+    assert avs and all(set(v) == {"t", "iv", "donnees"} and len(v["donnees"]) == 1046 for v in avs)
+    assert all(set(p) <= {"id", "pseudo", "role", "cle", "presence_ref"} for p in pres if p.get("role") == "eleve"), "la présence ne change pas"
+    print(f"  espion : {len(vus)} messages et {len(pres)} présences écoutés ; {len(avs)} avatars chiffrés (1046 caractères) ; aucun code, jeton ni description lisible")
+    ctx.close()
+
+    # ── 4. La panne du site ──
+    ctx2 = contexte(nav, faux, sans_site=True, viewport={"width": 1440, "height": 900})
+    p2 = ctx2.new_page(); surveiller(p2, "prof sans site")
+    p2.goto(Q + "animer.html?cours=piles-files")
+    attendre(p2, "() => /^[A-Z]{4}$/.test(document.getElementById('code').textContent.trim())")
+    code2 = p2.inner_text("#code").strip()
+    e = ctx2.new_page(); surveiller(e, "élève sans site"); e.set_viewport_size({"width": 390, "height": 844})
+    e.goto(Q + f"rejoindre.html?s={code2}")
+    attendre(e, "() => !document.getElementById('blocPseudo').hidden", temps=20000)
+    assert "ne répond pas" in e.inner_text("#erreurPseudo")
+    assert not e.is_visible("#avecCompte")
+    e.fill("#champPseudo", "Soilihi"); e.click("#rejoindre")
+    attendre(p2, "() => document.querySelectorAll('#eleves .ap-joueur img.qz-av-base').length === 1", temps=20000)
+    p2.screenshot(path=os.path.join(SORTIE, "panne-lobby-1440.png"))
+    e.screenshot(path=os.path.join(SORTIE, "panne-tel-390.png"), full_page=True)
+    p2.click("#commencer")
+    for _ in range(40):
+        if "question" in p2.inner_text("#compteur"):
+            break
+        p2.click("#action"); p2.wait_for_timeout(120)
+    attendre(e, "() => !!document.querySelector('button.option')")
+    e.click("button.option[data-choix='1']")
+    attendre(p2, "() => /Réponses : 1 \\/ 1/.test(document.getElementById('statutQ').textContent)")
+    ctx2.close()
+    print("  panne du site : entrée sans compte (le message le dit), avatar de base dessiné d'avance, question jouée")
+
+    # ── 5. Les rendus ──
+    ctx3 = contexte(nav, faux)
+    r = ctx3.new_page(); surveiller(r, "rendus")
+    for t in ("light", "dark"):
+        theme(r, t)
+        for lg in (320, 390, 768, 1440):
+            r.set_viewport_size({"width": lg, "height": 900})
+            r.goto(Q + "rejoindre.html?s=ABCD")
+            attendre(r, "() => !document.getElementById('blocCode').hidden")
+            sans_defilement(r, f"entrée {lg} {t}")
+            r.screenshot(path=os.path.join(SORTIE, f"rendu-entree-{lg}-{t}.png"), full_page=True)
+            r.click("#sansCompte")
+            attendre(r, "() => !!document.querySelector('#avatarBase .eq')")
+            sans_defilement(r, f"entrée sans compte {lg} {t}")
+            r.screenshot(path=os.path.join(SORTIE, f"rendu-entree-sans-{lg}-{t}.png"), full_page=True)
+    ctx3.close()
+    rendus_seance(nav, faux)
+    print("  rendus : entrée (avec et sans compte), lobby, question et podium à 320, 390, 768 et 1440 px, clair et obscur")
+
+
+def rendus_seance(nav, faux):
+    """Une séance à 6 élèves (dont 2 sans compte), regardée à chaque largeur et dans chaque thème."""
+    for t in ("light", "dark"):
+        ctx = contexte(nav, faux, viewport={"width": 1440, "height": 900}, color_scheme=t)
+        prof = ctx.new_page(); surveiller(prof, "prof rendus")
+        prof.goto(Q + "animer.html?cours=piles-files")
+        attendre(prof, "() => /^[A-Z]{4}$/.test(document.getElementById('code').textContent.trim())")
+        code = prof.inner_text("#code").strip()
+        tels = []
+        for i, (nom, coiffure) in enumerate([("Anli", "tresses"), ("Maëlle", "boucles"), ("Kenji", "court"), ("Fatima", "chignon_antenne"), (None, None), (None, None)]):
+            p = ctx.new_page(); surveiller(p, f"tel {i}"); p.set_viewport_size({"width": 390, "height": 844})
+            p.goto(Q + f"rejoindre.html?s={code}")
+            attendre(p, "() => !document.getElementById('sansCompte').hidden")
+            if nom:
+                c = rpc(faux, "commun_creer", p_pseudo=nom, p_garde_jours=1)
+                d = c["fiche"]["avatar"]; d["coiffure"] = coiffure; d["teint"] = 1 + i * 2
+                rpc(faux, "commun_porter", p_jeton=c["jeton"], p_avatar=d)
+                p.fill("#champMonCode", c["code_affiche"])
+            else:
+                p.click("#sansCompte"); p.fill("#champPseudo", ["Ixo", "Soilihi"][i - 4])
+            p.click("#rejoindre")
+            attendre(p, "() => !!document.getElementById('lobbyTel')")
+            tels.append(p)
+        attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur .eq').length === 6")
+        tels[0].set_viewport_size({"width": 320, "height": 700})
+        for lg in (320, 768, 1440):
+            prof.set_viewport_size({"width": lg, "height": 900}); prof.wait_for_timeout(200)
+            sans_defilement(prof, f"lobby {lg} {t}")
+            prof.screenshot(path=os.path.join(SORTIE, f"rendu-lobby-{lg}-{t}.png"), full_page=True)
+        tels[0].wait_for_timeout(200)
+        sans_defilement(tels[0], f"lobby téléphone 320 {t}")
+        tels[0].screenshot(path=os.path.join(SORTIE, f"rendu-lobby-tel-320-{t}.png"), full_page=True)
+        prof.set_viewport_size({"width": 1440, "height": 900})
+        prof.click("#commencer")
+        for _ in range(40):
+            if "question" in prof.inner_text("#compteur"):
+                break
+            prof.click("#action"); prof.wait_for_timeout(120)
+        for i, p in enumerate(tels[:4]):
+            attendre(p, "() => !!document.querySelector('button.option')")
+            p.click(f"button.option[data-choix='{[1, 1, 0, 2][i]}']")
+        attendre(prof, "() => document.querySelectorAll('#reponsesRangee .eq-fanion').length === 4")
+        for lg in (320, 768, 1440):
+            prof.set_viewport_size({"width": lg, "height": 900}); prof.wait_for_timeout(200)
+            sans_defilement(prof, f"question {lg} {t}")
+            prof.screenshot(path=os.path.join(SORTIE, f"rendu-question-{lg}-{t}.png"), full_page=True)
+        sans_defilement(tels[0], f"question téléphone 320 {t}")
+        tels[0].screenshot(path=os.path.join(SORTIE, f"rendu-question-tel-320-{t}.png"))
+        prof.set_viewport_size({"width": 1440, "height": 900})
+        prof.click("#action")
+        attendre(tels[0], "() => !!document.querySelector('.verdict')")
+        tels[0].screenshot(path=os.path.join(SORTIE, f"rendu-correction-tel-320-{t}.png"))
+        prof.click("#btnPodium")
+        attendre(prof, "() => document.getElementById('podiumBoite').open")
+        prof.wait_for_timeout(1800)
+        for lg in (320, 768, 1440):
+            prof.set_viewport_size({"width": lg, "height": 900}); prof.wait_for_timeout(300)
+            prof.screenshot(path=os.path.join(SORTIE, f"rendu-podium-{lg}-{t}.png"))
+        ctx.close()
+
+
+if __name__ == "__main__":
+    main()
