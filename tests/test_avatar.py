@@ -436,11 +436,14 @@ def rendus_seance(nav, faux):
         prof.click("#action")
         attendre(tels[0], "() => !!document.querySelector('.verdict')")
         tels[0].screenshot(path=os.path.join(SORTIE, f"rendu-correction-tel-320-{t}.png"))
-        prof.click("#btnPodium")
-        attendre(prof, "() => document.getElementById('podiumBoite').open")
-        prof.wait_for_timeout(1800)
         for lg in (320, 768, 1440):
-            prof.set_viewport_size({"width": lg, "height": 900}); prof.wait_for_timeout(300)
+            prof.set_viewport_size({"width": lg, "height": 900}); prof.wait_for_timeout(200)
+            prof.evaluate("() => document.getElementById('podiumBoite').close()")
+            prof.evaluate("() => document.getElementById('btnPodium').click()")
+            attendre(prof, "() => document.getElementById('podiumBoite').open")
+            prof.wait_for_timeout(1800)
+            # les avatars des ex æquo tiennent dans leur marche
+            assert prof.evaluate("() => [...document.querySelectorAll('.qz-podium-avatars')].every(z => z.scrollWidth <= z.parentElement.clientWidth + 1)"), f"podium {lg} : avatars qui débordent"
             prof.screenshot(path=os.path.join(SORTIE, f"rendu-podium-{lg}-{t}.png"))
         ctx.close()
 

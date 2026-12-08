@@ -216,7 +216,7 @@ main:focus { outline: none; }
 .ap-sans-pseudos .qz-buste .ap-pseudo { visibility: hidden; }
 .qz-reponses .ap-legende .ap-bt { margin-left: auto; }
 /* le podium */
-.qz-podium-avatars { display: flex; justify-content: center; align-items: flex-end; gap: 4px; min-height: 96px; }
+.qz-podium-avatars { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px; min-height: 64px; max-width: 100%; }
 .qz-classe { margin-top: 10px; }
 .ap .qz-classe .ap-sous { margin: 0; }
 

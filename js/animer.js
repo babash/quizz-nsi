@@ -698,7 +698,9 @@
       n.push(el('ol', { class: 'ap-podium podium' }, [1, 2, 3].map(p => {
         const ici = haut.filter(j => j.place === p);
         if (!ici.length) return null;
-        const avs = el('span', { class: 'qz-podium-avatars' }, ...ici.map(j => { const s = el('span', { class: 'qz-av-case' }); poigneesPodium.push(A.dessiner(s, st.joueurs[j.id].av, { taille: ici.length > 1 ? 72 : 96, etat: 'fete', label: 'Avatar de ' + j.pseudo })); return s; }));
+        // la taille tient dans la marche, même à 320 px et avec des ex æquo
+        const etroit = window.innerWidth < 600, taille = ici.length > 1 ? (etroit ? 40 : 72) : (etroit ? 64 : 96);
+        const avs = el('span', { class: 'qz-podium-avatars' }, ...ici.map(j => { const s = el('span', { class: 'qz-av-case' }); poigneesPodium.push(A.dessiner(s, st.joueurs[j.id].av, { taille, cadre: taille < 64 ? 'buste' : 'entier', etat: 'fete', label: 'Avatar de ' + j.pseudo })); return s; }));
         return el('li', { class: 'ap-place ap-place-' + p }, avs, el('div', { class: 'ap-marche' },
           el('span', { class: 'ap-rang' }, String(p), el('span', { class: 'visuel-cache' }, p === 1 ? 're place' : 'e place')),
           ...ici.map(j => el('p', { class: 'qui' }, el('span', { class: 'ap-pseudo' }, j.pseudo, ' ', flammeDe(st.joueurs[j.id])), el('span', { class: 'pts' }, j.total + ' points')))));

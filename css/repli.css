@@ -86,3 +86,10 @@
 .ap-grille-quiz, .ap-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 760px) { .ap-lobby { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 380px) { .ap-lieu { display: none; } }
+/* le plateau des avatars et les bustes (T275), sans le socle : la mise en place minimale */
+.ap-plateau { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 6px; list-style: none; padding: 0; }
+.ap-joueur { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.ap-pseudo { max-width: 100%; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-sans-pseudos .ap-pseudo { visibility: hidden; }
+.ap-reponses-rangee { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: flex-end; }
+.ap-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
