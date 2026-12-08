@@ -829,7 +829,7 @@
       if (!$('jeu').hidden) relireAvatar(); // page rechargée en pleine séance : l'avatar a peut-être changé au lobby
       return true;
     });
-    A.chargerMoteur().then(() => { if (mode === 'moi') montrerCompte(); else if (mode === 'sans') choisirMode('sans'); if (moi && !$('jeu').hidden) dessinerMonAvatar(); });
+    A.chargerMoteur().then(() => { if (mode === 'moi') montrerCompte(); else if (mode === 'sans') peindre('avatarBase', null, { taille: 48, cadre: 'buste', label: 'L\'Esprit en capuche' }); if (moi && !$('jeu').hidden) dessinerMonAvatar(); });
     // retour de « Ma planque » (bouton Retour, ou autre onglet) : le compte ouvert là-bas, ou l'avatar changé
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible' || !CC) return;

@@ -43,6 +43,10 @@ jobs:
         env:
           QUIZZ_SITE: ${{ runner.temp }}/site
         run: python3 -I tests/test_parcours.py tests/captures
+      - name: L'avatar commun en séance (planque, séance avec et sans compte, forgés, panne du site ; faux compte commun, jamais la vraie base)
+        env:
+          QUIZZ_SITE: ${{ runner.temp }}/site
+        run: python3 -I tests/test_avatar.py tests/captures/avatar
       - name: Les captures, en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v4

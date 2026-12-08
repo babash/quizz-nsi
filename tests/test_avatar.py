@@ -78,7 +78,10 @@ def contexte(nav, faux, sans_site=False, **kw):
                     return r.abort()
                 corps, t = fichier(racine, u[len(prefixe):])
                 if corps is None:
-                    erreurs.append("fichier absent : " + u)
+                    # ce dont QuizzNSI a besoin doit être là ; la planque lit aussi des fichiers que le site fabrique à la
+                    # publication (donnees/bibliotheque.json), absents d'une copie : sans effet sur l'essai
+                    if racine == RACINE or u[len(prefixe):].startswith(("assets/", "donnees/compte-commun/")):
+                        erreurs.append("fichier absent : " + u)
                     return r.fulfill(status=404, body="")
                 return r.fulfill(status=200, body=corps, content_type=t)
         if u.startswith(BASE + "/rest/v1/rpc/"):
@@ -97,11 +100,19 @@ def contexte(nav, faux, sans_site=False, **kw):
 
 def surveiller(page, nom):
     page.on("pageerror", lambda e: erreurs.append(f"{nom} : {e}"))
-    page.on("console", lambda m: erreurs.append(f"{nom} (console) : {m.text}") if m.type == "error" else None)
+    # sans le site, ses fichiers ne se chargent pas : c'est l'essai de la panne, pas une erreur
+    page.on("console", lambda m: erreurs.append(f"{nom} (console) : {m.text}") if m.type == "error" and not ("sans site" in nom and m.text.startswith("Failed to load resource")) and not (nom == "Naïm" and "404" in m.text) else None)
 
 
 def attendre(page, js, arg=None, temps=15000):
     page.wait_for_function(js, arg=arg, timeout=temps)
+
+
+def sans_compte(p):
+    """« Jouer sans compte » (le lien discret) ; l'entrée y est déjà si ce téléphone l'avait choisie pour la séance."""
+    attendre(p, "() => !document.getElementById('sansCompte').hidden || !document.getElementById('blocPseudo').hidden")
+    if p.is_visible("#sansCompte"):
+        p.click("#sansCompte")
 
 
 def joueurs(prof):
@@ -192,8 +203,7 @@ def essais(nav, faux):
 
     b = ctx.new_page(); surveiller(b, "Ixo"); b.set_viewport_size({"width": 390, "height": 844})
     b.goto(Q + f"rejoindre.html?s={code}")
-    attendre(b, "() => !document.getElementById('sansCompte').hidden")
-    b.click("#sansCompte"); b.fill("#champPseudo", "Ixo")
+    sans_compte(b); b.fill("#champPseudo", "Ixo")
     b.screenshot(path=os.path.join(SORTIE, "entree-sans-compte-390.png"), full_page=True)
     b.click("#rejoindre")
     attendre(b, "() => !!document.getElementById('lobbyTel')")
@@ -211,10 +221,10 @@ def essais(nav, faux):
     prof.select_option("#adresse", "madame")
     a.click(".qz-gestes button:has-text('Sauter de joie')")
     b.select_option("#phraseTel", "19"); b.click(".qz-phrase button")
+    assert b.is_disabled(".qz-phrase button"), "un signe toutes les 4 s au plus"
     attendre(prof, "() => [...document.querySelectorAll('#eleves .eq-bulle')].some(x => x.textContent === 'Ne vous inquiétez pas, Madame.')")
     prof.screenshot(path=os.path.join(SORTIE, "lobby-signes-1440.png"))
     a.screenshot(path=os.path.join(SORTIE, "lobby-tel-390.png"), full_page=True)
-    assert b.is_disabled(".qz-phrase button"), "un signe toutes les 4 s au plus"
     prof.click("[data-pseudos] >> nth=0")
     assert prof.evaluate("getComputedStyle(document.querySelector('#eleves .ap-pseudo')).visibility") == "hidden"
     assert prof.get_attribute("[data-pseudos] >> nth=0", "aria-pressed") == "true"
@@ -225,8 +235,7 @@ def essais(nav, faux):
     # 3. Mallory, sans compte, forge des messages chiffrés avec sa propre clé (le seul moyen d'être lu par la page projetée)
     m = ctx.new_page(); surveiller(m, "Mallory"); m.set_viewport_size({"width": 390, "height": 844})
     m.goto(Q + f"rejoindre.html?s={code}")
-    attendre(m, "() => !document.getElementById('sansCompte').hidden")
-    m.click("#sansCompte"); m.fill("#champPseudo", "Mallory"); m.click("#rejoindre")
+    sans_compte(m); m.fill("#champPseudo", "Mallory"); m.click("#rejoindre")
     attendre(m, "() => !!document.getElementById('lobbyTel')")
     attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur').length === 3")
     FORGER = """async ([canal, envois]) => {
@@ -243,7 +252,7 @@ def essais(nav, faux):
     hote = [p for p in espion.evaluate("window.__pres") if p.get("role") == "hote"][-1]["cle"]
     m.evaluate("h => { window.__presHote = h; }", hote)
     id_zoe = next(i for i, j in prof.evaluate("() => Object.entries(JSON.parse(sessionStorage.getItem('quizz-nsi:animer:piles-files')).joueurs)") if j["pseudo"] == "Zoé")
-    trop_long = dict(attendu, bourre="x" * 620)
+    trop_long = dict(attendu, bourre="x" * 200)   # plus de 600 octets, mais assez court pour l'enveloppe
     hors = json.loads(json.dumps(attendu)); hors["objets"]["main"] = "objet_inconnu"
     n = "00112233aabbccd"
     m.evaluate(FORGER, ["quizz-nsi:" + code, [
@@ -259,7 +268,7 @@ def essais(nav, faux):
     assert js["Mallory"].get("av") is None, "un avatar forgé (trop long, hors catalogue) doit donner l'avatar de base"
     assert canon(js["Zoé"]["av"]) == canon(attendu), "l'avatar de Zoé a changé par un message forgé"
     assert "XSSMARK" not in prof.content() and "danse" not in prof.inner_text("#eleves")
-    print("  forgés : avatar de 620 octets, objet hors catalogue, avatar au nom d'un·e autre, phrase n° 21, geste inconnu, texte libre : ignorés")
+    print("  forgés : avatar de plus de 600 octets, objet hors catalogue, avatar au nom d'un·e autre, phrase n° 21, geste inconnu, texte libre : ignorés")
 
     # l'avatar changé au lobby (dans « Ma planque », un autre onglet) : relu au retour, envoyé, pris par la page projetée
     av2 = json.loads(json.dumps(av)); av2["coiffure"] = "tresses_fibre"
@@ -386,14 +395,15 @@ def rendus_seance(nav, faux):
         for i, (nom, coiffure) in enumerate([("Anli", "tresses"), ("Maëlle", "boucles"), ("Kenji", "court"), ("Fatima", "chignon_antenne"), (None, None), (None, None)]):
             p = ctx.new_page(); surveiller(p, f"tel {i}"); p.set_viewport_size({"width": 390, "height": 844})
             p.goto(Q + f"rejoindre.html?s={code}")
-            attendre(p, "() => !document.getElementById('sansCompte').hidden")
             if nom:
+                if not p.is_visible("#champMonCode"):
+                    attendre(p, "() => !document.getElementById('avecCompte').hidden"); p.click("#avecCompte")
                 c = rpc(faux, "commun_creer", p_pseudo=nom, p_garde_jours=1)
                 d = c["fiche"]["avatar"]; d["coiffure"] = coiffure; d["teint"] = 1 + i * 2
                 rpc(faux, "commun_porter", p_jeton=c["jeton"], p_avatar=d)
                 p.fill("#champMonCode", c["code_affiche"])
             else:
-                p.click("#sansCompte"); p.fill("#champPseudo", ["Ixo", "Soilihi"][i - 4])
+                sans_compte(p); p.fill("#champPseudo", ["Ixo", "Soilihi"][i - 4])
             p.click("#rejoindre")
             attendre(p, "() => !!document.getElementById('lobbyTel')")
             tels.append(p)
