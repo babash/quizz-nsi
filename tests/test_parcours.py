@@ -27,7 +27,7 @@ Lancement, depuis la racine de QuizzNSI :
 1 ter. Le QR code en très grand (bouton et touche Q), à l'accueil et pendant une question, à 3 largeurs et
    dans les 2 thèmes ; un·e élève en retard rejoint en pleine question et reçoit ses points.
 2. Le mode autonome : les diapositives, une erreur puis la bonne réponse, le bilan ;
-   rejouer le quiz : toutes les questions dans un autre ordre, les réponses mélangées, rien d'envoyé.
+   rejouer le quizz : toutes les questions dans un autre ordre, les réponses mélangées, rien d'envoyé.
 3. La version imprimable : le sujet et le corrigé en PDF A4, sans débordement.
 4. Toutes les pages à 320, 768 et 1440 px, en clair et en obscur : aucun défilement horizontal.
 5. L'habillage (T143) : le style vient du site Ressources NSI et SNT (assets/signal-commun.css, assets/applis.css, polices) ;
@@ -447,7 +447,7 @@ def seance(nav, base):
     assert prof.inner_text("#lienRejouer").endswith("revision.html?cours=piles-files&rejouer")
     prof.click("#btnRejouerGrand")
     prof.wait_for_selector("#qrBoite[open]")
-    attendre_texte(prof, "#qrTitre", "Rejouer le quiz")
+    attendre_texte(prof, "#qrTitre", "Rejouer le quizz")
     assert not prof.is_visible("#codeGrand")
     prof.screenshot(path=os.path.join(SORTIE, "seance-rejouer-grand-1440.png"))
     prof.keyboard.press("q")
@@ -1075,7 +1075,7 @@ def autonome(nav, base):
 
 
 def rejouer(nav, base):
-    """Rejouer le quiz seul·e : les questions dans un autre ordre, les réponses mélangées, rien d'envoyé."""
+    """Rejouer le quizz seul·e : les questions dans un autre ordre, les réponses mélangées, rien d'envoyé."""
     ctx = contexte(nav, base)
     p = ctx.new_page()
     p.set_viewport_size({"width": 320, "height": 740})
@@ -1286,7 +1286,7 @@ def bibliotheque(nav, base):
         if largeur < 900:
             assert p.evaluate("document.getElementById('plus-filtres').open")
         assert p.is_visible("#aucun"), "état « aucun résultat »"
-        assert "Aucun cours-quiz" in p.inner_text("#compteur")
+        assert "Aucun cours-quizz" in p.inner_text("#compteur")
         assert "Retirer les filtres" in p.inner_text("#aucun")
         p.click("#aucun button.ap-bt-principal")
         assert p.locator(visibles).count() >= 3 and p.is_hidden("#aucun")
@@ -1333,7 +1333,7 @@ def bibliotheque(nav, base):
     assert p.locator(".qz-carte:visible").count() == len(cat["cours"]), "sans JavaScript : la liste complète"
     assert p.is_hidden("#filtres")
     ctx.close()
-    print(f"  bibliothèque : {total} cours-quiz ; cases Niveau, Type, Notions travaillées et leurs nombres, puces, recherche sans accents et alternatifs, adresse (et ancienne), aucun résultat, clavier, 5 cartes ouvertes, sans JavaScript, 3 largeurs")
+    print(f"  bibliothèque : {total} cours-quizz ; cases Niveau, Type, Notions travaillées et leurs nombres, puces, recherche sans accents et alternatifs, adresse (et ancienne), aucun résultat, clavier, 5 cartes ouvertes, sans JavaScript, 3 largeurs")
 
 
 def retours(nav, base):

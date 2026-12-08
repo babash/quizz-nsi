@@ -14,17 +14,18 @@
 | `js/avatar.js`, `img/avatar-de-base*.svg` | l'avatar commun en séance (T275) : chargement à la demande du moteur d'avatars (`assets/equipage.js`) et du compte commun (`assets/compte-commun.js`) depuis le site, validation d'une description reçue, dessin ; sans le site, l'avatar de base dessiné d'avance (`outils/avatar_de_base.js`) |
 | `js/seance.js` | la séance en direct (canaux temps réel, ou mode démo entre les onglets) |
 | `js/messages.js` | la validation stricte de chaque message reçu |
+| `js/lobby.js` | la charge d'une séance (T286) : 40 élèves prévus en même temps, les signes du lobby au rythme de la classe (0,5 par seconde pour toute la classe, coupés au-delà de 40), les renvois de l'avatar, et le numéro d'envoi qui fait ignorer un avatar ou un signe rejoué |
 | `js/chiffre.js` | le chiffrement des réponses pour la page projetée, et la paire de clés de chaque téléphone (gardée pour la séance), à laquelle la page projetée relie l'identifiant de l'élève |
 | `js/bareme.js` | le barème, le classement, la progression, la minuterie (+ 15 s, pause, temps écoulé hors pause), les séries (flammes), le changement d'avis, la réception d'un envoi (clé reliée, accusé) et le choix retenu au téléphone |
 | `js/activites.js` | les autres types de questions (nuage de mots, relier, puzzle de code, ligne fautive) : contrôle d'une réponse, note, ordre d'affichage (fonctions pures) |
 | `js/activites-ui.js` | y répondre au téléphone et en révision (clavier et lecteur d'écran compris) |
-| `cours/` | les cours-quiz (un fichier JSON par cours) et le catalogue de l'accueil |
+| `cours/` | les cours-quizz (un fichier JSON par cours) et le catalogue de l'accueil |
 | `outils/` | le vérificateur des cours, la bibliothèque de l'accueil (`bibliotheque.py`) et le contrôle des caractères |
 | `vendor/` | le client temps réel de Supabase et le générateur de QR codes (MIT) |
 
 ## Ajouter un cours
 
-Un cours-quiz est **un seul fichier JSON** : le moteur ne change pas. Le format est décrit dans [cours/FORMAT.md](../cours/FORMAT.md) ; le modèle d'une introduction (20 min environ, 12 questions, 8 écrans courts) est [cours/piles-files.json](../cours/piles-files.json), celui d'une révision (20 questions) [cours/revision-conditions-boucles.json](../cours/revision-conditions-boucles.json).
+Un cours-quizz est **un seul fichier JSON** : le moteur ne change pas. Le format est décrit dans [cours/FORMAT.md](../cours/FORMAT.md) ; le modèle d'une introduction (20 min environ, 12 questions, 8 écrans courts) est [cours/piles-files.json](../cours/piles-files.json), celui d'une révision (20 questions) [cours/revision-conditions-boucles.json](../cours/revision-conditions-boucles.json).
 
 ```bash
 python3 -I outils/verifier_cours.py cours/<id>.json     # gabarit (questions, écrans, mots, durée estimée),

@@ -44,7 +44,7 @@
       <input type="text" id="champCode" class="ap-champ ap-champ-code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" required aria-describedby="erreurCode">
       <p class="erreur-champ" id="erreurCode" role="alert"></p>
     </div>
-    <!-- Un compte est ouvert sur ce téléphone (le même pour toutes les applications du site) : son pseudo et son avatar. -->
+    <!-- Un compte commun est ouvert sur ce téléphone (par « Ma planque » ou QuizzNSI) : son pseudo et son avatar. -->
     <div class="ap-carte qz-compte" id="blocMoi" hidden>
       <span class="qz-av-case" id="avatarEntree"></span>
       <div class="qz-compte-texte">
@@ -58,9 +58,10 @@
     <div id="blocCode">
       <label class="ap-label" for="champMonCode">Ton code (deux mots et trois chiffres)</label>
       <input type="text" id="champMonCode" class="ap-champ" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="aideMonCode erreurMonCode">
-      <p class="ap-petit" id="aideMonCode">Le code de ton compte, le même pour toutes les applications du site : il apporte ton avatar.</p>
+      <p class="ap-petit" id="aideMonCode">Le code de ton compte, celui de « Ma planque » sur le site : il apporte ton pseudo et ton avatar.</p>
       <p class="erreur-champ" id="erreurMonCode" role="alert"></p>
-      <label class="qz-case qz-case-tel"><input type="checkbox" id="monTel"> C'est mon téléphone : rester connecté·e</label>
+      <label class="qz-case qz-case-tel"><input type="checkbox" id="monTel" aria-describedby="aideMonTel"> C'est mon téléphone : rester connecté·e</label>
+      <p class="ap-petit" id="aideMonTel">Coché : ton compte reste ouvert 30 jours sur ce téléphone. Sinon : dans cet onglet seulement, un jour au plus.</p>
     </div>
     <!-- Le pseudo dans la séance : sans compte, ou pour en prendre un autre le temps de la séance. -->
     <div id="blocPseudo" hidden>
@@ -74,12 +75,12 @@
       <p>Sans compte, tu joues avec l'Esprit en capuche, le même pour tout le monde.</p>
     </div>
     <button class="ap-bt ap-bt-principal ap-bt-large ap-bt-grand" type="submit" id="rejoindre">Rejoindre</button>
-    <p class="ap-petit qz-centre" id="creerCode">Pas encore de code ? <a class="ap-lien" id="lienPlanque" href="https://babash.github.io/Babash-NSI-SNT/eleve/">Crée-le dans « Ma planque »</a>, puis reviens ici avec le bouton Retour.</p>
+    <p class="ap-petit qz-centre" id="creerCode">Pas encore de code ? <a class="ap-lien" id="lienPlanque" href="https://babash.github.io/Babash-NSI-SNT/eleve/">Crée-le dans « Ma planque »</a>, puis reviens avec le bouton « Revenir à la séance ».</p>
     <p class="ap-petit qz-centre" id="autrePseudo" hidden><button class="ap-discret" type="button" id="changerPseudo">Un autre pseudo pour cette séance</button></p>
     <p class="ap-entree-ou" id="ouCompte">ou</p>
     <button class="ap-discret" type="button" id="sansCompte">Jouer sans compte</button>
     <button class="ap-discret" type="button" id="avecCompte" hidden>J'ai un code</button>
-    <p class="ap-petit">QuizzNSI n'enregistre rien en ligne : ton pseudo, ton avatar et tes réponses passent seulement en direct dans la séance. Sur ce téléphone, ton pseudo, ton avatar, tes réponses et tes points sont gardés pendant la séance pour revenir après une coupure, puis effacés à la fin (sinon, à ta première visite de QuizzNSI après 12 heures).</p>
+    <p class="ap-petit" id="infoDonnees">Sans compte, rien n'est enregistré en ligne. Avec ton code, une session de ton compte s'ouvre, comme dans « Ma planque » : la base garde un jeton et la date de ta visite, et ton compte reste ouvert sur ce téléphone après la séance (« Me déconnecter » à la fin). Tes réponses passent seulement en direct dans la séance : elles ne sont enregistrées nulle part en ligne. Sur ce téléphone, ton pseudo, ton avatar, tes réponses et tes points sont gardés pendant la séance pour revenir après une coupure, puis effacés à la fin (sinon, à ta première visite de QuizzNSI après 12 heures).</p>
     <p class="ap-petit qz-centre">Pas de séance en classe ? <a class="ap-lien" href="revision.html">Réviser seul·e</a> : le même cours et les mêmes questions, corrigées tout de suite.</p>
   </form>
   <section id="jeu" hidden>
@@ -95,6 +96,7 @@
 <script src="js/activites.js"></script>
 <script src="js/chiffre.js"></script>
 <script src="js/messages.js"></script>
+<script src="js/lobby.js"></script>
 <script src="js/bareme.js"></script>
 <script src="js/seance.js"></script>
 <script src="js/diapos.js"></script>

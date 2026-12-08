@@ -4,7 +4,7 @@
     python3 -I outils/bibliotheque.py            # contrôle le catalogue et que index.html est à jour
     python3 -I outils/bibliotheque.py --ecrire   # réécrit la bibliothèque de index.html d'après le catalogue
 
-Le catalogue décrit chaque cours-quiz : niveau, type (gabarit), durée, nombre de questions, notions
+Le catalogue décrit chaque cours-quizz : niveau, type (gabarit), durée, nombre de questions, notions
 travaillées (de 2 à 5, prises dans la liste fermée « notions », reprise du thésaurus du site Ressources
 NSI et SNT), mots-clés (pour la recherche) et thème du programme de 2019 (une donnée, pas un filtre).
 La liste écrite dans index.html (entre les marques « bibliotheque:debut » et « bibliotheque:fin ») en est
@@ -154,7 +154,7 @@ def carte(c, types, notions, niveaux):
     ty = types.get(c.get("gabarit"), {})
     puce = "Démonstration" if demo else ty.get("puce", "")
     meta = "un exemple de chaque type de question" if demo else f"{c['questions']} questions · {c['duree_minutes']}&#xA0;min" + (" environ" if c.get("gabarit") == "introduction" else "")
-    # le socle du site (assets/applis.css) : « Cours-quiz » en cadre plein, « Révision » en cadre pointillé (et le mot)
+    # le socle du site (assets/applis.css) : « Cours-quizz » en cadre plein, « Révision » en cadre pointillé (et le mot)
     classe = "qz-carte ap-carte-quiz" + (" rev ap-revision" if c.get("gabarit") == "revision" else "") + (" demo" if demo else "")
     libelles = ", ".join(notions[x]["libelle"] for x in c["notions"])
     return (
@@ -180,7 +180,7 @@ def rendre(cat):
     niveaux = {x["titre"]: x for x in cat["niveaux"]}
     classe = [c for c in cat["cours"] if c.get("demonstration") is not True]
     demos = [c for c in cat["cours"] if c.get("demonstration") is True]
-    L = [f'<p id="compteur" class="qz-compteur" role="status">{len(classe)} cours-quiz, rangés par niveau.</p>',
+    L = [f'<p id="compteur" class="qz-compteur" role="status">{len(classe)} cours-quizz, rangés par niveau.</p>',
          '<div class="qz-puces" id="puces" hidden></div>']
     for n in cat["niveaux"]:
         du_niveau = [c for c in classe if c["niveau"] == n["titre"]]
@@ -216,7 +216,7 @@ def bloc(cat):
         DEBUT,
         '<div class="qz-corps">',
         '<aside class="qz-filtres" id="filtres" aria-label="Chercher et filtrer" hidden>',
-        '<form id="form-filtres" role="search" aria-label="Chercher un cours-quiz">',
+        '<form id="form-filtres" role="search" aria-label="Chercher un cours-quizz">',
         '<label class="ap-label" for="recherche">Chercher</label>',
         '<input id="recherche" name="q" type="search" class="ap-champ" placeholder="pile, boucle, SQL…" autocomplete="off" spellcheck="false" aria-describedby="aide-recherche">',
         '<p class="qz-aide" id="aide-recherche">Dans les titres, les mots-clés et les notions ; les accents ne comptent pas.</p>',

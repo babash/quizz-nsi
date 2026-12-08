@@ -53,11 +53,18 @@
       <div class="qz-salle">
         <div class="qz-salle-tete">
           <h1 class="ap-titre" id="titreLobby">Dans la séance : <span id="nbEleves">0</span></h1>
-          <button class="ap-bt ap-bt-mini" type="button" data-pseudos aria-pressed="false">Masquer les pseudos</button>
+          <span class="qz-salle-outils">
+            <button class="ap-bt ap-bt-mini" type="button" data-pseudos aria-pressed="false">Masquer les pseudos</button>
+            <button class="ap-bt ap-bt-principal" type="button" id="commencer">Commencer le cours</button>
+            <button class="ap-bt" type="button" id="reprendre" hidden>Reprendre</button>
+          </span>
         </div>
-        <p class="ap-petit">Un prénom ou un pseudo, au choix de chaque élève, jamais un nom de famille. Un pseudo déplacé se retire d'un clic : l'élève en choisit un autre. Chaque élève vient avec l'avatar de son compte (ou l'Esprit en capuche, sans compte), peut le changer jusqu'à « Commencer », et lui faire dire une phrase toute faite.</p>
-        <!-- Le plateau des avatars (charte/applis.md du site, .ap-plateau) : un avatar par élève, son pseudo et « Retirer ». -->
+        <p class="ap-petit qz-capacite" id="capacite" role="status" hidden></p>
+        <!-- Le plateau des avatars (charte/applis.md du site, .ap-plateau) : un avatar par élève, son pseudo et « Retirer ».
+             Jusqu'à 40 élèves, tout le plateau tient à l'écran : la taille des avatars suit le nombre d'élèves (js/animer.js). -->
         <ul class="ap-plateau qz-plateau" id="eleves" aria-label="Les élèves dans la séance"></ul>
+        <p class="ap-petit" id="plateauNote" hidden></p>
+        <p class="ap-petit" id="phraseLobby">Un prénom ou un pseudo, au choix de chaque élève, jamais un nom de famille. Un pseudo déplacé se retire d'un clic : l'élève en choisit un autre.</p>
         <div class="ap-carte qz-reglages">
           <h2 class="ap-sous">Réglages de la séance</h2>
           <div class="ligne-reglage">
@@ -81,8 +88,7 @@
           <p class="ap-petit">Barème : répondre +10 ; bonne réponse +100 ; rapidité jusqu'à +20 (avec une minuterie, sur le temps écoulé hors pause) ; rebond +30 (bonne réponse juste après une erreur).</p>
           <p class="ap-petit">Pendant une question : <b>+ 15 s</b> (touche + ou T) et <b>Pause</b> (touche S) ; le temps des questions suivantes se change à tout moment, en bas de l'écran.</p>
         </div>
-        <p class="ap-commandes qz-lancer"><button class="ap-bt ap-bt-principal ap-bt-grand" type="button" id="commencer">Commencer le cours</button> <button class="ap-bt ap-bt-grand" type="button" id="reprendre" hidden>Reprendre</button></p>
-        <p class="ap-petit">Sans élève connecté·e, le cours marche aussi, comme un simple diaporama.</p>
+        <p class="ap-petit">« Commencer le cours » est en haut, à côté du nombre d'élèves. Sans élève connecté·e, le cours marche aussi, comme un simple diaporama.</p>
       </div>
     </div>
   </section>
@@ -91,7 +97,7 @@
   <!-- Pendant la question, la variante discrète (charte/applis.md du site, .ap-reponses) : un buste par élève connecté·e. -->
   <div id="reponsesQ" class="ap ap-reponses qz-reponses" hidden>
     <div class="ap-reponses-rangee" id="reponsesRangee"></div>
-    <p class="ap-legende"><span>Fanion : a répondu</span><span>Flamme : bonnes réponses d'affilée</span><button class="ap-bt ap-bt-mini" type="button" data-pseudos aria-pressed="false">Masquer les pseudos</button></p>
+    <p class="ap-legende"><span>Fanion : a répondu</span><span>Flamme : bonnes réponses d'affilée</span><span id="bustesNote" hidden></span><span id="capaciteQ" hidden></span><button class="ap-bt ap-bt-mini" type="button" data-pseudos aria-pressed="false">Masquer les pseudos</button></p>
   </div>
 
   <aside id="carteRejoindre" class="ap ap-carte carte-rejoindre" hidden>
@@ -126,9 +132,9 @@
     <h2 id="podiumTitre" class="ap-titre">Podium</h2>
     <div id="podiumCorps"></div>
     <div id="rejouerBloc" class="rejouer-bloc" hidden>
-      <div id="qrRejouer" class="ap-qr" role="img" aria-label="QR code pour rejouer le quiz seul·e"></div>
-      <div><h3 class="ap-sous">Rejouer le quiz seul·e</h3>
-        <p>Chaque élève peut rejouer le quiz sur son téléphone, sans l'enseignant·e : les questions dans un nouvel ordre, les réponses mélangées. Rien n'est envoyé.</p>
+      <div id="qrRejouer" class="ap-qr" role="img" aria-label="QR code pour rejouer le quizz seul·e"></div>
+      <div><h3 class="ap-sous">Rejouer le quizz seul·e</h3>
+        <p>Chaque élève peut rejouer le quizz sur son téléphone, sans l'enseignant·e : les questions dans un nouvel ordre, les réponses mélangées. Rien n'est envoyé.</p>
         <p class="qz-lien" id="lienRejouer"></p>
         <p><button class="ap-bt" type="button" id="btnRejouerGrand">QR code « rejouer » en grand (Q)</button></p></div>
     </div>
@@ -157,6 +163,7 @@
 <script src="js/activites.js"></script>
 <script src="js/chiffre.js"></script>
 <script src="js/messages.js"></script>
+<script src="js/lobby.js"></script>
 <script src="js/bareme.js"></script>
 <script src="js/seance.js"></script>
 <script src="js/diapos.js"></script>

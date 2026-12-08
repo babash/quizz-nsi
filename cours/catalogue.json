@@ -7,7 +7,7 @@
     {"id": "terminale", "titre": "Terminale NSI", "programme": "nsi-tle-2019"}
   ],
   "types": [
-    {"id": "introduction", "titre": "Cours-quiz d'introduction", "puce": "Cours-quiz"},
+    {"id": "introduction", "titre": "Cours-quizz d'introduction", "puce": "Cours-quizz"},
     {"id": "revision", "titre": "Révision", "puce": "Révision"}
   ],
   "notions": [

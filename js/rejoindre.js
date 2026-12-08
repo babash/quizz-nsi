@@ -6,7 +6,7 @@
    Sécurité : chaque message reçu est validé par js/messages.js (schéma strict) ; le texte des
    notions et des questions vient du fichier du cours (cours/<id>.json, même site), jamais du canal ;
    les valeurs reçues (points, séries, pseudos du podium) s'affichent par textContent seulement.
-   Rien n'est enregistré en ligne. Sur l'appareil : le code, le pseudo, un identifiant de séance et la paire de clés du
+   La séance n'enregistre rien en ligne (le compte commun : plus bas). Sur l'appareil : le code, le pseudo, un identifiant de séance et la paire de clés du
    téléphone (js/chiffre.js), effacés à la fin de la séance, et sinon au premier chargement d'une page après 12 heures, pour
    revenir après une coupure avec ses points (même code et même pseudo). La page projetée relie l'identifiant à la clé :
    un téléphone qui a perdu sa clé ne réutilise jamais l'identifiant, il rejoint avec un nouvel identifiant (docs/DONNEES.md).
@@ -14,7 +14,12 @@
    « Ma planque » (pages eleve/ du site) ; ici, on entre avec ce code (ou avec le compte déjà ouvert sur le téléphone), ou
    sans compte, par une entrée discrète (un pseudo, l'Esprit en capuche). Le téléphone lit l'avatar dans le compte commun
    (assets/compte-commun.js du site) et l'envoie, chiffré, à la page projetée : jamais le code ni le jeton du compte.
-   QuizzNSI ne crée pas de compte et n'écrit rien dans le compte commun. */
+   QuizzNSI ne crée pas de compte et ne change rien au compte de l'élève (ni pseudo, ni avatar, ni crédits, ni hauts faits) ;
+   entrer son code ouvre une session du compte commun, comme dans la planque : un jeton et la date de visite sont enregistrés
+   en base, et le compte reste ouvert sur le téléphone après la séance (dans l'onglet, un jour au plus ; 30 jours avec
+   « C'est mon téléphone »), jusqu'à « Me déconnecter » (fin de la séance) ou « Ce n'est pas moi » (entrée).
+   La charge (T286) : les signes du lobby suivent le rythme de la classe et se coupent au-delà de 40 élèves (js/lobby.js) ;
+   l'avatar n'est renvoyé que 3 fois, de plus en plus espacées, faute d'accusé. */
 (function () {
   'use strict';
   const Q = window.QuizzNSI, $ = Q.$, el = Q.el;
@@ -26,6 +31,8 @@
   /* L'entrée : 'code' (pas de compte ouvert ici : le code de l'élève), 'moi' (le compte ouvert sur ce téléphone) ou
      'sans' (sans compte). compte : { pseudo, av } lu dans le compte commun. */
   let mode = 'code', compte = null, CC = null, monAv = null, lobbyAv = null, fige = false, avEnvoi = null, signePret = 0;
+  const L = Q.lobby;
+  let nbEleves = 0, signeMaj = null, envoye = false; // envoye : au moins un signe envoyé dans cette page // le nombre d'élèves présent·e·s (la présence de la séance), et la mise à jour des signes
   // le compte commun : 'attente' (son module se charge depuis le site), 'ok', 'ko' (le site ne répond pas), 'coupe' (config.js)
   let etatCC = 'attente', chargementCC = Promise.resolve(false);
   // les avatars de l'entrée : un dessin à la fois par emplacement (le précédent est détruit)
@@ -123,7 +130,7 @@
     // même code et même pseudo dans les 12 heures : on garde son identifiant, donc ses points
     // (avec la clé de l'appareil : sans elle, la page projetée n'accepterait plus les réponses de cet identifiant)
     const memes = ancien && ancien.code === code && Q.clePseudo(ancien.pseudo) === Q.clePseudo(f.pseudo) && ancien.cle;
-    moi = memes ? { id: ancien.id, pseudo: f.pseudo, code, cle: ancien.cle, jusqua: ancien.jusqua } : { id: Q.nouvelId(), pseudo: f.pseudo, code, cle: null, jusqua: Date.now() + DOUZE_HEURES };
+    moi = memes ? { id: ancien.id, pseudo: f.pseudo, code, cle: ancien.cle, jusqua: ancien.jusqua, q: ancien.q, connu: true } : { id: Q.nouvelId(), pseudo: f.pseudo, code, cle: null, jusqua: Date.now() + DOUZE_HEURES, q: ancien ? ancien.q : 0, connu: false };
     moi.compte = avecCompte; moi.av = av;
     entrer();
   }
@@ -141,7 +148,7 @@
     const a = Q.stock.lire('eleve', null);
     if (!a || typeof a !== 'object' || !Number.isFinite(a.jusqua) || a.jusqua < Date.now() || a.jusqua > Date.now() + DOUZE_HEURES) return null;
     const f = Q.filtrerPseudo(a.pseudo);
-    return Q.lireCode(a.code) === a.code && f.ok && f.pseudo === a.pseudo && Q.messages.estId(a.id) ? { id: a.id, pseudo: a.pseudo, code: a.code, cle: Q.chiffre.estGarde(a.cle) ? a.cle : null, jusqua: a.jusqua, compte: a.compte === true, av: a.compte === true ? avatarEnvoye(a.av) : null } : null;
+    return Q.lireCode(a.code) === a.code && f.ok && f.pseudo === a.pseudo && Q.messages.estId(a.id) ? { id: a.id, pseudo: a.pseudo, code: a.code, cle: Q.chiffre.estGarde(a.cle) ? a.cle : null, jusqua: a.jusqua, compte: a.compte === true, av: a.compte === true ? avatarEnvoye(a.av) : null, q: L.estNumero(a.q) ? a.q : 0 } : null;
   }
   function lireOnglet() {
     const a = Q.session.lire('eleve', null);
@@ -151,13 +158,15 @@
     const cle = Q.chiffre.estGarde(a.cle) ? a.cle : null;
     // sans sa clé, cet onglet ne reprend pas l'identifiant : un nouvel identifiant, même pseudo
     const avecCompte = a.compte === true, av = avecCompte ? avatarEnvoye(a.av) : null;
-    return cle ? { id: a.id, pseudo: a.pseudo, code: a.code, cle, jusqua: Number.isFinite(a.jusqua) ? Math.min(a.jusqua, Date.now() + DOUZE_HEURES) : Date.now() + DOUZE_HEURES, compte: avecCompte, av }
-      : { id: Q.nouvelId(), pseudo: a.pseudo, code: a.code, cle: null, jusqua: Date.now() + DOUZE_HEURES, compte: avecCompte, av };
+    const q = L.estNumero(a.q) ? a.q : 0;
+    return cle ? { id: a.id, pseudo: a.pseudo, code: a.code, cle, jusqua: Number.isFinite(a.jusqua) ? Math.min(a.jusqua, Date.now() + DOUZE_HEURES) : Date.now() + DOUZE_HEURES, compte: avecCompte, av, q, connu: true }
+      : { id: Q.nouvelId(), pseudo: a.pseudo, code: a.code, cle: null, jusqua: Date.now() + DOUZE_HEURES, compte: avecCompte, av, q, connu: false };
   }
   // Garder sur l'appareil, pour la séance : code, pseudo, identifiant et paire de clés (rien de cela n'est envoyé,
-  // sauf l'identifiant, le pseudo et la clé publique, dans la présence), et l'avatar de la séance (envoyé chiffré).
+  // sauf l'identifiant, le pseudo et la clé publique, dans la présence), l'avatar de la séance (envoyé chiffré) et le numéro
+  // du dernier envoi d'avatar ou de signe (js/lobby.js : la page projetée ignore un numéro déjà vu).
   function garder() {
-    const v = { id: moi.id, pseudo: moi.pseudo, code: moi.code, cle: moi.cle, jusqua: moi.jusqua, compte: !!moi.compte, av: moi.av || null };
+    const v = { id: moi.id, pseudo: moi.pseudo, code: moi.code, cle: moi.cle, jusqua: moi.jusqua, compte: !!moi.compte, av: moi.av || null, q: moi.q || 0 };
     Q.stock.ecrire('eleve', v); Q.session.ecrire('eleve', v);
   }
 
@@ -181,7 +190,7 @@
       try { if (!Q.chiffre.disponible()) throw new Error('crypto.subtle absent'); chiffreur = await Q.chiffre.eleve(moi.cle); }
       catch (e) { chiffreur = null; sansChiffrement(); return; }
       // la clé gardée était illisible : elle est perdue, l'identifiant n'est pas réutilisé (règle de la clé perdue)
-      if (moi.cle && chiffreur.cle.x !== moi.cle.x) { moi.id = Q.nouvelId(); moi.jusqua = Date.now() + DOUZE_HEURES; }
+      if (moi.cle && chiffreur.cle.x !== moi.cle.x) { moi.id = Q.nouvelId(); moi.jusqua = Date.now() + DOUZE_HEURES; moi.connu = false; }
       moi.cle = chiffreur.cle;
     }
     garder();
@@ -194,9 +203,10 @@
   /* ── Mon avatar dans la séance ──────────────
      Le buste dans la barre du haut, à côté du chrono (charte/applis.md du site), et le grand avatar du lobby. L'avatar
      part à la page projetée, chiffré pour elle (message « av », js/chiffre.js), dès qu'elle est là, puis à chaque
-     changement au lobby ; il est renvoyé toutes les 3 s tant qu'elle n'a pas accusé réception (« avok »). Au premier
-     message du cours, il est figé : la page projetée ne prendrait plus de changement. Sans compte : rien n'est envoyé, la
-     page projetée montre l'Esprit en capuche. */
+     changement au lobby, avec un numéro qui croît à chaque envoi (la page projetée ignore un envoi rejoué). Faute d'accusé
+     de réception (« avok »), il est renvoyé 3 fois au plus, 3, 6 puis 12 s plus tard, puis plus rien (une ancienne page
+     projetée, en cache, n'accuse jamais). Au premier message du cours, il est figé : la page projetée ne prendrait plus de
+     changement. Sans compte : rien n'est envoyé, la page projetée montre l'Esprit en capuche. */
   function dessinerMonAvatar() {
     if (monAv) monAv.detruire();
     $('monAvatar').hidden = false;
@@ -209,19 +219,23 @@
     monAv.etat(etat);
     if (serie !== undefined) monAv.serie(seriesVisibles && serie >= 2 ? serie : 0);
   }
-  function arreterAvatar() { if (avEnvoi) { clearInterval(avEnvoi.t); avEnvoi = null; } }
+  function arreterAvatar() { if (avEnvoi) { clearTimeout(avEnvoi.t); avEnvoi = null; } }
+  // le numéro du prochain envoi (avatar ou signe), gardé sur l'appareil pour survivre à un rechargement
+  function numeroEnvoi() { moi.q = L.numeroSuivant(moi.q); garder(); return moi.q; }
   function envoyerAvatar() {
     arreterAvatar();
-    if (!moi || !moi.compte || !moi.av || fige || !seance) return;
+    if (!moi || !moi.compte || !moi.av || fige || !seance || !chiffreur || !clesHote.length) return;
     moi.avRecu = false;
-    const n = Q.nouvelId(), clair = { id: moi.id, av: moi.av, n };
+    const n = Q.nouvelId(), clair = { id: moi.id, av: moi.av, n, q: numeroEnvoi() };
     const ici = avEnvoi = { n, essais: 0, t: null };
     const envoi = async () => {
-      if (avEnvoi !== ici || fige || ++ici.essais > 20) { if (avEnvoi === ici) arreterAvatar(); return; }
-      if (!chiffreur || !clesHote.length) return;
-      for (const k of clesHote) { try { const env = await chiffreur.chiffrer(clair, k, true); if (seance) seance.envoyer(Object.assign({ t: 'av' }, env)); } catch (e) { /* clé illisible, ou avatar trop long : rien n'est envoyé */ } }
+      if (avEnvoi !== ici || fige) return;
+      if (chiffreur && clesHote.length) for (const k of clesHote) { try { const env = await chiffreur.chiffrer(clair, k, true); if (seance) seance.envoyer(Object.assign({ t: 'av' }, env)); } catch (e) { /* clé illisible, ou avatar trop long : rien n'est envoyé */ } }
+      // 3 renvois au plus, de plus en plus espacés, puis plus rien
+      const attente = L.RENVOIS_AV[ici.essais++];
+      if (attente && avEnvoi === ici) ici.t = setTimeout(envoi, attente); else if (avEnvoi === ici) avEnvoi = null;
     };
-    ici.t = setInterval(envoi, 3000); envoi();
+    envoi();
   }
   // Relire l'avatar dans le compte commun (au retour de « Ma planque ») ; s'il a changé et que la séance n'a pas commencé,
   // le redessiner et l'envoyer.
@@ -233,21 +247,37 @@
       if (!av || (moi.av && A.canon(av) === A.canon(moi.av))) return;
       moi.av = av; compte = { pseudo: String(r.fiche.pseudo || ''), av }; garder();
       dessinerMonAvatar();
-      if (phase === 'attente') ecran(attente('Ton nouvel avatar est sur l\'écran de la classe.'));
+      if ($('lobbyTel')) { redessinerLobby(); Q.annoncer('Ton nouvel avatar est sur l\'écran de la classe.'); }
       if (hoteVu) envoyerAvatar();
     });
   }
-  // Un signe au lobby : une phrase de la liste fermée du moteur (son numéro) ou un geste ; chiffré pour la page
-  // projetée comme une réponse, un toutes les 4 s au plus. Jamais de texte écrit.
+  /* Un signe au lobby : une phrase de la liste fermée du moteur (son numéro) ou un geste ; chiffré pour la page projetée
+     comme une réponse, avec son numéro d'envoi. Jamais de texte écrit. Le rythme pour la classe (enseignant, 8/12 ;
+     js/lobby.js) : après un signe, le suivant attend le nombre de présent·e·s ÷ 0,5 s (4 s au moins) ; au-delà de 40
+     élèves, les signes sont coupés. Le téléphone le dit sans compte à rebours. */
   async function faireSigne(sg) {
-    if (fige || !chiffreur || !clesHote.length || Date.now() < signePret) return;
-    signePret = Date.now() + 4000;
-    const clair = Object.assign({ id: moi.id }, sg);
+    if (fige || !chiffreur || !clesHote.length || Date.now() < signePret || L.signesCoupes(nbEleves)) return;
+    signePret = Date.now() + L.delaiSigne(nbEleves); envoye = true;
+    const clair = Object.assign({ id: moi.id }, sg, { q: numeroEnvoi() });
     for (const k of clesHote) { try { const env = await chiffreur.chiffrer(clair, k); if (seance) seance.envoyer(Object.assign({ t: 'rep' }, env)); } catch (e) { /* rien */ } }
     if (lobbyAv) { if (sg.b !== undefined) lobbyAv.bulle(sg.b, null, { duree: 4000 }); else lobbyAv.geste(sg.g, { duree: 3000 }); }
-    document.querySelectorAll('.qz-signes button').forEach(b => { b.disabled = true; });
-    setTimeout(() => document.querySelectorAll('.qz-signes button').forEach(b => { b.disabled = false; }), 4000);
-    Q.annoncer(sg.b !== undefined ? 'Phrase envoyée à l\'écran.' : 'Geste envoyé à l\'écran.');
+    majSignes();
+    Q.annoncer(sg.b !== undefined ? 'Phrase envoyée à l\'écran de la classe.' : 'Geste envoyé à l\'écran de la classe.');
+  }
+  // L'état des signes sur le téléphone : prêts, en attente (le prochain viendra plus tard), ou coupés (plus de 40 élèves).
+  function majSignes() {
+    clearTimeout(signeMaj); signeMaj = null;
+    const bloc = document.querySelector('.qz-signes'), info = $('signeInfo');
+    if (!bloc || !info) return;
+    const coupes = L.signesCoupes(nbEleves), reste = signePret - Date.now(), attend = !coupes && reste > 0;
+    bloc.querySelectorAll('button, select').forEach(b => { b.disabled = coupes || (attend && b.tagName === 'BUTTON'); });
+    bloc.classList.toggle('qz-signes-coupes', coupes);
+    const texte = coupes ? 'Plus de ' + L.CAPACITE + ' élèves dans la séance : les signes sont coupés, pour que la connexion tienne pour toute la classe. Ton avatar reste sur l\'écran.'
+      : attend ? (envoye ? 'C\'est parti. ' : '') + 'Toute la classe se partage l\'écran : ton ' + (envoye ? 'prochain' : 'premier') + ' signe sera possible ' + (reste <= 15000 ? 'dans quelques secondes.' : reste <= 60000 ? 'dans moins d\'une minute.' : 'dans une minute ou deux.')
+      : 'Tu peux faire un signe.';
+    if (info.textContent !== texte) info.textContent = texte;
+    // la phrase suit l'attente par paliers (pas de compte à rebours) ; le bouton revient à la fin de l'attente
+    if (attend) signeMaj = setTimeout(majSignes, Math.min(reste + 50, reste > 60000 ? reste - 60000 + 50 : reste > 15000 ? reste - 15000 + 50 : reste + 50));
   }
 
   function onEtat(e) {
@@ -255,7 +285,8 @@
     if (e === 'connexion') { z.className = 'etat'; z.textContent = 'Connexion à la séance…'; }
     else if (e === 'connecte') {
       z.className = 'etat ok'; z.textContent = 'Connecté·e à la séance ' + moi.code + '.';
-      seance.envoyer({ t: 'bonjour', id: moi.id });
+      // pas de « bonjour » ici : la présence suffit à la page projetée pour un nouvel identifiant ; un téléphone qui revient
+      // avec son identifiant le dit une fois, quand il voit la page projetée (onPresence)
       clearTimeout(attenteHote);
       attenteHote = setTimeout(() => {
         if (!hoteVu) ecran(el('div', { class: 'ap qz-attente' }, el('p', { class: 'ap-titre' }, 'En attente de l\'enseignant·e'),
@@ -274,8 +305,20 @@
     const hotes = (Array.isArray(liste) ? liste : []).map(Q.messages.presence).filter(v => v && v.role === 'hote');
     // la réponse est chiffrée pour chaque page projetée présente (en pratique, une seule)
     clesHote = hotes.filter(h => h.cle).slice(0, 50).map(h => h.cle);
+    const avant = nbEleves;
+    nbEleves = L.compterEleves(liste);
+    if (L.signesCoupes(avant) !== L.signesCoupes(nbEleves)) majSignes();
     const vu = hotes.length > 0;
-    if (vu && !hoteVu) { hoteVu = true; if (!phase) ecran(attente('L\'enseignant·e est là. Regarde l\'écran : le cours va commencer.')); seance.envoyer({ t: 'bonjour', id: moi.id }); }
+    if (vu && !hoteVu) {
+      hoteVu = true;
+      /* le premier signe suit aussi le rythme de la classe : il devient possible après un temps tiré au hasard, entre 0 et la
+         moitié du délai (à 40 élèves, 40 s au plus), pour que la classe qui arrive ne signe pas toute en même temps */
+      if (!signePret && !fige) { const a = new Uint32Array(1); crypto.getRandomValues(a); signePret = Date.now() + a[0] % Math.floor(L.delaiSigne(nbEleves) / 2 + 1); } if (!phase) ecran(attente('L\'enseignant·e est là. Regarde l\'écran : le cours va commencer.'));
+      // « bonjour » : seulement pour un identifiant déjà connu de la page projetée (retour après une coupure, un
+      // rechargement, la planque), pour qu'elle renvoie la phase en cours ; un nouvel identifiant n'en a pas besoin
+      if (moi.connu) seance.envoyer({ t: 'bonjour', id: moi.id });
+      moi.connu = true;
+    }
     if (vu && clesHote.length && moi.compte && moi.av && !fige && !avEnvoi && !moi.avRecu) envoyerAvatar();
   }
 
@@ -334,14 +377,20 @@
   }
   /* L'attente. Avant le cours (le lobby) : le grand avatar, « Changer mon avatar » (avec un compte) et les signes : un
      geste ou une phrase de la liste fermée du moteur, qui s'affichent sur l'écran de la classe jusqu'au début du cours. */
+  let texteAttente = '';
   function attente(texte) {
+    texteAttente = texte;
     const z = el('div', { class: 'ap qz-attente' }, el('p', { class: 'ap-titre' }, moi.pseudo + ', tu es dans la séance.'), el('p', {}, texte));
     if (fige) return z;
     z.id = 'lobbyTel';
     const cadre = el('span', { class: 'qz-av-case qz-av-lobby' });
     z.appendChild(cadre);
-    setTimeout(() => { if (cadre.isConnected) { lobbyAv = A.dessiner(cadre, moi.compte ? moi.av : null, { taille: 112, etat: 'lobby', label: moi.compte ? 'Ton avatar' : 'L\'Esprit en capuche, ton avatar sans compte' }); } }, 0);
-    if (moi.compte) z.append(el('p', { class: 'qz-changer-av' }, el('a', { class: 'ap-bt ap-bt-mini', href: A.SITE + 'eleve/' }, 'Changer mon avatar dans « Ma planque »'), el('span', { class: 'ap-petit' }, ' puis reviens ici avec le bouton Retour : tu restes dans la séance.')));
+    setTimeout(redessinerLobby, 0);
+    if (moi.compte) {
+      const lien = el('a', { class: 'ap-bt ap-bt-mini', id: 'changerAvatar', href: lienPlanque() }, 'Changer mon avatar dans « Ma planque »');
+      lien.addEventListener('click', () => { lien.href = lienPlanque(); });
+      z.append(el('p', { class: 'qz-changer-av' }, lien, el('span', { class: 'ap-petit' }, ' puis reviens avec « Revenir à la séance » : tu restes dans la séance.')));
+    }
     const E = A.moteur();
     if (E) {
       const gestes = el('div', { class: 'qz-gestes' }, ...E.gestes.filter(g => A.GESTES.includes(g.id)).map(g => {
@@ -352,9 +401,18 @@
       dire.addEventListener('click', () => { const n = A.phrase(+choix.value); if (n !== null) faireSigne({ b: n }); });
       z.appendChild(el('div', { class: 'qz-signes ap-carte' }, el('p', { class: 'ap-label' }, 'Faire un signe à la classe'), gestes,
         el('div', { class: 'qz-phrase' }, el('label', { class: 'visuel-cache', for: 'phraseTel' }, 'Une phrase toute faite'), choix, dire),
-        el('p', { class: 'ap-petit' }, 'Ton avatar, tes gestes et tes phrases s\'affichent sur l\'écran de la classe, jusqu\'au début du cours.')));
+        el('p', { class: 'ap-petit qz-signe-info', id: 'signeInfo', role: 'status' }),
+        el('p', { class: 'ap-petit' }, 'Tes gestes et tes phrases partent vers l\'écran de la classe, jusqu\'au début du cours.')));
+      setTimeout(majSignes, 0);
     }
     return z;
+  }
+  // le grand avatar du lobby : dessiné à l'arrivée, puis de nouveau quand le moteur arrive ou que l'avatar change
+  function redessinerLobby() {
+    const cadre = document.querySelector('#lobbyTel .qz-av-lobby');
+    if (!cadre || !moi) return;
+    if (lobbyAv) lobbyAv.detruire();
+    lobbyAv = A.dessiner(cadre, moi.compte ? moi.av : null, { taille: 112, etat: 'lobby', label: moi.compte ? 'Ton avatar' : 'L\'Esprit en capuche, ton avatar sans compte' });
   }
   function majPoints() { $('points').textContent = total + ' pts'; }
   const trouverQuestion = (cours, qid) => cours.interactifs.find(q => q.id === qid) || null;
@@ -787,13 +845,52 @@
       carte.appendChild(arevoir.length ? el('p', {}, 'À revoir : question' + (arevoir.length > 1 ? 's' : '') + ' ' + arevoir.join(', ') + '.') : el('p', {}, 'Tout juste : tu peux aider un·e camarade.'));
       s.appendChild(carte);
     } else s.appendChild(el('p', {}, 'Merci d\'avoir suivi le cours.'));
-    // rejouer le quiz seul·e, sans l'enseignant·e : questions et réponses mélangées, rien n'est envoyé
-    s.appendChild(el('p', { class: 'fin-liens' }, el('a', { class: 'ap-bt ap-bt-principal ap-bt-large', href: 'revision.html?cours=' + encodeURIComponent(cours.id) + '&rejouer' }, 'Rejouer le quiz seul·e'),
+    // rejouer le quizz seul·e, sans l'enseignant·e : questions et réponses mélangées, rien n'est envoyé
+    s.appendChild(el('p', { class: 'fin-liens' }, el('a', { class: 'ap-bt ap-bt-principal ap-bt-large', href: 'revision.html?cours=' + encodeURIComponent(cours.id) + '&rejouer' }, 'Rejouer le quizz seul·e'),
       el('a', { class: 'ap-bt ap-bt-large', href: 'revision.html?cours=' + encodeURIComponent(cours.id) }, 'Revoir le cours')));
     s.appendChild(el('p', { class: 'ap-petit' }, 'Rejouer : les questions dans un nouvel ordre, les réponses mélangées, corrigées tout de suite. Rien n\'est envoyé.'));
+    const ouvert = blocCompteOuvert(); if (ouvert) s.appendChild(ouvert);
     ecran(s);
     // la séance est finie : le code, le pseudo, l'identifiant et l'historique gardés sur l'appareil sont effacés
     Q.stock.oublier('eleve'); Q.stock.oublier('hist:' + moi.id);
+  }
+
+  /* ── La planque et le retour (contrat de l'Architecte, T281) ──
+     Le lien vers « Ma planque » porte l'adresse de retour (?retour=) : la planque affiche alors « Revenir à la séance ».
+     Même onglet (le compte ouvert dans l'onglet suit). L'adresse de retour est refaite ici, avec le seul code de séance
+     (public) : jamais le code de l'élève, ni son jeton, ni son pseudo. */
+  function adresseRetour() {
+    const u = new URL('rejoindre.html', location.href);
+    u.search = ''; u.hash = '';
+    const code = (moi && moi.code) || Q.lireCode($('champCode').value) || Q.lireCode(new URLSearchParams(location.search).get('s'));
+    if (code) u.searchParams.set('s', code);
+    return u.href;
+  }
+  function lienPlanque() {
+    const r = adresseRetour();
+    if (CC && typeof CC.lienPlanque === 'function') { const l = CC.lienPlanque(r); if (/[?&]retour=/.test(l)) return l; }
+    return A.SITE + 'eleve/?retour=' + encodeURIComponent(r);
+  }
+
+  /* La fin de la séance, avec un compte : le compte reste ouvert sur ce téléphone (règle du compte commun). On le dit, et
+     « Me déconnecter » le ferme ici (la session est supprimée en base) : utile sur un téléphone prêté. */
+  function blocCompteOuvert() {
+    const s = CC && CC.qui && CC.qui();
+    if (!s) return null;
+    const texte = el('p', {}, el('strong', {}, 'Tu restes connecté·e sur ce téléphone'), s.appareil
+      ? ' : tu as coché « C\'est mon téléphone », ton compte y reste ouvert 30 jours après ta dernière visite.'
+      : ' : ton compte reste ouvert dans cet onglet (un jour au plus).');
+    const b = el('button', { type: 'button', class: 'ap-bt', id: 'deconnecter' }, 'Me déconnecter de ce téléphone');
+    const z = el('div', { class: 'ap-carte qz-compte-fin' }, texte, el('p', { class: 'ap-petit' }, 'Ce n\'est pas ton téléphone ? Déconnecte-toi avant de le rendre.'), b);
+    b.addEventListener('click', () => {
+      b.disabled = true;
+      CC.quitter().then(() => {
+        compte = null;
+        z.replaceChildren(el('p', { role: 'status' }, el('strong', {}, 'C\'est fait'), ' : ton compte est fermé sur ce téléphone. Ton code marche toujours, ailleurs ou plus tard.'));
+        Q.annoncer('Compte fermé sur ce téléphone.');
+      }, () => { b.disabled = false; });
+    });
+    return z;
   }
 
   /* ── Démarrage ──────────────────────────── */
@@ -804,7 +901,9 @@
     if (code) $('champCode').value = code;
     else if (ancien) $('champCode').value = ancien.code;
     if (ancien) $('champPseudo').value = ancien.pseudo;
-    $('lienPlanque').href = A.SITE + 'eleve/';
+    $('lienPlanque').href = lienPlanque();
+    $('lienPlanque').addEventListener('click', () => { $('lienPlanque').href = lienPlanque(); });
+    $('champCode').addEventListener('change', () => { $('lienPlanque').href = lienPlanque(); });
     $('entree').addEventListener('submit', rejoindre);
     $('quitter').addEventListener('click', () => { Q.stock.oublier('eleve'); Q.session.oublier('eleve'); if (moi) Q.stock.oublier('hist:' + moi.id); afficherEntree(''); $('champPseudo').value = ''; });
     $('sansCompte').addEventListener('click', () => { choisirMode('sans'); $('champPseudo').focus(); });
@@ -823,13 +922,14 @@
         if (CC && CC.mode() !== 'supabase') CC = null; // jamais la démonstration du compte commun dans une vraie séance
       }
       etatCC = CC ? 'ok' : 'ko';
+      $('lienPlanque').href = lienPlanque();
       if (!CC) { if (mode !== 'sans') { choisirMode('sans'); $('erreurPseudo').textContent = 'Le compte commun ne répond pas pour l\'instant : tu peux jouer sans compte, avec un pseudo.'; } else choisirMode('sans'); return false; }
       if (mode !== 'sans') { if (CC.qui()) lireCompte(); else choisirMode('code'); }
       else choisirMode('sans'); // « J'ai un code » s'affiche maintenant que le compte commun répond
       if (!$('jeu').hidden) relireAvatar(); // page rechargée en pleine séance : l'avatar a peut-être changé au lobby
       return true;
     });
-    A.chargerMoteur().then(() => { if (mode === 'moi') montrerCompte(); else if (mode === 'sans') peindre('avatarBase', null, { taille: 48, cadre: 'buste', label: 'L\'Esprit en capuche' }); if (moi && !$('jeu').hidden) dessinerMonAvatar(); });
+    A.chargerMoteur().then(() => { if (mode === 'moi') montrerCompte(); else if (mode === 'sans') peindre('avatarBase', null, { taille: 48, cadre: 'buste', label: 'L\'Esprit en capuche' }); if (moi && !$('jeu').hidden) { dessinerMonAvatar(); if ($('lobbyTel')) ecran(attente(texteAttente)); } }); // le lobby gagne ses signes
     // retour de « Ma planque » (bouton Retour, ou autre onglet) : le compte ouvert là-bas, ou l'avatar changé
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible' || !CC) return;

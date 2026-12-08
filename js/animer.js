@@ -8,11 +8,17 @@
    elle est validée par le moteur du site (js/avatar.js) et remplacée par l'avatar de base si elle est hors catalogue ou mal
    formée. Modifiable au lobby, figée à « Commencer » (un·e élève qui arrive ensuite garde le premier avatar reçu). Au lobby,
    un téléphone peut faire dire à son avatar une phrase de la liste fermée du moteur, ou faire un geste : un numéro ou un nom
-   connu, jamais un texte. */
+   connu, jamais un texte.
+   La charge (T286, js/lobby.js) : une séance est prévue pour 40 élèves en même temps. Les signes suivent le rythme de la
+   classe (0,5 par seconde pour toute la classe), appliqué aussi ici, à la réception ; au-delà de 40 élèves, ils se coupent,
+   et la page le dit. Un avatar ou un signe rejoué (numéro déjà vu) est ignoré. Au lobby, la page ne renvoie rien aux
+   téléphones qui arrivent (leur présence leur suffit). */
 (function () {
   'use strict';
   const Q = window.QuizzNSI, $ = Q.$, B = Q.bareme, el = Q.el, MN = Q.bareme.minuterie;
   let cours, seance = null, st, presents = new Map(), renvoi = null;
+  const L = Q.lobby;
+  let nbPresence = 0; // les élèves dans la présence (même compte que sur les téléphones : js/lobby.js)
   const cle = () => 'animer:' + cours.id;
   const sauver = () => Q.session.ecrire(cle(), st);
   const diapo = () => cours.diapositives[st.index];
@@ -68,7 +74,8 @@
         }
       }
       st.joueurs[id] = { pseudo: j.pseudo, cle: Q.clePseudo(j.pseudo), rep, total: j.total, retire: j.retire === true, de: typeof j.de === 'string' && EMPREINTE.test(j.de) ? j.de : null,
-        av: avatarGarde(j.av), avRecu: j.avRecu === true };
+        av: avatarGarde(j.av), avRecu: j.avRecu === true, avN: typeof j.avN === 'string' && NONCE.test(j.avN) ? j.avN : undefined,
+        avQ: L.estNumero(j.avQ) ? j.avQ : undefined, sgQ: L.estNumero(j.sgQ) ? j.sgQ : undefined };
     }
     return st;
   }
@@ -119,8 +126,10 @@
   const presentsActifs = () => [...presents.values()].filter(p => p.role === 'eleve' && st.joueurs[p.id] && !st.joueurs[p.id].retire);
 
   function onPresence(liste) {
+    const avant = presents;
     presents = new Map();
-    let neuf = false;
+    let arrive = false;
+    nbPresence = L.compterEleves(liste);
     const toutes = (Array.isArray(liste) ? liste : []).map(Q.messages.presence).filter(Boolean);
     // une seule page projetée par séance : on prévient si une autre est dans la présence
     const autres = toutes.filter(p => p.role === 'hote' && !(p.id === st.id && p.cle && cleHote && p.cle.x === cleHote.publique.x));
@@ -141,13 +150,40 @@
       if (st.bannis.includes(c)) { if (!j || !j.retire) envoyer({ t: 'retire', id: p.id }); if (j) j.retire = true; continue; }
       const pris = Object.entries(st.joueurs).some(([id, k]) => id !== p.id && !k.retire && k.cle === c && (presents.has(id) || valides.some(x => x.id === id)));
       if (pris && !j) { envoyer({ t: 'refus', id: p.id, raison: 'pris' }); continue; }
-      if (!j) { st.joueurs[p.id] = { pseudo: p.pseudo, cle: c, rep: {}, total: 0, de }; neuf = true; }
+      if (!j) st.joueurs[p.id] = { pseudo: p.pseudo, cle: c, rep: {}, total: 0, de };
       else if (!j.de && de) j.de = de; // un état d'avant T131b, sans clé reliée
+      if (!avant.has(p.id)) arrive = true;
       presents.set(p.id, p);
     }
     sauver();
     majEleves();
-    if (neuf) planifierRenvoi();
+    majCapacite();
+    // un·e élève arrive ou revient pendant le cours : la phase en cours lui est renvoyée ; au lobby, rien (sa présence
+    // lui suffit : le téléphone affiche le lobby dès qu'il voit la page projetée)
+    if (arrive && (st.commence || st.fini)) planifierRenvoi();
+  }
+  /* Au-delà de 40 élèves (la capacité prévue, js/lobby.js) : une phrase discrète et vraie pour l'enseignant·e, au lobby, à
+     côté du nombre d'élèves, et dans la légende des bustes pendant les questions. */
+  function majCapacite() {
+    const plus = nbPresence > L.CAPACITE, z = $('capacite');
+    z.hidden = !plus;
+    z.textContent = plus ? '⚠ Plus de ' + L.CAPACITE + ' élèves, la limite prévue : les signes du lobby sont coupés, et la connexion en direct peut décrocher (service gratuit).' : '';
+    $('capaciteQ').hidden = !plus;
+    $('capaciteQ').textContent = plus ? 'Plus de ' + L.CAPACITE + ' élèves : au-delà de ce qui est prévu.' : '';
+    $('pastilleSeance').title = plus ? 'QuizzNSI est prévu pour ' + L.CAPACITE + ' élèves en même temps.' : '';
+    majPhraseLobby();
+  }
+  // la phrase du lobby : vraie avec ou sans moteur d'avatars (site en panne), avec ou sans signes (plus de 40 élèves)
+  let moteurEtat = 'attente';
+  function majPhraseLobby() {
+    const z = $('phraseLobby');
+    if (!z) return;
+    const base = 'Un prénom ou un pseudo, au choix de chaque élève, jamais un nom de famille. Un pseudo déplacé se retire d\'un clic : l\'élève en choisit un autre.';
+    const av = moteurEtat === 'ok' ? (L.signesCoupes(nbPresence)
+      ? ' Chaque élève vient avec l\'avatar de son compte (ou l\'Esprit en capuche, sans compte) et peut le changer jusqu\'à « Commencer ».'
+      : ' Chaque élève vient avec l\'avatar de son compte (ou l\'Esprit en capuche, sans compte), peut le changer jusqu\'à « Commencer », et lui faire faire un geste ou dire une phrase toute faite.')
+      : moteurEtat === 'ko' ? ' Le site Ressources NSI et SNT ne répond pas : tout le monde a l\'avatar de base, sans geste ni phrase.' : '';
+    if (z.textContent !== base + av) z.textContent = base + av;
   }
 
   function majEleves() {
@@ -161,7 +197,10 @@
       el('span', {}, j.pseudo, st.commence && !anciens.has(j.id) ? flammeDe(st.joueurs[j.id]) : null,
         presents.has(j.id) ? null : el('small', {}, anciens.has(j.id) ? ' (ancien appareil, déconnecté·e)' : ' (déconnecté·e)')),
       anciens.has(j.id) ? null : el('button', { type: 'button', class: 'ap-bt ap-bt-mini retirer', 'data-retirer': j.id, 'aria-label': 'Retirer le pseudo ' + j.pseudo }, 'Retirer')));
-    majPlateau(l, anciens);
+    // le plateau : regroupé (une arrivée groupée ne le redessine pas à chaque élève), sauf au premier affichage
+    clearTimeout(plateauMinuterie);
+    if (!cases.size || l.length === 0) majPlateau(l, anciens);
+    else plateauMinuterie = setTimeout(() => { const ll = joueursActifs().sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr')); majPlateau(ll, anciensAppareils()); }, 250);
     $('eleves2').replaceChildren(...items());
     majStatut(); majReponses();
   }
@@ -169,7 +208,45 @@
   /* Le plateau du lobby (charte/applis.md du site : .ap-plateau) : un avatar par élève, sur sa dalle, son pseudo dessous
      (masquable d'un clic : la place reste) et son bouton « Retirer ». Les cases sont gardées d'une mise à jour à l'autre :
      un avatar n'est redessiné que si sa description change. */
-  const cases = new Map(); // id -> { li, av (forme canonique), p (poignée du moteur), dessin ('moteur' | 'base') }
+  let plateauMinuterie = null;
+  const cases = new Map(); // id -> { li, av (forme canonique), p (poignée du moteur), dessin ('moteur' | 'base'), t (taille) }
+  /* La taille des avatars suit le nombre d'élèves (T286) : jusqu'à 40, tout le plateau tient à l'écran, sous le titre,
+     sans défilement (en 1280 × 720 comme en 1440 × 900). On essaie les tailles de la plus grande à la plus petite ; la plus
+     grande qui tient est gardée. Au-delà (plus de 40 élèves, ou un écran trop petit), la plus petite, et le plateau défile :
+     une phrase le dit. Petit écran (une colonne) : le plateau suit la page, avec des avatars de 64 px au-delà de 12 élèves.
+     Une taille : [avatar, place des bulles au-dessus de chaque rangée] ; sous 80 px, une bulle passe sur la rangée du dessus
+     le temps de la lire (6 au plus à la fois, au rythme de la classe). */
+  const TAILLES = [[96, 66], [80, 44], [72, 10], [64, 8], [56, 8], [48, 6]];
+  let taillePlateau = 96, clePlateau = '', fenetrePlateau = '', nPlateau = 0;
+  function ajusterPlateau() {
+    const z = $('eleves');
+    if (!z || $('accueil').hidden) return;
+    const n = z.querySelectorAll('.ap-joueur').length;
+    // la mesure ne se refait que si le nombre d'élèves, la fenêtre ou la ligne de capacité a changé
+    const cle = n + ':' + window.innerWidth + 'x' + window.innerHeight + ':' + $('capacite').hidden + ':' + z.querySelectorAll('.ap-joueur.absent').length;
+    if (cle === clePlateau) return false;
+    // plus d'élèves dans la même fenêtre : on part de la taille actuelle (une ou deux mesures) ; sinon, de la plus grande
+    const fenetre = window.innerWidth + 'x' + window.innerHeight, depart = fenetre === fenetrePlateau && n >= nPlateau ? Math.max(0, TAILLES.findIndex(x => x[0] === taillePlateau)) : 0;
+    clePlateau = cle; fenetrePlateau = fenetre; nPlateau = n;
+    $('accueil').classList.toggle('qz-lobby-plein', n > 24);
+    const haut = z.getBoundingClientRect().top + window.scrollY;
+    const dispo = Math.floor(window.innerHeight - haut - 10), large = window.innerWidth > 760 && dispo >= 200;
+    let choix = TAILLES[0], tient = true;
+    const poser = ([t, b]) => { z.style.setProperty('--qz-taille', t + 'px'); z.style.setProperty('--qz-bulle', b + 'px'); z.dataset.taille = String(t); };
+    z.classList.remove('qz-plateau-defile'); z.style.maxHeight = '';
+    if (!large) choix = n > 12 ? TAILLES[3] : TAILLES[0];
+    else {
+      tient = false;
+      for (const x of TAILLES.slice(depart)) { poser(x); choix = x; if (z.scrollHeight <= dispo) { tient = true; break; } }
+      if (!tient) { z.classList.add('qz-plateau-defile'); z.style.maxHeight = Math.max(dispo, 200) + 'px'; }
+    }
+    poser(choix);
+    const note = $('plateauNote');
+    note.hidden = tient;
+    note.textContent = tient ? '' : n > L.CAPACITE ? 'Plus de ' + L.CAPACITE + ' élèves : le plateau défile (fais défiler la liste des avatars).' : 'L\'écran est trop petit pour tout le plateau : il défile (fais défiler la liste des avatars).';
+    if (choix[0] !== taillePlateau) { taillePlateau = choix[0]; for (const c of cases.values()) c.t = 0; return true; }
+    return false;
+  }
   function majPlateau(l, anciens) {
     const z = $('eleves'), garder = new Set();
     for (const j of l) {
@@ -178,12 +255,6 @@
       if (!c) {
         const li = el('li', { class: 'ap-joueur' }, el('span', { class: 'qz-av-case' }), el('span', { class: 'ap-dalle' }), el('span', { class: 'ap-pseudo' }));
         c = { li, av: undefined, p: null, dessin: null }; cases.set(j.id, c);
-      }
-      const av = st.joueurs[j.id].av, cleAv = av ? A.canon(av) : '', dessin = A.moteur() ? 'moteur' : 'base';
-      if (c.av !== cleAv || c.dessin !== dessin) {
-        if (c.p) c.p.detruire();
-        c.p = A.dessiner(c.li.firstChild, av, { taille: 96, etat: 'lobby', label: 'Avatar de ' + j.pseudo });
-        c.av = cleAv; c.dessin = dessin;
       }
       c.li.classList.toggle('absent', !presents.has(j.id));
       const ps = c.li.querySelector('.ap-pseudo');
@@ -199,6 +270,18 @@
     const vide = z.querySelector('li.vide');
     if (!l.length && !vide) z.appendChild(el('li', { class: 'vide' }, 'Personne pour l\'instant.'));
     if (l.length && vide) vide.remove();
+    // la taille d'abord (les cases sont posées, sans dessin), puis les dessins : un avatar n'est redessiné que si sa
+    // description ou la taille a changé
+    ajusterPlateau();
+    for (const j of l) {
+      const c = cases.get(j.id);
+      const av = st.joueurs[j.id].av, cleAv = av ? A.canon(av) : '', dessin = A.moteur() ? 'moteur' : 'base';
+      if (c.av !== cleAv || c.dessin !== dessin || c.t !== taillePlateau) {
+        if (c.p) c.p.detruire();
+        c.p = A.dessiner(c.li.firstChild, av, { taille: taillePlateau, etat: 'lobby', label: 'Avatar de ' + j.pseudo });
+        c.av = cleAv; c.dessin = dessin; c.t = taillePlateau;
+      }
+    }
   }
   function basculerPseudos() {
     st.sansPseudos = !st.sansPseudos; sauver(); majPseudos();
@@ -212,7 +295,33 @@
   /* Pendant la question : la variante discrète (charte/applis.md : .ap-reponses). Un buste par élève connecté·e, immobile,
      « réfléchit » puis le fanion « a répondu » dès sa première réponse reçue (jamais juste ou faux, jamais ce qu'il ou elle a
      répondu, ni un changement d'avis) ; la flamme de sa série, si les séries sont affichées. */
-  const bustes = new Map(); // id -> { s, p, av, dessin, etat, serie }
+  const bustes = new Map(); // id -> { s, p, av, dessin, etat, serie, t }
+  /* La taille des bustes (T286) : ils tiennent entre la question et la barre des commandes, sans passer dessous. On essaie,
+     de la plus grande à la plus petite : 48, 40 et 32 px avec les pseudos, puis 32 et 24 px sans eux (repli : le pseudo reste
+     dans le texte de remplacement et au survol, et la légende le dit). Si la question laisse trop peu de place (un long code),
+     la rangée défile dans la place qui reste. L'écran de question, lui, ne change pas. */
+  const BUSTES = [[48, true], [40, true], [32, true], [32, false], [24, false]];
+  let tailleBustes = BUSTES[0];
+  function ajusterBustes() {
+    const z = $('reponsesQ'), r = $('reponsesRangee'), barre = $('commandes');
+    if (z.hidden || !r.children.length) return false;
+    const fixe = getComputedStyle(barre).position === 'sticky' || getComputedStyle(barre).position === 'fixed';
+    const poser = ([t, ps]) => { r.style.setProperty('--qz-buste', t + 'px'); r.classList.toggle('qz-bustes-sans-pseudo', !ps); };
+    r.style.maxHeight = ''; r.classList.remove('qz-bustes-defile');
+    let choix = BUSTES[0];
+    if (fixe) {
+      const bas = window.innerHeight - barre.getBoundingClientRect().height;
+      const legende = z.getBoundingClientRect().bottom - r.getBoundingClientRect().bottom;
+      const dispo = bas - (r.getBoundingClientRect().top + window.scrollY) - legende - 4;
+      let tient = false;
+      for (const x of BUSTES) { poser(x); choix = x; if (r.scrollHeight <= dispo) { tient = true; break; } }
+      if (!tient) { r.classList.add('qz-bustes-defile'); r.style.maxHeight = Math.max(dispo, 40) + 'px'; }
+    }
+    poser(choix);
+    $('bustesNote').hidden = choix[1];
+    $('bustesNote').textContent = choix[1] ? '' : 'Pseudos : au survol d\'un buste';
+    tailleBustes = choix;
+  }
   function majReponses() {
     const z = $('reponsesQ'), d = st && st.commence && !st.fini ? diapo() : null, e = inter(d) && d.type !== 'nuage' ? st.q[d.id] : null;
     const voir = !!e && !e.revelee;
@@ -220,22 +329,30 @@
     if (!voir) return;
     const anciens = anciensAppareils(), l = presentsActifs().map(p => Object.assign({ id: p.id }, st.joueurs[p.id])).filter(j => !anciens.has(j.id)).sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'));
     const r = $('reponsesRangee'), garder = new Set();
+    // d'abord les cases (pseudo, place), pour choisir la taille ; puis les dessins, une seule fois à la bonne taille
     for (const j of l) {
       garder.add(j.id);
       let b = bustes.get(j.id);
-      if (!b) { const s = el('span', { class: 'qz-buste' }, el('span', { class: 'qz-av-case' }), el('span', { class: 'ap-pseudo' })); b = { s, p: null, av: undefined, dessin: null, etat: null, serie: -1 }; bustes.set(j.id, b); }
+      if (!b) { const s = el('span', { class: 'qz-buste' }, el('span', { class: 'qz-av-case' }), el('span', { class: 'ap-pseudo' })); b = { s, p: null, av: undefined, dessin: null, etat: null, serie: -1, t: 0 }; bustes.set(j.id, b); }
+      b.s.lastChild.textContent = j.pseudo; b.s.title = j.pseudo;
+      r.appendChild(b.s);
+    }
+    for (const [id, b] of bustes) if (!garder.has(id)) { if (b.p) b.p.detruire(); b.s.remove(); bustes.delete(id); }
+    // la taille ne se recalcule que si le nombre de bustes, la fenêtre ou la question a changé
+    const cle = l.length + ':' + window.innerWidth + 'x' + window.innerHeight + ':' + d.id;
+    if (cle !== cleBustes) { cleBustes = cle; ajusterBustes(); }
+    for (const j of l) {
+      const b = bustes.get(j.id);
       const av = j.av, cleAv = av ? A.canon(av) : '', dessin = A.moteur() ? 'moteur' : 'base';
-      if (b.av !== cleAv || b.dessin !== dessin) { if (b.p) b.p.detruire(); b.p = A.dessiner(b.s.firstChild, av, { taille: 48, cadre: 'buste', etat: 'attente', anime: false }); b.av = cleAv; b.dessin = dessin; b.etat = null; b.serie = -1; }
+      if (b.av !== cleAv || b.dessin !== dessin || b.t !== tailleBustes[0]) { if (b.p) b.p.detruire(); b.p = A.dessiner(b.s.firstChild, av, { taille: tailleBustes[0], cadre: 'buste', etat: 'attente', anime: false }); b.av = cleAv; b.dessin = dessin; b.t = tailleBustes[0]; b.etat = null; b.serie = -1; }
       const repondu = !!j.rep[d.id], serie = st.series ? serieDe(j).n : 0, etat = repondu ? 'repondu' : 'attente';
       if (b.etat !== etat) { b.p.etat(etat); b.etat = etat; }
       if (b.serie !== serie) { b.p.serie(serie >= 2 ? serie : 0); b.serie = serie; }
       b.s.firstChild.setAttribute('role', 'img');
       b.s.firstChild.setAttribute('aria-label', j.pseudo + (repondu ? ', a répondu' : ', réfléchit') + (serie >= 2 ? ', série de ' + serie : ''));
-      b.s.lastChild.textContent = j.pseudo;
-      r.appendChild(b.s);
     }
-    for (const [id, b] of bustes) if (!garder.has(id)) { if (b.p) b.p.detruire(); b.s.remove(); bustes.delete(id); }
   }
+  let cleBustes = '';
 
   function retirer(id) {
     const j = st.joueurs[id];
@@ -253,7 +370,8 @@
   async function onMessage(brut) {
     const env = Q.messages.versHote(brut);
     if (!env) return; // message non conforme : ignoré
-    if (env.t === 'bonjour') { planifierRenvoi(); return; }
+    // « bonjour » : un téléphone revenu demande la phase en cours (au lobby, il n'en a pas besoin)
+    if (env.t === 'bonjour') { if (st.commence || st.fini) planifierRenvoi(); return; }
     if (env.t === 'av') { recevoirAvatar(env); return; }
     if (env.t === 'rep') {
       if (!cleHote) return;
@@ -298,10 +416,12 @@
   /* L'avatar d'un·e élève (message « av », chiffré pour cette page) : relié à sa clé comme une réponse. Accepté au lobby
      (il peut changer jusqu'à « Commencer »), puis figé : après « Commencer », seul le premier avatar d'un·e élève qui n'en
      avait pas encore envoyé est pris (arrivée en retard, nouvel appareil). Hors catalogue ou mal formé : l'avatar de base.
-     L'accusé « avok » ne porte que le nombre tiré au hasard de l'envoi. Un envoi trop rapproché (moins de 1,5 s après le
-     précédent du même téléphone) est ignoré sans accusé : le téléphone le renverra. */
+     L'accusé « avok » ne porte que le nombre tiré au hasard de l'envoi ; il part groupé, une fois par seconde au plus. Un
+     envoi trop rapproché (moins de 1,5 s après le précédent du même téléphone) est ignoré sans accusé : le téléphone le
+     renverra. Un envoi rejoué (son numéro q, chiffré avec la description, déjà vu ou plus petit pour cet appareil) est
+     ignoré sans accusé : un espion ne remet pas un ancien avatar à l'écran (js/lobby.js, avatarRecu). */
   let avAccuses = new Set(), avMinuterie = null;
-  const dernierAv = new Map(), dernierSigne = new Map();
+  const dernierAv = new Map();
   async function recevoirAvatar(env) {
     if (!cleHote) return;
     const recu = Date.now();
@@ -310,23 +430,27 @@
     if (!m) return;
     const j = st.joueurs[m.id];
     if (!j || j.retire || !j.de || j.de !== x0.de) return;
-    const accuser = () => { avAccuses.add(m.n); if (!avMinuterie) avMinuterie = setTimeout(() => { envoyer({ t: 'avok', n: [...avAccuses] }); avAccuses = new Set(); avMinuterie = null; }, 400); };
-    if (j.avN === m.n) { accuser(); return; } // le même envoi, renvoyé : déjà pris
+    const accuser = () => { avAccuses.add(m.n); if (!avMinuterie) avMinuterie = setTimeout(() => { envoyer({ t: 'avok', n: [...avAccuses] }); avAccuses = new Set(); avMinuterie = null; }, 1000); };
+    const quoi = L.avatarRecu(j, m);
+    if (quoi === 'meme') { accuser(); return; } // le même envoi, renvoyé : déjà pris
+    if (quoi === 'ancien') return;              // un rejeu : ignoré, sans accusé
     if (recu - (dernierAv.get(m.id) || 0) < 1500) return;
     dernierAv.set(m.id, recu);
-    if (!st.commence || !j.avRecu) {
-      j.av = avatarGarde(m.av); j.avRecu = true; j.avN = m.n;
-      sauver(); majEleves();
-    }
+    j.avQ = m.q; j.avN = m.n;
+    if (!st.commence || !j.avRecu) { j.av = avatarGarde(m.av); j.avRecu = true; majEleves(); }
+    sauver();
     accuser();
   }
   /* Un signe du lobby : une phrase de la liste fermée du moteur (par son numéro) ou un geste, sur l'avatar de l'élève. Au
-     lobby seulement, un toutes les 2,5 s au plus par élève ; le moteur en montre 6 au plus à la fois, les autres attendent. */
+     lobby seulement, au rythme de la classe (js/lobby.js, accepterSigne) : un signe rejoué est ignoré ; au-delà de 40 élèves,
+     aucun ; sinon, pour chaque élève, le délai que son téléphone respecte (à 20 % près), et pour toute la classe 0,5 signe
+     par seconde (après une courte rafale). Le moteur en montre 6 au plus à la fois, les autres attendent. */
+  const gardeSignes = L.creerGarde();
   function recevoirSigne(sg, de) {
     const j = st.joueurs[sg.id], c = cases.get(sg.id), t = Date.now();
     if (st.commence || !j || j.retire || !j.de || j.de !== de || !presents.has(sg.id) || !c || !c.p) return;
-    if (t - (dernierSigne.get(sg.id) || 0) < 2500) return;
-    dernierSigne.set(sg.id, t);
+    if (!L.accepterSigne(gardeSignes, j, sg.id, sg.q, t, nbPresence)) return;
+    sauver(); // le numéro du signe, gardé dans l'onglet
     if (sg.b !== undefined) c.p.bulle(sg.b, null, { duree: 5000 }); else c.p.geste(sg.g, { duree: 3000 });
   }
 
@@ -703,11 +827,13 @@
         const avs = el('span', { class: 'qz-podium-avatars' }, ...ici.map(j => { const s = el('span', { class: 'qz-av-case' }); poigneesPodium.push(A.dessiner(s, st.joueurs[j.id].av, { taille, cadre: taille < 64 ? 'buste' : 'entier', etat: 'fete', label: 'Avatar de ' + j.pseudo })); return s; }));
         return el('li', { class: 'ap-place ap-place-' + p }, avs, el('div', { class: 'ap-marche' },
           el('span', { class: 'ap-rang' }, String(p), el('span', { class: 'visuel-cache' }, p === 1 ? 're place' : 'e place')),
-          ...ici.map(j => el('p', { class: 'qui' }, el('span', { class: 'ap-pseudo' }, j.pseudo, ' ', flammeDe(st.joueurs[j.id])), el('span', { class: 'pts' }, j.total + ' points')))));
+          // le pseudo sur sa ligne (coupé par « … » s'il est trop long, en entier au survol) ; la flamme sur la sienne, jamais coupée
+          ...ici.map(j => { const f = flammeDe(st.joueurs[j.id]); return el('p', { class: 'qui' }, el('span', { class: 'ap-pseudo', title: j.pseudo }, j.pseudo), f ? el('span', { class: 'qz-flamme-podium' }, f) : null, el('span', { class: 'pts' }, j.total + ' points')); })));
       })));
-      const autres = l.filter(j => j.place > 3).slice(0, 60);
+      // toute la classe, sans limite : au-delà de 40, des bustes plus petits et immobiles (la page reste fluide)
+      const autres = l.filter(j => j.place > 3), beaucoup = autres.length > L.CAPACITE;
       if (autres.length) n.push(el('div', { class: 'ap-classe qz-classe' }, el('p', { class: 'ap-sous' }, 'Bravo à toute la classe !'),
-        el('div', { class: 'ap-classe-rangee', 'aria-hidden': 'true' }, ...autres.map(j => { const s = el('span', { class: 'qz-av-case' }); poigneesPodium.push(A.dessiner(s, st.joueurs[j.id].av, { taille: 48, cadre: 'buste', etat: 'applaudit' })); return s; }))));
+        el('div', { class: 'ap-classe-rangee', 'aria-hidden': 'true' }, ...autres.map(j => { const s = el('span', { class: 'qz-av-case' }); poigneesPodium.push(A.dessiner(s, st.joueurs[j.id].av, { taille: beaucoup ? 32 : 48, cadre: 'buste', etat: 'applaudit', anime: !beaucoup })); return s; }))));
     }
     // la progression de la classe : la réussite question par question
     if (justes.length) {
@@ -745,14 +871,14 @@
   /* ── Le QR code en très grand ───────────── */
   // À tout moment (accueil, cours, question, fin) : le bouton ou la touche Q l'ouvre, Q, Échap ou « Fermer » le referme.
   // Un·e élève en retard rejoint en cours de route : la page projetée lui renvoie la diapositive ou la question en cours.
-  // Après la fin de la séance, il montre le QR code « rejouer » : chaque élève rejoue le quiz seul·e.
+  // Après la fin de la séance, il montre le QR code « rejouer » : chaque élève rejoue le quizz seul·e.
   function qrSvg(lien) { try { const q = qrcode(0, 'M'); q.addData(lien); q.make(); return q.createSvgTag({ scalable: true, margin: 0 }); } catch (e) { return ''; } }
   function modeQrGrand() {
     const fin = !!(st && st.fini), sansProto = l => l.replace(/^https?:\/\//, '');
-    $('qrTitre').textContent = fin ? 'Rejouer le quiz seul·e' : 'Rejoindre la séance';
+    $('qrTitre').textContent = fin ? 'Rejouer le quizz seul·e' : 'Rejoindre la séance';
     $('qrEtape2').hidden = $('codeGrand').hidden = fin;
     $('qrNb').textContent = fin ? 'Les questions dans un nouvel ordre, les réponses mélangées. Rien n\'est envoyé.' : 'Dans la séance : ' + pluriel(presentsActifs().length, 'élève') + '.';
-    if (fin) { $('lienGrand').textContent = sansProto(Q.lienRejouer(cours.id)); $('qrGrand').innerHTML = qrSvg(Q.lienRejouer(cours.id)); $('qrGrand').setAttribute('aria-label', 'QR code pour rejouer le quiz seul·e'); }
+    if (fin) { $('lienGrand').textContent = sansProto(Q.lienRejouer(cours.id)); $('qrGrand').innerHTML = qrSvg(Q.lienRejouer(cours.id)); $('qrGrand').setAttribute('aria-label', 'QR code pour rejouer le quizz seul·e'); }
     else { $('lienGrand').textContent = sansProto(Q.lienEleve(st.code)); $('qrGrand').innerHTML = qrSvg(Q.lienEleve(st.code)); $('qrGrand').setAttribute('aria-label', 'QR code du lien de la séance'); }
   }
   function basculerQrGrand() {
@@ -786,7 +912,7 @@
       onMessage, onPresence,
       onEtat(e) {
         if (e === 'connexion') { z.className = 'etat'; z.textContent = 'Connexion à la séance en direct…'; }
-        else if (e === 'connecte') { z.className = 'etat ok'; z.textContent = seance && seance.demo ? 'Mode démo : la séance passe entre les onglets de ce navigateur.' : 'Séance ouverte : les élèves peuvent rejoindre.'; planifierRenvoi(); }
+        else if (e === 'connecte') { z.className = 'etat ok'; z.textContent = seance && seance.demo ? 'Mode démo : la séance passe entre les onglets de ce navigateur.' : 'Séance ouverte : les élèves peuvent rejoindre.'; if (st.commence || st.fini) planifierRenvoi(); }
         else if (e === 'erreur' || e === 'ferme') { z.className = 'etat ko'; z.replaceChildren('Pas de connexion à la séance en direct : vérifie le réseau, puis recharge la page. Tu peux projeter le cours sans les téléphones, et proposer aux élèves de ', el('a', { href: 'revision.html?cours=' + encodeURIComponent(cours.id) }, 'réviser seul·e·s'), ', sans réseau de classe.'); }
       },
     });
@@ -816,17 +942,28 @@
     $('adresse').value = st.adresse; majPseudos();
     /* Le moteur d'avatars, depuis le site : en attendant (ou s'il ne répond pas), l'avatar de base pour tout le monde. */
     A.chargerMoteur().then(present => {
+      moteurEtat = present ? 'ok' : 'ko'; majPhraseLobby();
       if (!present) return;
       const E = A.moteur(); E.plafond(8); E.adresse(st.adresse);
       revaliderAvatars(); sauver(); majEleves();
     });
+    // la fenêtre change (plein écran, vidéoprojecteur) : le plateau et les bustes reprennent leur taille
+    let redim = null;
+    window.addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(() => { cleBustes = ''; majEleves(); }, 150); });
     $('accueil').hidden = false;
     if (reprise) { $('reprendre').hidden = false; $('commencer').textContent = 'Recommencer au début'; }
     connecter();
     majEleves();
 
     $('commencer').addEventListener('click', () => {
-      if (reprise) { const code = st.code, id = st.id; st = etatNeuf(code); st.id = id; }
+      /* « Recommencer au début » (page rechargée pendant le cours) : les questions et les points repartent de zéro ; les
+         élèves restent dans la séance avec leur pseudo, la clé de leur appareil et leur avatar (figé : leur téléphone ne le
+         renverrait pas), et un pseudo retiré reste retiré. */
+      if (reprise) {
+        const ancien = st; st = etatNeuf(ancien.code); st.id = ancien.id;
+        Object.assign(st, { duree: ancien.duree, podium: ancien.podium, series: ancien.series, adresse: ancien.adresse, sansPseudos: ancien.sansPseudos, bannis: ancien.bannis });
+        for (const [id, j] of Object.entries(ancien.joueurs)) st.joueurs[id] = { pseudo: j.pseudo, cle: j.cle, rep: {}, total: 0, retire: j.retire, de: j.de, av: j.av, avRecu: j.avRecu, avN: j.avN, avQ: j.avQ, sgQ: j.sgQ };
+      }
       demarrerCours();
     });
     $('reprendre').addEventListener('click', demarrerCours);

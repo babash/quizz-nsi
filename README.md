@@ -6,7 +6,7 @@
 
 ## 👉 [Essayer maintenant : babash.github.io/quizz-nsi](https://babash.github.io/quizz-nsi/)
 
-**Gratuit · utilisable sans compte · rien à installer · aussi sur téléphone · QuizzNSI n'enregistre rien en ligne ; le pseudo, l'avatar et les réponses passent seulement en direct dans la séance**
+**Gratuit · utilisable sans compte · rien à installer · aussi sur téléphone · sans compte, rien n'est enregistré en ligne ; les réponses passent seulement en direct dans la séance · prévu pour 40 élèves en même temps**
 
 QuizzNSI fait partie des [Ressources NSI et SNT](https://babash.github.io/Babash-NSI-SNT/), rubrique [NSI Terminale](https://babash.github.io/Babash-NSI-SNT/nsi-terminale/). Il a d'abord été développé dans le dépôt du site, dont il garde l'historique ; les anciennes adresses redirigent ici.
 
@@ -15,10 +15,10 @@ QuizzNSI fait partie des [Ressources NSI et SNT](https://babash.github.io/Babash
 ## Une séance en trois étapes
 
 1. **Tu** ouvres [la page d'animation](https://babash.github.io/quizz-nsi/animer.html?cours=piles-files) et la projettes : un code de 4 lettres, un lien et un QR code s'affichent. Tu choisis le temps par question (sans minuterie, ou de 20 s à 1 min 30), le classement (à la fin, après chaque question, ou aucun) et l'affichage des séries (les flammes : oui ou non).
-2. **Les élèves** rejoignent avec le QR code, le lien ou le code, depuis un téléphone ou un ordinateur, avec **leur code du site** (deux mots et trois chiffres, le même pour toutes les applications, créé dans [« Ma planque »](https://babash.github.io/Babash-NSI-SNT/eleve/)) : ils arrivent avec leur pseudo et leur avatar ([l'avatar en séance](#lavatar-en-séance)). Sans code, un lien discret, « Jouer sans compte », garde l'entrée d'avant : un prénom ou un pseudo (jamais un nom de famille). Un pseudo déplacé se retire d'un clic : l'élève en choisit un autre. À tout moment, **QR code en grand** (ou la touche **Q**) affiche le QR code et le code de la séance en très grand, lisibles du fond de la classe ; Q ou Échap les referme. Un·e élève en retard rejoint en cours de route : son téléphone arrive directement sur la diapositive ou la question en cours.
+2. **Les élèves** rejoignent avec le QR code, le lien ou le code, depuis un téléphone ou un ordinateur, avec **leur code du site** (deux mots et trois chiffres, créé dans [« Ma planque »](https://babash.github.io/Babash-NSI-SNT/eleve/) ; il sert aujourd'hui dans la planque et dans QuizzNSI) : ils arrivent avec leur pseudo et leur avatar ([l'avatar en séance](#lavatar-en-séance)). Sans code, un lien discret, « Jouer sans compte », garde l'entrée d'avant : un prénom ou un pseudo (jamais un nom de famille). Un pseudo déplacé se retire d'un clic : l'élève en choisit un autre. À tout moment, **QR code en grand** (ou la touche **Q**) affiche le QR code et le code de la séance en très grand, lisibles du fond de la classe ; Q ou Échap les referme. Un·e élève en retard rejoint en cours de route : son téléphone arrive directement sur la diapositive ou la question en cours.
 3. **Tu avances dans le cours** (flèches, Entrée), 20 minutes environ pour une introduction, 20 à 45 pour une révision : les téléphones suivent les diapositives ; à chaque question, l'écran compte les réponses, puis **Montrer la réponse** affiche la répartition, l'erreur la plus fréquente avec son explication, et le feedback de chaque option. Pendant une question, tu ajoutes 15 s, tu mets la minuterie en pause et tu changes le temps des questions suivantes ([la minuterie](#la-minuterie-et-les-flammes)).
 
-**À la fin de la séance, le quiz se rejoue.** Le téléphone de chaque élève propose « Rejouer le quiz seul·e », et la page projetée affiche un QR code « rejouer » (dans le podium, et en grand avec la touche Q) : chacun·e rejoue les questions sans l'enseignant·e, dans un nouvel ordre et avec les réponses mélangées, corrigées tout de suite. Rien n'est envoyé ; l'ordre et les réponses restent dans l'onglet du téléphone, effacés à sa fermeture. Le lien : `revision.html?cours=<id>&rejouer`.
+**À la fin de la séance, le quizz se rejoue.** Le téléphone de chaque élève propose « Rejouer le quizz seul·e », et la page projetée affiche un QR code « rejouer » (dans le podium, et en grand avec la touche Q) : chacun·e rejoue les questions sans l'enseignant·e, dans un nouvel ordre et avec les réponses mélangées, corrigées tout de suite. Rien n'est envoyé ; l'ordre et les réponses restent dans l'onglet du téléphone, effacés à sa fermeture. Le lien : `revision.html?cours=<id>&rejouer`.
 
 Tu veux d'abord découvrir QuizzNSI seul·e ? Ouvre l'animation [en mode démo](https://babash.github.io/quizz-nsi/animer.html?cours=piles-files&demo) : la séance passe alors entre les onglets de ton navigateur. Le [mode autonome](https://babash.github.io/quizz-nsi/revision.html?cours=piles-files) sert à réviser seul·e ; [les questions à imprimer](https://babash.github.io/quizz-nsi/imprimer.html?cours=piles-files) ont [leur corrigé](https://babash.github.io/quizz-nsi/imprimer.html?cours=piles-files&corrige) à part.
 
@@ -26,18 +26,18 @@ Une seule page projetée par séance : si une deuxième est ouverte (onglet dupl
 
 ## Les cours
 
-22 cours-quiz d'introduction, un par fiche des [Fiches de révision NSI](https://babash.github.io/fiches-nsi/), et 3 révisions. Le titre ouvre le mode autonome.
+22 cours-quizz d'introduction, un par fiche des [Fiches de révision NSI](https://babash.github.io/fiches-nsi/), et 3 révisions. Le titre ouvre le mode autonome.
 
-**[L'accueil](https://babash.github.io/quizz-nsi/) les range en bibliothèque, par niveau, et s'affine comme [la bibliothèque du site](https://babash.github.io/Babash-NSI-SNT/bibliotheque/)** : des cases « Niveau », « Type » (cours-quiz d'introduction ou révision) et « Notions travaillées », chacune avec le nombre de quiz qu'elle donne ; plusieurs notions cochées, c'est l'une ou l'autre ; une puce par filtre actif, à retirer d'un clic. Les notions sont celles du thésaurus du site, avec les mêmes identifiants et les mêmes libellés (« Boucle », « Piles », « Files », « Récursivité », « Langage SQL »…), de 2 à 5 par quiz ; seules celles du niveau choisi sont proposées. La recherche lit les titres, les mots-clés et les notions avec les formulations voisines et les mots du code que le site leur donne (« POO », « dichotomie », « recursivite » : les accents ne comptent pas). Chaque carte a deux actions, **Animer en classe** et **Réviser seul·e**, et ses questions à imprimer. Les filtres restent dans l'adresse, avec les noms du site : un lien comme [`?niv=terminale&notion=donnees.pile`](https://babash.github.io/quizz-nsi/?niv=terminale&notion=donnees.pile) se partage tel quel. Sans JavaScript, l'accueil montre la liste complète. Le thème du programme de 2019 reste une donnée du catalogue, sans être un filtre.
+**[L'accueil](https://babash.github.io/quizz-nsi/) les range en bibliothèque, par niveau, et s'affine comme [la bibliothèque du site](https://babash.github.io/Babash-NSI-SNT/bibliotheque/)** : des cases « Niveau », « Type » (cours-quizz d'introduction ou révision) et « Notions travaillées », chacune avec le nombre de quizz qu'elle donne ; plusieurs notions cochées, c'est l'une ou l'autre ; une puce par filtre actif, à retirer d'un clic. Les notions sont celles du thésaurus du site, avec les mêmes identifiants et les mêmes libellés (« Boucle », « Piles », « Files », « Récursivité », « Langage SQL »…), de 2 à 5 par quizz ; seules celles du niveau choisi sont proposées. La recherche lit les titres, les mots-clés et les notions avec les formulations voisines et les mots du code que le site leur donne (« POO », « dichotomie », « recursivite » : les accents ne comptent pas). Chaque carte a deux actions, **Animer en classe** et **Réviser seul·e**, et ses questions à imprimer. Les filtres restent dans l'adresse, avec les noms du site : un lien comme [`?niv=terminale&notion=donnees.pile`](https://babash.github.io/quizz-nsi/?niv=terminale&notion=donnees.pile) se partage tel quel. Sans JavaScript, l'accueil montre la liste complète. Le thème du programme de 2019 reste une donnée du catalogue, sans être un filtre.
 
-| Niveau | Notions travaillées (nombre de quiz) |
+| Niveau | Notions travaillées (nombre de quizz) |
 |---|---|
 | Première NSI | Boucle (3), Coût et complexité (3), Types construits (3), Fonction (2), Instruction conditionnelle (2), Tableaux et listes Python (2), puis une fois : Algorithmes de tri, Algorithmes gloutons, Chaînes de caractères, Dictionnaires, Écriture binaire et hexadécimale, p-uplets, Parcours séquentiel d'un tableau, Recherche dichotomique, Représentation des données, Stratégies algorithmiques, Tests, Types de données, Variable |
 | Terminale NSI | Files (3), Piles (3), Récursivité (3), Arbres (2), Programmation orientée objet (2), puis une fois : Algorithmes de tri, Algorithmes sur les arbres, Arbres binaires de recherche, Classe et instance, Dictionnaires, Diviser pour régner, Fonction, Graphes, Interface et implémentation, Langage SQL, Modèle relationnel, Ordonnancement, Parcours en largeur, Processus, Protocoles de communication, Routage, Tableaux et listes Python |
 
 **Première NSI** (12 introductions, 1 révision, dans l'ordre de l'année)
 
-| Cours-quiz | Gabarit | Liens |
+| Cours-quizz | Gabarit | Liens |
 |---|---|---|
 | [Variables et opérateurs](https://babash.github.io/quizz-nsi/revision.html?cours=variables) | introduction · 12 questions · 20 min environ | [animer](https://babash.github.io/quizz-nsi/animer.html?cours=variables) · [imprimer](https://babash.github.io/quizz-nsi/imprimer.html?cours=variables) |
 | [Conditions et boucles](https://babash.github.io/quizz-nsi/revision.html?cours=conditions-boucles) | introduction · 12 questions · 20 min environ | [animer](https://babash.github.io/quizz-nsi/animer.html?cours=conditions-boucles) · [imprimer](https://babash.github.io/quizz-nsi/imprimer.html?cours=conditions-boucles) |
@@ -55,7 +55,7 @@ Une seule page projetée par séance : si une deuxième est ouverte (onglet dupl
 
 **Terminale NSI** (10 introductions, 2 révisions, dans l'ordre de l'année)
 
-| Cours-quiz | Gabarit | Liens |
+| Cours-quizz | Gabarit | Liens |
 |---|---|---|
 | [Programmation objet](https://babash.github.io/quizz-nsi/revision.html?cours=poo) | introduction · 12 questions · 20 min environ | [animer](https://babash.github.io/quizz-nsi/animer.html?cours=poo) · [imprimer](https://babash.github.io/quizz-nsi/imprimer.html?cours=poo) |
 | [Piles et files](https://babash.github.io/quizz-nsi/revision.html?cours=piles-files) | introduction · 12 questions · 20 min environ | [animer](https://babash.github.io/quizz-nsi/animer.html?cours=piles-files) · [imprimer](https://babash.github.io/quizz-nsi/imprimer.html?cours=piles-files) |
@@ -74,7 +74,7 @@ Chaque introduction ne dit que l'essentiel de la notion : le reste va au cours o
 
 ## Ce que font les élèves
 
-Deux gabarits de cours-quiz ([le format](cours/FORMAT.md#les-gabarits)) :
+Deux gabarits de cours-quizz ([le format](cours/FORMAT.md#les-gabarits)) :
 
 | Gabarit | Quand | Durée | Questions | Cours |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ Deux gabarits de cours-quiz ([le format](cours/FORMAT.md#les-gabarits)) :
 
 Le cours modèle, **piles et files**, est une introduction : 8 écrans très courts et 12 questions. Il part du quotidien à Mayotte (la boîte de chips en tube pour la pile, la file au doukabé et le bouchon vers Mamoudzou pour la file, les véhicules qui attendent la barge), puis passe à l'informatique (le bouton « Annuler », l'imprimante de la salle info).
 
-**« Révision : conditions, boucles, fonctions »** (Première) est une séance de révision : pas de cours, mais [4 blocs de 5 questions](https://babash.github.io/quizz-nsi/animer.html?cours=revision-conditions-boucles) (les conditions, la boucle `for`, la boucle `while`, les fonctions). À la fin de chaque bloc, chaque élève note son score sur sa feuille de route : le quiz sert de bilan avant un contrôle.
+**« Révision : conditions, boucles, fonctions »** (Première) est une séance de révision : pas de cours, mais [4 blocs de 5 questions](https://babash.github.io/quizz-nsi/animer.html?cours=revision-conditions-boucles) (les conditions, la boucle `for`, la boucle `while`, les fonctions). À la fin de chaque bloc, chaque élève note son score sur sa feuille de route : le quizz sert de bilan avant un contrôle.
 
 **De nouveaux types de questions**, en plus des questions à choix : le **nuage de mots** (chaque élève propose autant de mots qu'il ou elle veut ; quand l'enseignant·e montre le nuage, il s'affiche au tableau et sur les téléphones, où l'on vote pour les mots des camarades ; l'enseignant·e supprime un mot à tout moment ; non noté), **relier** (un terme et sa définition, un code et sa sortie), le **puzzle de code** (remettre les lignes dans l'ordre et à la bonne indentation) et **la ligne fautive** (toucher la ligne qui contient l'erreur). Un cours de démonstration en a un de chaque : [demo-types-de-questions](https://babash.github.io/quizz-nsi/animer.html?cours=demo-types-de-questions) (un cours de révision garde ses 20 questions à choix ; l'introduction piles et files compte une ligne fautive parmi ses 12 questions). Chacun marche au téléphone (320 px, au clavier et au lecteur d'écran), sur la page projetée, en révision et sur papier ; son code est exécuté par le vérificateur ([le format](cours/FORMAT.md#les-autres-types-de-questions)).
 
@@ -108,13 +108,33 @@ Chaque question a un objectif affiché, quatre options tirées d'erreurs fréque
 
 Décisions de l'enseignant du 8/12 : l'avatar du compte commun entre dans QuizzNSI, le code se crée à un seul endroit (« Ma planque », sur le site), et l'avatar se publie avant les hauts faits de séance.
 
-- **L'entrée** : « Ton code » (deux mots et trois chiffres, écrits comme on veut : `pirate etrave 772` vaut `PIRATE-ETRAVE-772`), et la case « C'est mon téléphone » pour rester connecté·e. Un compte déjà ouvert sur le téléphone (dans la planque ou une autre application du site) est reconnu : « Ton compte », avec le pseudo et l'avatar, et « Ce n'est pas moi ». Pas encore de code ? Le lien « Crée-le dans « Ma planque » » ouvre la planque ; on revient avec le bouton Retour, et l'entrée reconnaît le compte. Le pseudo de la séance est celui du compte ; un pseudo trop long ou déjà pris dans la séance se change pour la séance seulement. **Jouer sans compte** reste possible, par un lien discret : un pseudo et l'Esprit en capuche, le même pour tout le monde.
-- **Le lobby** : sur l'écran projeté, le plateau des avatars, chacun sur sa dalle avec son pseudo et « Retirer » ; **Masquer les pseudos** les cache d'un clic. Sur le téléphone, l'avatar en grand, « Changer mon avatar dans « Ma planque » » (relu au retour) et des signes : 5 gestes (saluer, sauter de joie, rire, petite sieste, tempête) et 21 phrases toutes faites, un signe toutes les 4 secondes ; jamais un texte écrit. La phrase « Ne vous inquiétez pas, Monsieur. » devient « … Madame. » par un réglage de la page projetée.
+- **L'entrée** : « Ton code » (deux mots et trois chiffres, écrits comme on veut : `pirate etrave 772` vaut `PIRATE-ETRAVE-772`), et la case « C'est mon téléphone » pour rester connecté·e. Un compte déjà ouvert sur le téléphone (dans la planque ou une autre application du site) est reconnu : « Ton compte », avec le pseudo et l'avatar, et « Ce n'est pas moi ». Pas encore de code ? Le lien « Crée-le dans « Ma planque » » ouvre la planque dans le même onglet ; on y revient par le bouton « Revenir à la séance » de la planque, et l'entrée reconnaît le compte. Le pseudo de la séance est celui du compte ; un pseudo trop long ou déjà pris dans la séance se change pour la séance seulement. **Jouer sans compte** reste possible, par un lien discret : un pseudo et l'Esprit en capuche, le même pour tout le monde.
+- **Le lobby** : sur l'écran projeté, le plateau des avatars, chacun sur sa dalle avec son pseudo et « Retirer » ; **Masquer les pseudos** les cache d'un clic. Sur le téléphone, l'avatar en grand, « Changer mon avatar dans « Ma planque » » (retour par « Revenir à la séance », l'avatar relu à l'arrivée) et des signes : 5 gestes (saluer, sauter de joie, rire, petite sieste, tempête) et 21 phrases toutes faites ; jamais un texte écrit. **Un rythme pour la classe** (décision de l'enseignant du 8/12) : toute la classe ensemble ne fait pas plus d'un signe toutes les 2 secondes ; après un signe, le téléphone attend donc 2 secondes par élève présent·e (4 secondes au moins : 20 s à 10 élèves, 80 s à 40) et le dit, sans compte à rebours. La phrase « Ne vous inquiétez pas, Monsieur. » devient « … Madame. » par un réglage de la page projetée.
 - **Figé à « Commencer »** : l'avatar ne change plus jusqu'au podium.
 - **Pendant la question** : sous l'écran de question (qui ne change pas), la variante discrète : un buste immobile par élève, qui réfléchit puis porte le fanion « a répondu » ; la flamme de sa série si les séries sont affichées ; jamais juste ou faux. Sur le téléphone, le buste de l'élève est dans la barre du haut, à côté du chrono : il fait la fête quand c'est juste, il reste au repos sinon.
 - **Le podium** : les avatars des trois premières places font la fête sur leur marche ; toute la classe applaudit dessous.
-- **Ce qui circule** : la description de l'avatar, chiffrée pour la page projetée ; jamais le code ni le jeton du compte. QuizzNSI ne crée pas de compte et n'écrit rien dans le compte commun ; la séance n'accorde ni crédit, ni haut fait. La page projetée remplace un avatar hors catalogue ou mal formé par l'avatar de base. Risque accepté par l'enseignant : l'avatar d'une séance est celui que le téléphone déclare ([docs/DONNEES.md](docs/DONNEES.md)).
-- **Si le site ne répond pas** : on joue sans compte, avec l'avatar de base, et la séance marche.
+- **Ce qui circule** : la description de l'avatar, chiffrée pour la page projetée, avec un numéro d'envoi qui fait ignorer un envoi rejoué ; jamais le code ni le jeton du compte. QuizzNSI ne crée pas de compte et ne change ni pseudo, ni avatar, ni crédits, ni hauts faits ; entrer son code ouvre une session du compte commun, comme dans la planque. La séance n'accorde ni crédit, ni haut fait. La page projetée remplace un avatar hors catalogue ou mal formé par l'avatar de base. Risque accepté par l'enseignant : l'avatar d'une séance est celui que le téléphone déclare ([docs/DONNEES.md](docs/DONNEES.md)).
+- **Si le site ne répond pas** : on joue sans compte, avec l'avatar de base, sans geste ni phrase (le lobby le dit), et la séance marche.
+- **À la fin**, avec un code : « Tu restes connecté·e sur ce téléphone » (30 jours avec « C'est mon téléphone », sinon dans l'onglet, un jour au plus) et le bouton **Me déconnecter de ce téléphone**, utile sur un téléphone prêté.
+
+## Combien d'élèves
+
+Décision de l'enseignant du 8/12 : QuizzNSI est prévu pour **40 élèves en même temps**. La séance passe par le temps réel de Supabase (offre gratuite : 100 événements par seconde en moyenne sur une minute, 20 messages de présence par seconde ; un message compte une fois envoyé, puis une fois par appareil qui le reçoit). À 40 élèves, les mesures de la séance simulée sont dans le tableau ci-dessous.
+
+- **Jusqu'à 40** : l'écran projeté montre tout le plateau sans défilement (en 1280 × 720 comme en 1440 × 900), les avatars rapetissent avec le nombre d'élèves ; pendant une question, les bustes tiennent au-dessus de la barre des commandes (sans pseudo s'il le faut : le pseudo reste au survol).
+- **Au-delà de 40** : les signes du lobby se coupent d'eux-mêmes, et le téléphone le dit ; la page projetée affiche une ligne discrète (« Plus de 40 élèves, la limite prévue… ») ; le plateau défile ; les questions et le podium continuent, mais la connexion en direct peut décrocher.
+- **Une arrivée groupée** (toute la classe en 30 s) dépasse la limite des messages de présence (20 par seconde), comme avant l'avatar : chaque arrivée est annoncée à tous les appareils. Sur une minute environ (la classe entre par rangée, par exemple), on mesure 15 à 21 par seconde : à la limite.
+
+| Séance simulée (faux temps réel, comptage de Supabase : moyenne glissante sur 60 s, au plus) | Avant (T275) | Après (T286) |
+|---|---|---|
+| 40 élèves entrés en une minute, au lobby avec des signes au rythme le plus rapide permis : diffusion | 422 / s | 40 à 48 / s |
+| les mêmes : présence (limite 20 / s) | 21 / s | 15 à 20 / s (inchangée) |
+| 40 élèves entrés en 30 s : diffusion | 423 / s | 61 / s |
+| les mêmes : présence | 30 / s | 31 / s (inchangée : chaque arrivée est annoncée à tous les appareils) |
+| 40 élèves, deux questions de 45 s (rien de changé ici) | 94 / s | 87 / s |
+| 60 élèves (au-delà de la capacité) : lobby, puis questions | | 65 / s, puis 174 / s : la limite est dépassée, la connexion peut décrocher |
+
+Les outils de mesure sont ceux du Gardien (T280), suivis par l'Atelier (T286) ; ils ne parlent qu'au faux temps réel du dépôt : le vrai service n'a pas été essayé.
 
 ## La minuterie et les flammes
 
@@ -143,7 +163,7 @@ Décisions de l'enseignant du 8/12 : l'avatar du compte commun entre dans QuizzN
 | **Une séance en classe** (20 min environ pour une introduction, 20 à 45 pour une révision) | La page d'animation projetée, les téléphones des élèves. |
 | **En îlots** | Un téléphone pour deux ou pour l'îlot : on se met d'accord avant de répondre. |
 | **Pour s'entraîner seul·e** | Le mode autonome : les diapositives et les questions, des essais illimités, la correction quand on veut ; « Questions seules » saute les notions. |
-| **Pour rejouer après la séance** | « Rejouer le quiz » : les questions seules, dans un nouvel ordre, les réponses mélangées ; « Rejouer encore » tire un autre ordre. |
+| **Pour rejouer après la séance** | « Rejouer le quizz » : les questions seules, dans un nouvel ordre, les réponses mélangées ; « Rejouer encore » tire un autre ordre. |
 | **Sur papier** | Les questions sur une feuille A4 en noir et blanc, le corrigé à part. |
 
 ## Pourquoi ça marche
@@ -156,11 +176,11 @@ Décisions de l'enseignant du 8/12 : l'avatar du compte commun entre dans QuizzN
 
 ## Données des élèves
 
-- **Enregistré en ligne par QuizzNSI** (canaux temps réel de Supabase, sans aucune table) : rien. Le prénom ou le pseudo, l'avatar et les réponses passent en direct dans la séance, sans être gardés en ligne. Pas d'adresse électronique, pas de nom de famille. Avec son code, l'élève ouvre son compte commun sur le téléphone (comme dans « Ma planque ») : QuizzNSI y lit son pseudo et son avatar, sans rien y écrire.
+- **Enregistré en ligne** : sans compte, rien (la séance passe par les canaux temps réel de Supabase, sans aucune table). Le prénom ou le pseudo, l'avatar et les réponses passent en direct dans la séance, sans être gardés en ligne. Pas d'adresse électronique, pas de nom de famille. **Avec son code**, l'élève ouvre une session de son compte commun, comme dans « Ma planque » : la base enregistre un jeton de session (un jour, ou 30 jours après son dernier usage avec « C'est mon téléphone ») et la date de sa visite (qui repousse l'effacement du compte, 12 mois après la dernière visite) ; un code faux compte un essai manqué pour le réseau de l'établissement (effacé après 24 heures). QuizzNSI y lit le pseudo et l'avatar, et ne change rien au compte.
 - **Visible par les autres** : pendant la séance seulement, ce que montre l'écran projeté (les pseudos et les avatars présents, les gestes et les phrases toutes faites du lobby, qui a répondu pendant une question (jamais quoi), la répartition des réponses, les rebonds, les flammes des séries de 2 et plus si le réglage est sur « oui », le podium quand il est affiché, et les mots du nuage, sans les pseudos, au tableau et sur les téléphones, quand l'enseignant·e montre le nuage). Les réponses partent chiffrées pour la page projetée ; une fausse page projetée, ouverte par quelqu'un qui connaît le code, les reçoit aussi (voir les risques acceptés, [docs/DONNEES.md](docs/DONNEES.md)).
 - **Le nuage de mots** : le seul texte libre d'élève qui circule. Les mots partent chiffrés vers la page projetée ; rien ne s'affiche avant « Montrer le nuage » ; ensuite, les mots du tableau (jamais leur auteur·rice) partent en clair vers les téléphones de la classe, qui votent. Chaque mot est filtré (un ou deux mots, sans caractère spécial) et affiché comme du texte ; l'enseignant·e supprime un mot à tout moment, partout. Rien n'est gardé, ni en ligne ni sur les téléphones. Le filtre ne juge pas le sens : un mot déplacé s'affiche jusqu'à sa suppression (risques décrits dans [docs/DONNEES.md](docs/DONNEES.md)).
-- **Sur l'appareil** : le code de séance, le pseudo, l'avatar, un identifiant, les réponses et les points de la séance (pas les mots ni les voix du nuage), effacés à la fin de la séance, et sinon au premier chargement d'une page de QuizzNSI après 12 heures ; en révision, la progression du mode autonome, gardée un jour après le dernier passage ; pour rejouer le quiz, l'ordre tiré et les réponses, dans l'onglet seulement (effacés à sa fermeture).
-- **Pour effacer** : rien à effacer en ligne ; sur l'appareil, « Quitter » ou « Recommencer à zéro », ou l'effacement des données du navigateur.
+- **Sur l'appareil** : le code de séance, le pseudo, l'avatar, un identifiant, le numéro du dernier envoi, les réponses et les points de la séance (pas les mots ni les voix du nuage), effacés à la fin de la séance, et sinon au premier chargement d'une page de QuizzNSI après 12 heures ; avec un code, le jeton du compte commun (dans l'onglet, ou 30 jours avec « C'est mon téléphone »), gardé après la séance jusqu'à « Me déconnecter » ; en révision, la progression du mode autonome, gardée un jour après le dernier passage ; pour rejouer le quizz, l'ordre tiré et les réponses, dans l'onglet seulement (effacés à sa fermeture).
+- **Pour effacer** : sans compte, rien à effacer en ligne ; avec un code, « Me déconnecter de ce téléphone » (fin de la séance) ou « Ce n'est pas moi » (entrée) supprime la session en base, et « Effacer mes données » dans « Ma planque » efface le compte ; sur l'appareil, « Quitter » ou « Recommencer à zéro », ou l'effacement des données du navigateur.
 
 Le détail : [docs/DONNEES.md](docs/DONNEES.md).
 
@@ -191,7 +211,7 @@ QuizzNSI prend le style du site [Ressources NSI et SNT](https://babash.github.io
 | [Installer sa copie](docs/INSTALLER.md) | la publication par GitHub Pages, le projet Supabase des séances, le mode démo |
 | [Données et sécurité](docs/DONNEES.md) | ce qui est gardé, où, combien de temps ; ce que diffuse une séance ; les risques acceptés |
 | [Architecture](docs/ARCHITECTURE.md) | le code, ajouter un cours, les tests |
-| [Le format des cours](cours/FORMAT.md) | écrire un cours-quiz : diapositives, questions, schémas, vérifications |
+| [Le format des cours](cours/FORMAT.md) | écrire un cours-quizz : diapositives, questions, schémas, vérifications |
 
 ## Feuille de route
 

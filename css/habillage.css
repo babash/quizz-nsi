@@ -117,7 +117,7 @@ main:focus { outline: none; }
 .ap-marche .qui { margin: 4px 0 0; max-width: 100%; text-align: center; line-height: 1.2; }
 .ap-marche .ap-pseudo { display: block; font-size: 1.35rem; }
 .ap-marche .pts { display: block; font-size: .95rem; color: var(--td-encre-douce); }
-.ap-podium .flamme { font-size: .8em; margin-left: .2em; }
+.ap-podium .flamme { font-size: .95rem; }
 .ap .rep-barre { background: var(--td-panneau-2); border-color: var(--td-trait); border-radius: 0; }
 .ap .reussite .rep-barre > span { background: var(--td-trait-fort); }
 .ap .reussite li { font-size: .95rem; }
@@ -131,7 +131,7 @@ main:focus { outline: none; }
 .qz-commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1.4px solid var(--td-trait-fort); background: var(--td-panneau); }
 @media (min-width: 900px) and (min-height: 500px) { .qz-commandes { position: sticky; bottom: 0; z-index: 5; } }
 .qz-compteur { font: 700 .95rem/1.2 var(--td-texte); color: var(--td-encre-douce); }
-.qz-progression { flex: 1; min-width: 120px; height: 10px; }
+.qz-progression { flex: 1 1 48px; min-width: 48px; height: 10px; }   /* elle cède sa place : la barre tient sur une ligne en 1280 px */
 .qz-progression span { width: 0; }
 .ap .statut-q { flex: 1 1 16ch; min-width: 0; font: 700 17px/1.3 var(--td-texte); text-align: right; }
 .qz-commandes #action { margin-left: auto; }
@@ -203,19 +203,37 @@ main:focus { outline: none; }
 .qz-phrase { display: flex; gap: 6px; margin: 10px 0 8px; }
 .qz-phrase .ap-champ { flex: 1 1 auto; min-width: 0; width: auto; font-family: var(--td-texte); }
 /* le plateau de la page projetée : une case par élève, son pseudo et « Retirer » */
-.qz-salle-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
-.ap .qz-plateau { list-style: none; margin: 8px 0; padding-left: 0; padding-right: 0; max-height: 58vh; overflow: auto; }
+.qz-salle-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.qz-salle-tete .ap-titre { margin: 0; }
+.qz-salle-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ap .qz-capacite { margin: 4px 0 0; font-weight: 700; }
+/* une classe nombreuse (plus de 24 élèves) : la carte du QR code se resserre, le plateau prend la place */
+.qz-lobby.qz-lobby-plein .ap-lobby { grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); }
+/* La taille des avatars suit le nombre d'élèves (js/animer.js, ajusterPlateau) : --qz-taille (96 à 48 px) et --qz-bulle (la
+   place des bulles au-dessus de chaque rangée). Sous 80 px, le pseudo passe sur deux lignes plutôt que d'être coupé. */
+.ap .qz-plateau { list-style: none; margin: 8px 0; padding-left: 0; padding-right: 0; padding-top: var(--qz-bulle, 62px); row-gap: var(--qz-bulle, 66px); --ap-case: max(76px, calc(var(--qz-taille, 96px) + 24px)); }
+.qz-plateau .qz-av-case { height: var(--qz-taille, 96px); }
+.ap .qz-plateau.qz-plateau-defile { overflow-y: auto; padding-top: 8px; }
+.qz-plateau:is([data-taille="72"], [data-taille="64"], [data-taille="56"], [data-taille="48"]) .ap-pseudo { white-space: normal; overflow-wrap: anywhere; text-align: center; font-size: .9rem; line-height: 1.12; min-height: 2.24em; }   /* deux lignes réservées : les boutons « Retirer » restent alignés */
 .qz-plateau .ap-joueur.absent .qz-av-case { opacity: .45; }                  /* déconnecté·e : le mot aussi, sous le pseudo */
-.qz-plateau .ap-joueur .ap-pseudo small { display: block; font-weight: 400; font-size: .8rem; color: var(--td-encre-douce); white-space: normal; }
-.qz-plateau .retirer { margin-top: 4px; min-height: 30px; padding: 2px 8px; font-size: .8rem; }
+.qz-plateau .ap-joueur .ap-pseudo small { display: block; font-weight: 400; font-size: .85rem; color: var(--td-encre-douce); white-space: normal; }
+.qz-plateau .retirer { margin-top: 3px; min-height: 26px; padding: 1px 8px; font-size: .85rem; }
 .qz-plateau li.vide { grid-column: 1 / -1; padding: 4px 10px; color: var(--td-encre-douce); border: 1.4px dashed var(--td-trait-fort); justify-self: start; }
-/* pendant la question : les bustes, sous l'écran de question (qui ne change pas) */
-.qz-reponses { padding: 8px 16px; }
-.qz-buste { display: inline-flex; flex-direction: column; align-items: center; width: 64px; }
-.qz-buste .ap-pseudo { font-size: .8rem; max-width: 64px; margin-top: 2px; }
+/* pendant la question : les bustes, sous l'écran de question (qui ne change pas). Leur taille suit la place qui reste
+   au-dessus de la barre des commandes (js/animer.js, ajusterBustes) : --qz-buste (48 à 24 px), avec ou sans pseudo. */
+.qz-reponses { padding: 6px 16px; }
+.qz-reponses .ap-reponses-rangee { gap: 4px 8px; }
+.qz-buste { display: inline-flex; flex-direction: column; align-items: center; width: calc(var(--qz-buste, 48px) + 22px); }
+.qz-buste .qz-av-case { height: var(--qz-buste, 48px); }
+.qz-buste .ap-pseudo { font-size: .85rem; line-height: 1.1; max-width: 100%; margin-top: 1px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.qz-bustes-sans-pseudo .qz-buste { width: calc(var(--qz-buste, 32px) + 8px); }
+.qz-bustes-sans-pseudo .qz-buste .ap-pseudo { display: none; }
+.ap .qz-reponses .qz-bustes-defile { overflow-y: auto; }
+.qz-reponses .ap-legende { margin-top: 4px; }
 .ap-sans-pseudos .qz-buste .ap-pseudo { visibility: hidden; }
 .qz-reponses .ap-legende .ap-bt { margin-left: auto; }
-/* le podium */
+/* le podium : la flamme sur sa propre ligne, sous le pseudo, jamais coupée */
+.ap-marche .qz-flamme-podium { display: block; line-height: 1.1; }
 .qz-podium-avatars { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px; min-height: 64px; max-width: 100%; }
 .qz-classe { margin-top: 10px; }
 .ap .qz-classe .ap-sous { margin: 0; }
@@ -234,6 +252,9 @@ main:focus { outline: none; }
 
 /* ── 12. Impression ── */
 @media print {
-  .qz-barre, .qz-bandeau, .qz-commandes, .qz-pied, .ap-touche { display: none !important; }
+  .qz-barre, .qz-bandeau, .qz-commandes, .ap-touche { display: none !important; }
   body, body.qz-imprimer, body.qz-scene { background: #fff !important; }
+  /* le pied de page s'imprime (auteur, licences, code source, aide de l'IA), en noir sur blanc */
+  .qz-pied { background: #fff !important; color: #000 !important; border-top: 1px solid #000; }
+  .qz-pied a { color: #000 !important; }
 }

@@ -9,8 +9,10 @@ https://babash.github.io/Babash-NSI-SNT/, depuis les fichiers locaux) : le compt
 dans QuizzNSI. Aucune requête ne sort : la base est remplacée par un faux compte commun (tests/faux_compte_commun.js, la
 démonstration du module du site, en mémoire), le temps réel par tests/faux-temps-reel.js.
 
-1. Le code se crée dans « Ma planque » seulement : depuis l'entrée, le lien ouvre la planque ; on y crée son code ; au
-   retour (bouton Retour), l'entrée dit « Ton compte », avec le pseudo et l'avatar.
+1. Le code se crée dans « Ma planque » seulement : depuis l'entrée, le lien ouvre la planque avec l'adresse de retour
+   (?retour=, contrat de T281 : même onglet, sans code, jeton ni pseudo) ; on y crée son code (le bandeau de retour est caché
+   pendant que le code est montré) ; « C'est noté », puis « Revenir à la séance » : l'entrée dit « Ton compte », avec le
+   pseudo et l'avatar. À la fin d'une séance, « Me déconnecter de ce téléphone » ferme la session.
 2. Une séance complète : la page projetée (1440 px), Zoé avec son code (390 px), Ixo sans compte (390 px) ; un espion qui écoute
    tout le canal. Le plateau, les signes du lobby (geste, phrase), « Masquer les pseudos », l'avatar changé au lobby puis
    figé à « Commencer », les bustes pendant la question (fanion, jamais juste ou faux), le buste du téléphone, le podium.
@@ -27,6 +29,7 @@ import mimetypes
 import os
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 
 from playwright.sync_api import sync_playwright
@@ -101,7 +104,7 @@ def contexte(nav, faux, sans_site=False, **kw):
 def surveiller(page, nom):
     page.on("pageerror", lambda e: erreurs.append(f"{nom} : {e}"))
     # sans le site, ses fichiers ne se chargent pas : c'est l'essai de la panne, pas une erreur
-    page.on("console", lambda m: erreurs.append(f"{nom} (console) : {m.text}") if m.type == "error" and not ("sans site" in nom and m.text.startswith("Failed to load resource")) and not (nom == "Naïm" and "404" in m.text) else None)
+    page.on("console", lambda m: erreurs.append(f"{nom} (console) : {m.text}") if m.type == "error" and not ("sans site" in nom and m.text.startswith("Failed to load resource")) and not (nom in ("Naïm", "Zoé") and "404" in m.text) else None)
 
 
 def attendre(page, js, arg=None, temps=15000):
@@ -164,15 +167,30 @@ def essais(nav, faux):
     d = ctx0.new_page(); surveiller(d, "Naïm")
     d.goto(Q + "rejoindre.html?s=ABCD")
     attendre(d, "() => !document.getElementById('blocCode').hidden")
-    assert d.get_attribute("#lienPlanque", "href") == S + "eleve/"
+    # le lien vers la planque porte l'adresse de retour (le seul code de séance, public), dans le même onglet
+    retour = Q + "rejoindre.html?s=ABCD"
+    attendre(d, "h => document.getElementById('lienPlanque').href === h", S + "eleve/?retour=" + urllib.parse.quote(retour, safe=""))
+    assert d.get_attribute("#lienPlanque", "target") is None, "la planque s'ouvre dans le même onglet"
     assert d.is_visible("#sansCompte") and not d.is_visible("#blocPseudo"), "l'entrée sans compte doit rester discrète"
     d.click("#lienPlanque")
-    d.wait_for_url(S + "eleve/")
+    d.wait_for_url(S + "eleve/?retour=*")
+    bandeau = d.locator(".cc-retour")
+    attendre(d, "() => !!document.querySelector('.cc-retour a.cc-retour-lien')")
+    assert d.locator(".cc-retour a.cc-retour-lien").get_attribute("href") == retour, "le bouton de la planque revient à la séance"
+    assert "Revenir à la séance" in d.inner_text(".cc-retour a.cc-retour-lien")
     d.locator("form:has(button:has-text('Créer mon code')) input[type=text]").first.fill("Naïm")
     d.click("button:has-text('Créer mon code')")
-    d.wait_for_selector("text=Note-le dans ton cahier", timeout=15000)
-    d.go_back()
-    d.wait_for_url("**/rejoindre.html?s=ABCD")
+    d.wait_for_selector(".cc-code-grand", timeout=15000)
+    code_naim = d.inner_text(".cc-code-grand").strip()
+    assert not bandeau.is_visible(), "pendant que le code est montré, le bandeau de retour est caché"
+    d.fill(".cc-chiffres", code_naim[-3:])
+    d.click("text=C'est noté")
+    d.wait_for_selector(".cc-salut")
+    assert bandeau.is_visible(), "après « C'est noté », le bandeau de retour revient"
+    for x in (code_naim, code_naim.replace("-", ""), "jeton", "pseudo", "Na%C3%AFm", "Naïm"):
+        assert x not in d.url, "dans l'adresse : " + x
+    d.click(".cc-retour a.cc-retour-lien")
+    d.wait_for_url(retour)
     attendre(d, "() => !document.getElementById('blocMoi').hidden && document.getElementById('nomCompte').textContent === 'Naïm'")
     attendre(d, "() => !!document.querySelector('#avatarEntree .eq, #avatarEntree svg')")
     d.screenshot(path=os.path.join(SORTIE, "entree-compte-390.png"), full_page=True)
@@ -180,7 +198,7 @@ def essais(nav, faux):
     d.click("#pasMoi")
     attendre(d, "() => !document.getElementById('blocCode').hidden && document.getElementById('blocMoi').hidden")
     ctx0.close()
-    print("  planque : le code créé dans « Ma planque », retour par le bouton Retour, « Ton compte » et l'avatar ; « Ce n'est pas moi »")
+    print("  planque : lien avec ?retour= (même onglet), code créé dans « Ma planque » (bandeau caché pendant le code), « Revenir à la séance », « Ton compte » et l'avatar ; « Ce n'est pas moi »")
 
     # ── 2. Une séance complète ──
     ctx = contexte(nav, faux, viewport={"width": 1440, "height": 900})
@@ -221,7 +239,8 @@ def essais(nav, faux):
     prof.select_option("#adresse", "madame")
     a.click(".qz-gestes button:has-text('Sauter de joie')")
     b.select_option("#phraseTel", "19"); b.click(".qz-phrase button")
-    assert b.is_disabled(".qz-phrase button"), "un signe toutes les 4 s au plus"
+    assert b.is_disabled(".qz-phrase button"), "après un signe, le suivant attend (rythme de la classe)"
+    assert "prochain signe sera possible" in b.inner_text("#signeInfo"), b.inner_text("#signeInfo")
     attendre(prof, "() => [...document.querySelectorAll('#eleves .eq-bulle')].some(x => x.textContent === 'Ne vous inquiétez pas, Madame.')")
     prof.screenshot(path=os.path.join(SORTIE, "lobby-signes-1440.png"))
     a.screenshot(path=os.path.join(SORTIE, "lobby-tel-390.png"), full_page=True)
@@ -230,7 +249,7 @@ def essais(nav, faux):
     assert prof.get_attribute("[data-pseudos] >> nth=0", "aria-pressed") == "true"
     prof.screenshot(path=os.path.join(SORTIE, "lobby-sans-pseudos-1440.png"))
     prof.click("[data-pseudos] >> nth=0")
-    print("  lobby : geste et phrase de la liste fermée (« Madame »), un signe toutes les 4 s, pseudos masqués d'un clic")
+    print("  lobby : geste et phrase de la liste fermée (« Madame »), attente dite après un signe, pseudos masqués d'un clic")
 
     # 3. Mallory, sans compte, forge des messages chiffrés avec sa propre clé (le seul moyen d'être lu par la page projetée)
     m = ctx.new_page(); surveiller(m, "Mallory"); m.set_viewport_size({"width": 390, "height": 844})
@@ -256,12 +275,12 @@ def essais(nav, faux):
     hors = json.loads(json.dumps(attendu)); hors["objets"]["main"] = "objet_inconnu"
     n = "00112233aabbccd"
     m.evaluate(FORGER, ["quizz-nsi:" + code, [
-        ["av", {"id": "MOI", "av": trop_long, "n": n + "1"}, True],
-        ["av", {"id": "MOI", "av": hors, "n": n + "2"}, True],
-        ["av", {"id": id_zoe, "av": hors, "n": n + "3"}, True],            # au nom de Zoé, avec la clé de Mallory
-        ["rep", {"id": "MOI", "b": 21}, False],
-        ["rep", {"id": "MOI", "g": "danse"}, False],
-        ["rep", {"id": "MOI", "texte": "<img src=x onerror=alert(1)>XSSMARK"}, False],
+        ["av", {"id": "MOI", "av": trop_long, "n": n + "1", "q": 1765180000001}, True],
+        ["av", {"id": "MOI", "av": hors, "n": n + "2", "q": 1765180000002}, True],
+        ["av", {"id": id_zoe, "av": hors, "n": n + "3", "q": 9007199254740990}, True],   # au nom de Zoé, avec la clé de Mallory
+        ["rep", {"id": "MOI", "b": 21, "q": 1765180000003}, False],
+        ["rep", {"id": "MOI", "g": "danse", "q": 1765180000004}, False],
+        ["rep", {"id": "MOI", "texte": "<img src=x onerror=alert(1)>XSSMARK", "q": 1765180000005}, False],
     ]])
     prof.wait_for_timeout(800)
     js = {j["pseudo"]: j for j in joueurs(prof)}
@@ -270,6 +289,37 @@ def essais(nav, faux):
     assert "XSSMARK" not in prof.content() and "danse" not in prof.inner_text("#eleves")
     print("  forgés : avatar de plus de 600 octets, objet hors catalogue, avatar au nom d'un·e autre, phrase n° 21, geste inconnu, texte libre : ignorés")
 
+    # T286 : Zoé change d'avatar dans la vraie planque, depuis le lobby, et revient par « Revenir à la séance »
+    retour_zoe = Q + f"rejoindre.html?s={code}"
+    attendre(a, "h => document.getElementById('changerAvatar').href === h", S + "eleve/?retour=" + urllib.parse.quote(retour_zoe, safe=""))
+    assert a.get_attribute("#changerAvatar", "target") is None
+    a.screenshot(path=os.path.join(SORTIE, "lobby-tel-avant-planque-390.png"), full_page=True)
+    a.click("#changerAvatar")
+    a.wait_for_url(S + "eleve/?retour=*")
+    attendre(a, "() => !!document.querySelector('#onglet-loge')")
+    a.click("#onglet-loge")
+    sel = a.locator(".cc-loge-choix select").nth(1)
+    choix = [o for o in sel.locator("option").evaluate_all("os => os.map(o => o.value)") if o != sel.input_value()][0]
+    sel.select_option(choix)
+    a.click("text=Porter cet avatar")
+    a.wait_for_selector(".cc-retour-loge a.cc-retour-lien")
+    a.click(".cc-retour-loge a.cc-retour-lien")
+    a.wait_for_url(retour_zoe)
+    attendre(a, "() => !!document.getElementById('lobbyTel')")
+    porte = rpc(faux, "commun_reprise", p_jeton=jeton_zoe)["fiche"]["avatar"]
+    attendu_planque = a.evaluate("d => Equipage.normaliser(d)", porte)
+    attendre(prof, "c => { const s = JSON.parse(sessionStorage.getItem('quizz-nsi:animer:piles-files')); const z = Object.values(s.joueurs).find(j => j.pseudo === 'Zoé'); return !!z && !!z.av && Object.keys(c).every(k => JSON.stringify(z.av[k]) === JSON.stringify(c[k])); }",
+             attendu_planque, temps=20000)
+    assert len([j for j in joueurs(prof) if j["pseudo"] == "Zoé"]) == 1, "au retour, Zoé garde son identifiant (pas de second pseudo)"
+    # le lobby du téléphone est complet au retour : le grand avatar (le nouveau, dessiné par le moteur) et les signes
+    attendre(a, "() => !!document.querySelector('#lobbyTel .qz-signes') && !!document.querySelector('#lobbyTel .qz-av-lobby .eq')", temps=20000)
+    a.screenshot(path=os.path.join(SORTIE, "lobby-tel-retour-planque-390.png"), full_page=True)
+    a.set_viewport_size({"width": 320, "height": 700}); a.wait_for_timeout(300)
+    sans_defilement(a, "retour de la planque 320")
+    a.screenshot(path=os.path.join(SORTIE, "lobby-tel-retour-planque-320.png"), full_page=True)
+    a.set_viewport_size({"width": 390, "height": 844})
+    print("  planque depuis le lobby : « Changer mon avatar » (avec ?retour=), avatar porté, « Revenir à la séance » : le même élève, le nouvel avatar à l'écran")
+
     # l'avatar changé au lobby (dans « Ma planque », un autre onglet) : relu au retour, envoyé, pris par la page projetée
     av2 = json.loads(json.dumps(av)); av2["coiffure"] = "tresses_fibre"
     assert rpc(faux, "commun_porter", p_jeton=jeton_zoe, p_avatar=av2)["ok"]
@@ -277,6 +327,21 @@ def essais(nav, faux):
     attendu2 = a.evaluate("d => Equipage.normaliser(d)", av2)
     attendre(prof, "c => { const s = JSON.parse(sessionStorage.getItem('quizz-nsi:animer:piles-files')); return Object.values(s.joueurs).some(j => j.pseudo === 'Zoé' && j.av && j.av.coiffure === c); }", "tresses_fibre")
     print("  lobby : l'avatar changé dans « Ma planque » est relu au retour et remplace l'ancien")
+
+    # T286, le rejeu : l'espion rejoue la première enveloppe « av » de Zoé (son ancien avatar) et tous les signes déjà
+    # passés ; la page projetée les ignore (numéro déjà vu ou plus petit) : l'ancien avatar ne revient pas, aucun avatar ne
+    # reparle
+    vus0 = espion.evaluate("window.__vus")
+    ancien_av = next(v for v in vus0 if v.get("t") == "av")
+    anciens_reps = [v for v in vus0 if v.get("t") == "rep"]
+    prof.wait_for_timeout(5600)   # les bulles du premier passage sont parties, et le délai de chaque élève est passé
+    assert prof.evaluate("() => document.querySelectorAll('#eleves .eq-bulle').length") == 0
+    espion.evaluate("([canal, l]) => { const bc = new BroadcastChannel('faux:' + canal); for (const m of l) bc.postMessage({ k: 'b', event: 'm', payload: m }); }", ["quizz-nsi:" + code, [ancien_av] + anciens_reps])
+    prof.wait_for_timeout(2500)
+    assert prof.evaluate("() => document.querySelectorAll('#eleves .eq-bulle').length") == 0, "un signe rejoué fait reparler un avatar"
+    js = {j["pseudo"]: j for j in joueurs(prof)}
+    assert js["Zoé"]["av"]["coiffure"] == "tresses_fibre", "un avatar rejoué a remplacé l'avatar de Zoé"
+    print(f"  rejeu : l'ancien avatar de Zoé et {len(anciens_reps)} enveloppes de signes rejoués par l'espion : ignorés")
 
     # « Commencer » : les avatars sont figés
     prof.click("#commencer")
@@ -287,7 +352,7 @@ def essais(nav, faux):
     av3 = json.loads(json.dumps(av2)); av3["coiffure"] = "rase"
     assert rpc(faux, "commun_porter", p_jeton=jeton_zoe, p_avatar=av3)["ok"]
     a.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
-    m.evaluate(FORGER, ["quizz-nsi:" + code, [["av", {"id": "MOI", "av": attendu, "n": n + "4"}, True]]])
+    m.evaluate(FORGER, ["quizz-nsi:" + code, [["av", {"id": "MOI", "av": attendu, "n": n + "4", "q": 1765180000009}, True]]])
     attendre(a, "() => !!document.querySelector('button.option')")
     attendre(prof, "() => !document.getElementById('reponsesQ').hidden && document.querySelectorAll('#reponsesRangee .qz-buste').length === 3")
     prof.wait_for_timeout(600)
@@ -323,6 +388,15 @@ def essais(nav, faux):
     prof.screenshot(path=os.path.join(SORTIE, "podium-1440.png"))
     attendre(a, "() => /Fin de la séance/.test(document.body.innerText)")
     a.screenshot(path=os.path.join(SORTIE, "fin-tel-390.png"), full_page=True)
+    # la fin, avec un compte : « Tu restes connecté·e sur ce téléphone » et « Me déconnecter de ce téléphone » ; sans compte, rien
+    assert "Tu restes connecté·e sur ce téléphone" in a.inner_text("#ecran") and a.is_visible("#deconnecter")
+    attendre(b, "() => /Fin de la séance/.test(document.body.innerText)")
+    assert not b.is_visible("#deconnecter") and "connecté·e sur ce téléphone" not in b.inner_text("#ecran"), "sans compte : rien à déconnecter"
+    a.click("#deconnecter")
+    attendre(a, "() => /ton compte est fermé sur ce téléphone/.test(document.getElementById('ecran').innerText)")
+    assert a.evaluate("() => window.CompteCommun.qui()") is None, "après « Me déconnecter », plus de compte ouvert sur le téléphone"
+    a.screenshot(path=os.path.join(SORTIE, "fin-deconnecte-390.png"), full_page=True)
+    print("  fin : « Tu restes connecté·e sur ce téléphone », puis « Me déconnecter de ce téléphone » ferme la session (sans compte : rien)")
     print("  podium : les avatars font la fête sur leur marche ; la classe applaudit dessous")
 
     # l'espion : ni code, ni jeton, ni pseudo de compte dans le canal ; les avatars, chiffrés, de longueur constante
@@ -350,6 +424,8 @@ def essais(nav, faux):
     assert not e.is_visible("#avecCompte")
     e.fill("#champPseudo", "Soilihi"); e.click("#rejoindre")
     attendre(p2, "() => document.querySelectorAll('#eleves .ap-joueur img.qz-av-base').length === 1", temps=20000)
+    attendre(p2, "() => /ne répond pas/.test(document.getElementById('phraseLobby').textContent)", temps=20000)
+    assert "phrase toute faite" not in p2.inner_text("#phraseLobby"), "pendant la panne, le lobby ne promet ni geste ni phrase"
     p2.screenshot(path=os.path.join(SORTIE, "panne-lobby-1440.png"))
     e.screenshot(path=os.path.join(SORTIE, "panne-tel-390.png"), full_page=True)
     p2.click("#commencer")
@@ -416,6 +492,11 @@ def rendus_seance(nav, faux):
         tels[0].wait_for_timeout(200)
         sans_defilement(tels[0], f"lobby téléphone 320 {t}")
         tels[0].screenshot(path=os.path.join(SORTIE, f"rendu-lobby-tel-320-{t}.png"), full_page=True)
+        # après un signe : le bouton attend, la phrase le dit (sans compte à rebours)
+        tels[0].click(".qz-gestes button >> nth=0")
+        attendre(tels[0], "() => /prochain signe sera possible/.test(document.getElementById('signeInfo').textContent)")
+        sans_defilement(tels[0], f"lobby téléphone 320 après un signe {t}")
+        tels[0].screenshot(path=os.path.join(SORTIE, f"rendu-lobby-tel-signe-320-{t}.png"), full_page=True)
         prof.set_viewport_size({"width": 1440, "height": 900})
         prof.click("#commencer")
         for _ in range(40):

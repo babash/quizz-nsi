@@ -73,7 +73,7 @@
     };
   }
 
-  // Le lien « rejouer » : le quiz seul·e, questions et réponses mélangées (revision.html, rien n'est envoyé).
+  // Le lien « rejouer » : le quizz seul·e, questions et réponses mélangées (revision.html, rien n'est envoyé).
   Q.lienRejouer = function (cours) {
     const u = new URL('revision.html', location.href);
     u.search = ''; u.hash = '';

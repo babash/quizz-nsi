@@ -3,7 +3,7 @@
    sans JavaScript, c'est la liste complète. Ce script ne fait que montrer ou cacher des cartes.
    Le geste est celui de la bibliothèque du site Ressources NSI et SNT (assets/bibliotheque.js) :
    - des cases « Niveau », « Type » et « Notions travaillées », aucune cochée au départ (tout est montré) ;
-   - à côté de chaque case, le nombre de quiz qu'elle donnerait avec la recherche et les autres filtres ;
+   - à côté de chaque case, le nombre de quizz qu'elle donnerait avec la recherche et les autres filtres ;
      une valeur à 0 n'est pas proposée (sauf si elle est cochée) ; les notions, de la plus fréquente à la moins fréquente ;
    - plusieurs cases d'un même filtre : l'une OU l'autre ; deux filtres différents : l'un ET l'autre ;
    - au-dessus des cartes, une puce par filtre actif (« Notions travaillées : Piles × ») et « Retirer tous les filtres ».
@@ -182,8 +182,8 @@
     ecrireAdresse();
 
     let texte;
-    if (!actifs && !mots.length) texte = total + ' cours-quiz, rangés par niveau.';
-    else texte = (n === 0 ? 'Aucun cours-quiz' : n + ' cours-quiz sur ' + total) + (etat.q ? ' pour « ' + etat.q + ' »' : '') + (actifs ? ', avec les filtres choisis.' : '.');
+    if (!actifs && !mots.length) texte = total + ' cours-quizz, rangés par niveau.';
+    else texte = (n === 0 ? 'Aucun cours-quizz' : n + ' cours-quizz sur ' + total) + (etat.q ? ' pour « ' + etat.q + ' »' : '') + (actifs ? ', avec les filtres choisis.' : '.');
     // l'annonce (role="status") attend la fin de la frappe, pour ne pas parler à chaque lettre
     clearTimeout(minuterie);
     const ecrire = () => { if (texte !== dernierTexte) { compteur.textContent = texte; dernierTexte = texte; } };
@@ -196,11 +196,11 @@
     aucun.hidden = n !== 0;
     if (n !== 0) return;
     aucun.replaceChildren();
-    aucun.append(el('h2', null, etat.q ? 'Aucun cours-quiz ne correspond à « ' + etat.q + ' »' + (actifs ? ' avec ces filtres.' : '.') : 'Aucun cours-quiz ne correspond à ces filtres.'));
+    aucun.append(el('h2', null, etat.q ? 'Aucun cours-quizz ne correspond à « ' + etat.q + ' »' + (actifs ? ' avec ces filtres.' : '.') : 'Aucun cours-quizz ne correspond à ces filtres.'));
     const actions = el('div', { class: 'qz-actions' });
     const sans = actifs ? cartes.filter(c => correspond(c, mots)).length : 0;
     if (sans) {
-      const b = el('button', { type: 'button', class: 'ap-bt ap-bt-mini ap-bt-principal' }, 'Retirer les filtres (' + sans + ' cours-quiz sans eux)');
+      const b = el('button', { type: 'button', class: 'ap-bt ap-bt-mini ap-bt-principal' }, 'Retirer les filtres (' + sans + ' cours-quizz sans eux)');
       b.addEventListener('click', () => { etat.filtres = {}; appliquer(true); principal.focus(); });
       actions.append(b);
     } else if (mots.length) {

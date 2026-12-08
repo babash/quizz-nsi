@@ -1,7 +1,7 @@
 /* QuizzNSI : le mode autonome (MIT, Babash - NSI Tani Malandi).
    Les diapositives et les questions, corrigées dans le navigateur. Rien n'est envoyé :
    la progression (première réponse à chaque question) reste dans le stockage de l'appareil.
-   « Rejouer le quiz » (revision.html?cours=<id>&rejouer, proposé à la fin d'une séance) : les questions seules,
+   « Rejouer le quizz » (revision.html?cours=<id>&rejouer, proposé à la fin d'une séance) : les questions seules,
    dans un ordre mélangé, et les réponses de chaque question mélangées aussi. Rien n'est envoyé ; l'ordre et
    les réponses restent dans l'onglet (sessionStorage), effacés à sa fermeture. */
 (function () {
@@ -36,7 +36,7 @@
       return c;
     });
     const titre = { type: 'titre', titre: original.titre, conventions: original.diapositives[0] && original.diapositives[0].conventions,
-      texte: ['Rejouer le quiz : les ' + qs.length + ' questions dans un nouvel ordre, les réponses mélangées.', 'Seul·e, sur ton téléphone : rien n\'est envoyé.'] };
+      texte: ['Rejouer le quizz : les ' + qs.length + ' questions dans un nouvel ordre, les réponses mélangées.', 'Seul·e, sur ton téléphone : rien n\'est envoyé.'] };
     const bilan = original.diapositives.find(d => d.type === 'bilan') || { type: 'bilan', titre: 'Ton bilan' };
     cours = Object.assign({}, original, { diapositives: [titre].concat(qs, [bilan]), questions: qs.filter(q => q.type === 'question'), interactifs: qs });
   }
@@ -191,7 +191,7 @@
     else if (faites.length) h += '<p>Tout juste du premier coup : bravo ! Tu peux aider un·e camarade.</p>';
     h += REJOUER
       ? '<p class="ap-commandes"><button class="ap-bt ap-bt-principal" type="button" id="recommencer">Rejouer encore (nouvel ordre)</button> <a class="ap-bt" href="revision.html?cours=' + encodeURIComponent(cours.id) + '">Revoir le cours</a></p></div>'
-      : '<p class="ap-commandes"><button class="ap-bt" type="button" id="recommencer">Recommencer à zéro</button> <a class="ap-bt" href="imprimer.html?cours=' + encodeURIComponent(cours.id) + '">Version à imprimer</a> <a class="ap-bt" href="revision.html?cours=' + encodeURIComponent(cours.id) + '&amp;rejouer">Rejouer le quiz (mélangé)</a></p></div>';
+      : '<p class="ap-commandes"><button class="ap-bt" type="button" id="recommencer">Recommencer à zéro</button> <a class="ap-bt" href="imprimer.html?cours=' + encodeURIComponent(cours.id) + '">Version à imprimer</a> <a class="ap-bt" href="revision.html?cours=' + encodeURIComponent(cours.id) + '&amp;rejouer">Rejouer le quizz (mélangé)</a></p></div>';
     return h;
   }
   function brancherBilan() {
@@ -222,7 +222,7 @@
     Q.theme();
     try { cours = await Q.chargerCours(Q.idCours()); }
     catch (e) { Q.erreurPage($('scene'), e.message); $('commandes').hidden = true; return; }
-    const mode = REJOUER ? 'rejouer le quiz' : 'réviser seul·e';
+    const mode = REJOUER ? 'rejouer le quizz' : 'réviser seul·e';
     document.title = 'QuizzNSI · ' + cours.titre + ' · ' + mode;
     $('titreCours').textContent = cours.titre + ' · ' + mode;
     if (REJOUER) {
