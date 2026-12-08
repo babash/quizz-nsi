@@ -314,17 +314,26 @@
     nbEleves = L.compterEleves(liste);
     if (L.signesCoupes(avant) !== L.signesCoupes(nbEleves)) majSignes();
     const vu = hotes.length > 0;
-    if (vu && !hoteVu) {
-      hoteVu = true;
-      /* le premier signe suit aussi le rythme de la classe : il devient possible après un temps tiré au hasard, entre 0 et la
-         moitié du délai (à 40 élèves, 40 s au plus), pour que la classe qui arrive ne signe pas toute en même temps */
-      if (!signePret && !fige) { const a = new Uint32Array(1); crypto.getRandomValues(a); signePret = Date.now() + a[0] % Math.floor(L.delaiSigne(nbEleves) / 2 + 1); } if (!phase) ecran(attente('L\'enseignant·e est là. Regarde l\'écran : le cours va commencer.'));
-      // « bonjour » : seulement pour un identifiant déjà connu de la page projetée (retour après une coupure, un
-      // rechargement, la planque), pour qu'elle renvoie la phase en cours ; un nouvel identifiant n'en a pas besoin
-      if (moi.connu) seance.envoyer({ t: 'bonjour', id: moi.id });
-      moi.connu = true;
-    }
+    /* le premier signe suit aussi le rythme de la classe : il devient possible après un temps tiré au hasard, entre 0 et la
+       moitié du délai (à 40 élèves, 40 s au plus), pour que la classe qui arrive ne signe pas toute en même temps */
+    if (vu && !signePret && !fige) { const a = new Uint32Array(1); crypto.getRandomValues(a); signePret = Date.now() + a[0] % Math.floor(L.delaiSigne(nbEleves) / 2 + 1); }
+    if (vu) hoteArrive();
     if (vu && clesHote.length && moi.compte && moi.av && !fige && !avEnvoi && !moi.avRecu) envoyerAvatar();
+  }
+
+  /* La page projetée est là : vue dans la présence, ou par un premier message reçu d'elle (un accusé « avok » d'un·e
+     camarade, par exemple, peut arriver avant la présence). Dans les deux cas, une seule fois : le lobby s'affiche (T295 :
+     avant, un message arrivé le premier laissait le téléphone sur « Connexion… »), et un identifiant déjà connu dit
+     « bonjour ». */
+  function hoteArrive() {
+    clearTimeout(attenteHote);
+    if (hoteVu) return;
+    hoteVu = true;
+    if (!phase) ecran(attente('L\'enseignant·e est là. Regarde l\'écran : le cours va commencer.'));
+    // « bonjour » : seulement pour un identifiant déjà connu de la page projetée (retour après une coupure, un
+    // rechargement, la planque), pour qu'elle renvoie la phase en cours ; un nouvel identifiant n'en a pas besoin
+    if (moi.connu && seance) seance.envoyer({ t: 'bonjour', id: moi.id });
+    moi.connu = true;
   }
 
   /* ── Les messages de la séance ──────────── */
@@ -332,7 +341,7 @@
     if (!moi) return;
     const m = Q.messages.versEleve(brut, moi.id);
     if (!m) return; // message non conforme : ignoré
-    hoteVu = true; clearTimeout(attenteHote);
+    hoteArrive();
     if (m.t === 'avok') { if (avEnvoi && m.n.includes(avEnvoi.n)) { arreterAvatar(); moi.avRecu = true; } return; }
     // le cours a commencé : l'avatar est figé jusqu'au podium (la page projetée ne prend plus de changement)
     if (m.t !== 'attente' && m.t !== 'recus' && m.t !== 'retire' && m.t !== 'refus' && !fige) { fige = true; arreterAvatar(); }

@@ -494,8 +494,9 @@ def rendus_seance(nav, faux):
                 sans_compte(p); p.fill("#champPseudo", ["Ixo", "Soilihi"][i - 4])
             p.click("#rejoindre")
             try:
-                # 30 s (T295) : 15 s dépassées une fois sur GitHub et une fois en local, sans cause trouvée ; en cas d'échec, l'état du téléphone est dit
-                attendre(p, "() => !!document.getElementById('lobbyTel')", temps=30000)
+                # en cas d'échec, l'état du téléphone est dit (T295 : un accusé « avok » arrivé avant la présence laissait le
+                # téléphone sur « Connexion… » ; corrigé dans js/rejoindre.js, hoteArrive)
+                attendre(p, "() => !!document.getElementById('lobbyTel')")
             except Exception:
                 p.screenshot(path=os.path.join(SORTIE, f"echec-rendus-tel-{i}-{t}.png"), full_page=True)
                 print(f"  rendus : le téléphone {i} ({nom or 'sans compte'}) n'est pas au lobby : « {p.inner_text('body')[:300]} » ; erreurs : {erreurs[:5]}")
