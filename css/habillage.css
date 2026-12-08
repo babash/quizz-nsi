@@ -214,7 +214,8 @@ main:focus { outline: none; }
 .ap .qz-plateau { list-style: none; margin: 8px 0; padding-left: 0; padding-right: 0; padding-top: var(--qz-bulle, 62px); row-gap: var(--qz-bulle, 66px); --ap-case: max(76px, calc(var(--qz-taille, 96px) + 24px)); }
 .qz-plateau .qz-av-case { height: var(--qz-taille, 96px); }
 .ap .qz-plateau.qz-plateau-defile { overflow-y: auto; padding-top: 8px; }
-.qz-plateau:is([data-taille="72"], [data-taille="64"], [data-taille="56"], [data-taille="48"]) .ap-pseudo { white-space: normal; overflow-wrap: anywhere; text-align: center; font-size: .9rem; line-height: 1.12; min-height: 2.24em; }   /* deux lignes réservées : les boutons « Retirer » restent alignés */
+.qz-plateau .ap-pseudo { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.12; }   /* un pseudo long passe à la ligne, jamais coupé */
+.qz-plateau:is([data-taille="72"], [data-taille="64"], [data-taille="56"], [data-taille="48"]) .ap-pseudo { font-size: .9rem; min-height: 2.24em; }   /* deux lignes réservées : les boutons « Retirer » restent alignés */
 .qz-plateau .ap-joueur.absent .qz-av-case { opacity: .45; }                  /* déconnecté·e : le mot aussi, sous le pseudo */
 .qz-plateau .ap-joueur .ap-pseudo small { display: block; font-weight: 400; font-size: .85rem; color: var(--td-encre-douce); white-space: normal; }
 .qz-plateau .retirer { margin-top: 3px; min-height: 26px; padding: 1px 8px; font-size: .85rem; }
