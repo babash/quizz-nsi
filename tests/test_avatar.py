@@ -493,7 +493,13 @@ def rendus_seance(nav, faux):
             else:
                 sans_compte(p); p.fill("#champPseudo", ["Ixo", "Soilihi"][i - 4])
             p.click("#rejoindre")
-            attendre(p, "() => !!document.getElementById('lobbyTel')")
+            try:
+                # 30 s (T295) : 15 s dépassées une fois sur GitHub et une fois en local, sans cause trouvée ; en cas d'échec, l'état du téléphone est dit
+                attendre(p, "() => !!document.getElementById('lobbyTel')", temps=30000)
+            except Exception:
+                p.screenshot(path=os.path.join(SORTIE, f"echec-rendus-tel-{i}-{t}.png"), full_page=True)
+                print(f"  rendus : le téléphone {i} ({nom or 'sans compte'}) n'est pas au lobby : « {p.inner_text('body')[:300]} » ; erreurs : {erreurs[:5]}")
+                raise
             tels.append(p)
         attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur .eq').length === 6")
         tels[0].set_viewport_size({"width": 320, "height": 700})
