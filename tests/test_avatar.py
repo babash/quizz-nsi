@@ -475,17 +475,19 @@ def essais(nav, faux):
     print("  rendus : entrée (avec et sans compte), lobby, question et podium à 320, 390, 768 et 1440 px, clair et obscur")
 
 
-# Sur le téléphone de Nour : la présence de la page projetée arrive 2,5 s après ses messages (réseau lent), et le premier
-# signe, tiré au hasard, est possible TIRAGE ms après cette présence (valeur fixée du tirage).
+# Sur le téléphone de Nour : la présence de la page projetée est retenue (réseau lent) jusqu'à ce que l'essai la lâche
+# (window.__lacher), après ses messages ; le premier signe, tiré au hasard, est possible TIRAGE ms après cette présence
+# (valeur fixée du tirage).
 RETARD_PRESENCE = """(() => {
-  window.__presenceHote = false;
+  window.__presenceHote = false; window.__lacher = false;
   const BC = window.BroadcastChannel;
   window.BroadcastChannel = class extends BC {
     get onmessage() { return super.onmessage; }
     set onmessage(f) {
       super.onmessage = e => {
         const d = e.data;
-        if (d && d.k === 'p' && d.info && d.info.role === 'hote') setTimeout(() => { f.call(this, e); window.__presenceHote = true; }, 2500);
+        const lacher = () => { if (!window.__lacher) return setTimeout(lacher, 100); f.call(this, e); window.__presenceHote = true; };
+        if (d && d.k === 'p' && d.info && d.info.role === 'hote') lacher();
         else f.call(this, e);
       };
     }
@@ -568,6 +570,7 @@ def un_essai_signe(nav, faux, n, tirage):
     assert c.inner_text("#attenteTexte") == LOBBY_LA
     if n == 30:
         c.screenshot(path=os.path.join(SORTIE, "signe-avant-presence-320.png"), full_page=True)
+    c.evaluate("() => { window.__lacher = true; }")
     attendre(c, "() => window.__presenceHote")
     c.wait_for_timeout(150)
     assert c.evaluate("() => document.querySelectorAll('.qz-gestes button').length > 0")
