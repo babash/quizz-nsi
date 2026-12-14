@@ -769,7 +769,7 @@
      "feedback": "15 est à gauche de 18, donc plus petit que 18, donc plus petit que 20 : inutile d'y aller. On suit une seule branche."
     }
    ],
-   "explication": "Dans un ABR, une recherche suit une seule branche : la suite au cours-quiz « Arbres binaires de recherche ».",
+   "explication": "Dans un ABR, une recherche suit une seule branche : la suite au cours-quizz « Arbres binaires de recherche ».",
    "verifications": [
     {
      "code": [

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QuizzNSI : vérificateur d'un fichier de cours-quiz (cours/<id>.json).
+"""QuizzNSI : vérificateur d'un fichier de cours-quizz (cours/<id>.json).
 
 Lancement, depuis la racine de QuizzNSI :
     python3 -I outils/verifier_cours.py cours/piles-files.json

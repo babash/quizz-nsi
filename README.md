@@ -123,7 +123,7 @@ Décision de l'enseignant du 8/12 : QuizzNSI est prévu pour **40 élèves en m�
 
 **En classe** :
 - 40 élèves au plus par séance ;
-- faire entrer la classe sur une minute environ, rangée par rangée, jamais toute à la même seconde (la page projetée le rappelle sous le QR code) ;
+- faire entrer la classe sur une à deux minutes, rangée par rangée, jamais toute à la même seconde (la page projetée le rappelle sous le QR code) ;
 - jamais deux classes en direct en même temps ;
 - si la connexion décroche : recharger la page projetée, puis « Reprendre » (l'état de la séance reste dans l'onglet).
 
