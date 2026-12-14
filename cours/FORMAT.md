@@ -1,6 +1,6 @@
-# Écrire un cours-quiz : le format `quizz-nsi/1`
+# Écrire un cours-quizz : le format `quizz-nsi/1`
 
-Un cours-quiz est **un seul fichier JSON**, `cours/<id>.json`. Le moteur (les pages HTML et `js/`) ne change pas : pour un nouveau cours, on écrit ce fichier, on l'ajoute à `cours/catalogue.json`, et on lance le vérificateur.
+Un cours-quizz est **un seul fichier JSON**, `cours/<id>.json`. Le moteur (les pages HTML et `js/`) ne change pas : pour un nouveau cours, on écrit ce fichier, on l'ajoute à `cours/catalogue.json`, et on lance le vérificateur.
 
 ```bash
 python3 -I outils/verifier_cours.py cours/<id>.json   # gabarit, forme, règle 22, répartition, exécution du code
@@ -23,7 +23,7 @@ Un cours déclare son gabarit dans le champ `gabarit`. Il y en a deux.
 
 Un cours sans `gabarit` est une révision : c'est le format des cours écrits avant l'introduction des gabarits.
 
-**L'introduction : on apprend par les questions.** Le cours-quiz d'introduction ouvre la séquence ; viennent ensuite le cours ou TD applicatif, les activités TP, le TD type bac et la feuille de révision. Il n'a donc pas à tout dire : l'enseignant·e présente chaque écran à l'oral, et **c'est le feedback de chaque option qui explique**. Un écran, c'est un titre, une phrase ou deux, et un schéma ou un exemple de code de quelques lignes. Ce qui ne tient pas dans ces 8 écrans va dans une note pour la fiche de révision et le TD. La règle 22 ne change pas pour les questions à choix.
+**L'introduction : on apprend par les questions.** Le cours-quizz d'introduction ouvre la séquence ; viennent ensuite le cours ou TD applicatif, les activités TP, le TD type bac et la feuille de révision. Il n'a donc pas à tout dire : l'enseignant·e présente chaque écran à l'oral, et **c'est le feedback de chaque option qui explique**. Un écran, c'est un titre, une phrase ou deux, et un schéma ou un exemple de code de quelques lignes. Ce qui ne tient pas dans ces 8 écrans va dans une note pour la fiche de révision et le TD. La règle 22 ne change pas pour les questions à choix.
 
 **Comment le vérificateur compte les mots** : un `` `code` `` en ligne compte pour un mot ; la ponctuation seule (`:`, `→`, `«`, `»`) ne compte pas ; « l'ordre » compte pour un mot. Il compte `texte`, `pistes`, `lignes`, `consigne`, `chute`, `sous_titre` et la `legende` du schéma ; pas le titre (ni la `question` d'une diapositive `classe`), ni le `surtitre`, ni le code, ni le `vocabulaire`.
 
@@ -178,7 +178,7 @@ On vérifie la bonne réponse, et aussi ce qu'affirment les feedbacks des distra
 | Champ | Contenu |
 |---|---|
 | `niveau` | un des `niveaux` du catalogue (`"Seconde SNT"`, `"Première NSI"`, `"Terminale NSI"`), le même que celui du cours |
-| `gabarit` | le type : `introduction` (« Cours-quiz d'introduction ») ou `revision` (« Révision ») ; une démonstration a `"demonstration": true` à la place |
+| `gabarit` | le type : `introduction` (« Cours-quizz d'introduction ») ou `revision` (« Révision ») ; une démonstration a `"demonstration": true` à la place |
 | `questions`, `duree_minutes` | comme dans le cours |
 | `notions` | de 2 à 5 identifiants pris dans la liste fermée `notions` du catalogue : le filtre « Notions travaillées » de l'accueil. Cette liste reprend le thésaurus du site Ressources NSI et SNT (`donnees/referentiels/notions.json`) : mêmes identifiants et mêmes libellés ; son champ `alternatifs` réunit les `alternatifs` du site (formulations voisines, sigles) et ses mots du code (`code` : `return`, `append`, `sort`…), lus par la recherche ; les noms anglais et les graphies fautives du site (`anglais`, `caches`) ne sont pas repris. Pas de quasi-doublon (« Liste » et « Listes »), et chaque notion de la liste sert au moins une fois. Pour une nouvelle notion, on la copie du thésaurus du site |
 | `mots_cles` | des mots de plus pour la recherche (sans tenir compte des accents ni des majuscules) ; ils ne s'affichent pas en filtre |
