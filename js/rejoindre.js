@@ -269,12 +269,15 @@
     majSignes();
     Q.annoncer(sg.b !== undefined ? 'Phrase envoyée à l\'écran de la classe.' : 'Geste envoyé à l\'écran de la classe.');
   }
-  // L'état des signes sur le téléphone : prêts, en attente (le prochain viendra plus tard), ou coupés (plus de 40 élèves).
+  /* L'état des signes sur le téléphone : prêts, en attente (le prochain viendra plus tard), ou coupés (plus de 40 élèves).
+     Un bouton actif envoie toujours son signe (T330) : tant que la présence de la page projetée n'est pas arrivée (pas de
+     clé pour chiffrer, ni d'heure du premier signe ; un message d'elle peut arriver avant et afficher le lobby), on attend
+     aussi ; onPresence rappelle cette fonction quand l'un ou l'autre change. */
   function majSignes() {
     clearTimeout(signeMaj); signeMaj = null;
     const bloc = document.querySelector('.qz-signes'), info = $('signeInfo');
     if (!bloc || !info) return;
-    const coupes = L.signesCoupes(nbEleves), reste = signePret - Date.now(), attend = !coupes && reste > 0;
+    const coupes = L.signesCoupes(nbEleves), reste = signePret - Date.now(), attend = !coupes && (reste > 0 || !signePret || !clesHote.length);
     bloc.querySelectorAll('button, select').forEach(b => { b.disabled = coupes || (attend && b.tagName === 'BUTTON'); });
     bloc.classList.toggle('qz-signes-coupes', coupes);
     const texte = coupes ? 'Plus de ' + L.CAPACITE + ' élèves dans la séance : les signes sont coupés, pour que la connexion tienne pour toute la classe. Ton avatar reste sur l\'écran.'
@@ -282,7 +285,7 @@
       : 'Tu peux faire un signe.';
     if (info.textContent !== texte) info.textContent = texte;
     // la phrase suit l'attente par paliers (pas de compte à rebours) ; le bouton revient à la fin de l'attente
-    if (attend) signeMaj = setTimeout(majSignes, Math.min(reste + 50, reste > 60000 ? reste - 60000 + 50 : reste > 15000 ? reste - 15000 + 50 : reste + 50));
+    if (attend && reste > 0) signeMaj = setTimeout(majSignes, Math.min(reste + 50, reste > 60000 ? reste - 60000 + 50 : reste > 15000 ? reste - 15000 + 50 : reste + 50));
   }
 
   function onEtat(e) {
@@ -309,14 +312,17 @@
   function onPresence(liste) {
     const hotes = (Array.isArray(liste) ? liste : []).map(Q.messages.presence).filter(v => v && v.role === 'hote');
     // la réponse est chiffrée pour chaque page projetée présente (en pratique, une seule)
+    const avantCles = clesHote.length > 0;
     clesHote = hotes.filter(h => h.cle).slice(0, 50).map(h => h.cle);
     const avant = nbEleves;
     nbEleves = L.compterEleves(liste);
-    if (L.signesCoupes(avant) !== L.signesCoupes(nbEleves)) majSignes();
+    let signes = L.signesCoupes(avant) !== L.signesCoupes(nbEleves) || avantCles !== clesHote.length > 0;
     const vu = hotes.length > 0;
     /* le premier signe suit aussi le rythme de la classe : il devient possible après un temps tiré au hasard, entre 0 et la
-       moitié du délai (à 40 élèves, 40 s au plus), pour que la classe qui arrive ne signe pas toute en même temps */
-    if (vu && !signePret && !fige) { const a = new Uint32Array(1); crypto.getRandomValues(a); signePret = Date.now() + a[0] % Math.floor(L.delaiSigne(nbEleves) / 2 + 1); }
+       moitié du délai (à 40 élèves, 40 s au plus), pour que la classe qui arrive ne signe pas toute en même temps ; le
+       lobby, s'il est déjà affiché, le dit aussitôt (T330 : avant, le bouton restait actif et le signe était ignoré) */
+    if (vu && !signePret && !fige) { const a = new Uint32Array(1); crypto.getRandomValues(a); signePret = Date.now() + a[0] % Math.floor(L.delaiSigne(nbEleves) / 2 + 1); signes = true; }
+    if (signes) majSignes();
     if (vu) hoteArrive();
     if (vu && clesHote.length && moi.compte && moi.av && !fige && !avEnvoi && !moi.avRecu) envoyerAvatar();
   }
@@ -369,6 +375,9 @@
       }
       return;
     }
+    /* la fin déjà affichée : une fin renvoyée (un·e camarade revient après la fin, et la page projetée renvoie la phase à
+       toute la classe) ne la refait pas. L'historique est effacé (oublierSeance) : refaite, elle perdait le bilan (T330). */
+    if (m.t === 'fin' && phase === 'fin') return;
     const n = ++numero; // seul le dernier message reçu s'affiche, même si son cours arrive plus tard
     obtenirCours(m.cours).then(cours => {
       if (!cours || n !== numero) return;

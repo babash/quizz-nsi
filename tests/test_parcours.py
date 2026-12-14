@@ -9,7 +9,8 @@ Lancement, depuis la racine de QuizzNSI :
    (tests/faux-temps-reel.js) : aucune requête ne sort, la base n'est jamais appelée.
    On contrôle : le pseudo invisible refusé, le pseudo déjà pris refusé, le pseudo retiré par
    l'enseignant·e, les questions à choix, les points de chaque élève (recalculés ici d'après le barème),
-   le podium et l'écran de fin.
+   le podium et l'écran de fin ; un téléphone qui revient après la fin (T330, S2) : la fin renvoyée laisse le bilan affiché,
+   et rien de la séance ne revient sur l'appareil.
 1 bis. Injection : un·e élève malveillant·e qui connaît le code de séance envoie, pour chaque type de
    message et chaque champ, une valeur forgée (balise <img onerror>, nombre énorme, négatif, objet,
    chaîne très longue). Un piège sur innerHTML, outerHTML, insertAdjacentHTML, createContextualFragment
@@ -458,6 +459,23 @@ def seance(nav, base):
     assert reste == [], f"rien de la séance ne doit rester sur l'appareil après la fin : {reste}"
     assert "?" not in eleve_1.url, "le code de séance quitte l'adresse à la fin"
     attendre_texte(eleve_2, "#ecran", f"{attendu['Ixo']} points")
+    # T330, S2 : un téléphone revient après la fin (son « bonjour ») ; la page projetée renvoie la fin à toute la classe.
+    # Le bilan reste affiché sur les téléphones (avant : « Merci d'avoir suivi le cours », l'historique étant déjà effacé),
+    # et rien de la séance ne revient sur l'appareil.
+    ids = list(etat_prof(prof)["joueurs"].keys())
+    envois = prof.evaluate("window.__fauxTempsReel.envois")
+    retour = ctx.new_page(); retour.goto(base + "index.html")
+    retour.evaluate("([canal, id]) => new BroadcastChannel('faux:' + canal).postMessage({ k: 'b', event: 'm', payload: { t: 'bonjour', id } })", ["quizz-nsi:" + code, ids[0]])
+    prof.wait_for_function("n => window.__fauxTempsReel.envois > n", arg=envois, timeout=5000)
+    eleve_1.wait_for_timeout(1000)
+    for page, nom in ((eleve_1, "Kobalt"), (eleve_2, "Ixo")):
+        texte = page.inner_text("#ecran")
+        assert f"{attendu[nom]} points" in texte and "Merci d'avoir suivi" not in texte, f"{nom} : la fin renvoyée a effacé le bilan : {texte[:200]}"
+        reste = page.evaluate("() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => /^quizz-nsi:(eleve|hist:)/.test(k))")
+        assert reste == [], f"{nom} : après la fin renvoyée, rien de la séance ne doit rester sur l'appareil : {reste}"
+    assert "1re place" in eleve_1.inner_text("#ecran")
+    retour.close()
+    print("  fin renvoyée (un téléphone revient après la fin) : le bilan reste affiché, rien de la séance ne revient sur l'appareil")
     print(f"  séance : {N} questions à choix, points Kobalt {attendu['Kobalt']}, Ixo {attendu['Ixo']}, envois {prof.evaluate('window.__fauxTempsReel.envois')}")
     ctx.close()
 

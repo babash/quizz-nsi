@@ -21,6 +21,8 @@ démonstration du module du site, en mémoire), le temps réel par tests/faux-te
    « Commencer » : rien ne passe ; ni code, ni jeton, ni clé du compte dans le canal.
 4. La panne du site : sans le moteur d'avatars ni le compte commun, on entre sans compte, l'avatar de base s'affiche, la
    séance marche.
+4 bis. Un message de la page projetée avant sa présence (T330, S1) : le lobby s'affiche, ses boutons de signe attendent la
+   présence puis l'heure du premier signe ; un bouton actif envoie toujours son signe.
 5. Les rendus : entrée, lobby, question, podium, à 320, 390, 768 et 1440 px, en clair et en obscur, sans défilement horizontal.
 Aucune erreur JavaScript n'est tolérée.
 """
@@ -451,6 +453,8 @@ def essais(nav, faux):
     ctx2.close()
     print("  panne du site : entrée sans compte (le message le dit), avatar de base dessiné d'avance, question jouée")
 
+    signe_avant_presence(nav, faux)
+
     # ── 5. Les rendus ──
     ctx3 = contexte(nav, faux)
     r = ctx3.new_page(); surveiller(r, "rendus")
@@ -469,6 +473,75 @@ def essais(nav, faux):
     ctx3.close()
     rendus_seance(nav, faux)
     print("  rendus : entrée (avec et sans compte), lobby, question et podium à 320, 390, 768 et 1440 px, clair et obscur")
+
+
+# Sur le téléphone de Nour : la présence de la page projetée arrive 2,5 s après ses messages (réseau lent), et le premier
+# signe, tiré au hasard, est possible 1,5 s après cette présence (au lieu d'un temps entre 0 et 2 s).
+RETARD_PRESENCE = """(() => {
+  window.__presenceHote = false;
+  const BC = window.BroadcastChannel;
+  window.BroadcastChannel = class extends BC {
+    get onmessage() { return super.onmessage; }
+    set onmessage(f) {
+      super.onmessage = e => {
+        const d = e.data;
+        if (d && d.k === 'p' && d.info && d.info.role === 'hote') setTimeout(() => { f.call(this, e); window.__presenceHote = true; }, 2500);
+        else f.call(this, e);
+      };
+    }
+  };
+  const g = crypto.getRandomValues.bind(crypto);
+  crypto.getRandomValues = a => { if (a instanceof Uint32Array && a.length === 1) { a[0] = 1500; return a; } return g(a); };
+})();"""
+
+
+def signe_avant_presence(nav, faux):
+    """T330, S1 : un message de la page projetée (l'accusé « avok » d'un·e camarade) arrive avant sa présence : le lobby
+    s'affiche (T295), puis la présence fixe l'heure du premier signe. Un bouton de signe actif doit toujours envoyer le
+    signe : avant la correction, il restait actif pendant l'attente et le signe était ignoré, sans rien dire."""
+    ctx = contexte(nav, faux, viewport={"width": 1440, "height": 900})
+    prof = ctx.new_page(); surveiller(prof, "prof S1")
+    prof.goto(Q + "animer.html?cours=piles-files")
+    attendre(prof, "() => /^[A-Z]{4}$/.test(document.getElementById('code').textContent.trim())")
+    code = prof.inner_text("#code").strip()
+    espion = ctx.new_page(); espion.goto(Q + "index.html")
+    espion.evaluate("canal => { window.__reps = 0; window.__bc = new BroadcastChannel('faux:' + canal); window.__bc.onmessage = ({ data }) => { if (data.k === 'b' && data.payload && data.payload.t === 'rep') window.__reps++; }; }", "quizz-nsi:" + code)
+    c = ctx.new_page(); surveiller(c, "Nour"); c.set_viewport_size({"width": 320, "height": 700})
+    c.add_init_script(RETARD_PRESENCE)
+    c.goto(Q + f"rejoindre.html?s={code}")
+    sans_compte(c); c.fill("#champPseudo", "Nour"); c.click("#rejoindre")
+    attendre(c, "() => /Connecté/.test(document.getElementById('connexion').textContent)")
+    espion.evaluate("() => window.__bc.postMessage({ k: 'b', event: 'm', payload: { t: 'avok', n: ['0123456789abcdef'] } })")
+    attendre(c, "() => !!document.querySelector('#lobbyTel .qz-signes button')")
+    assert not c.evaluate("window.__presenceHote"), "l'essai veut le lobby avant la présence de la page projetée"
+    c.wait_for_timeout(300)
+    avant = c.inner_text("#signeInfo")
+    c.screenshot(path=os.path.join(SORTIE, "signe-avant-presence-320.png"), full_page=True)
+
+    def essai(moment):
+        # un bouton actif envoie le signe ; un bouton inactif le dit
+        if c.is_enabled(".qz-gestes button >> nth=0"):
+            n = espion.evaluate("window.__reps")
+            c.click(".qz-gestes button >> nth=0")
+            try:
+                attendre(espion, "n => window.__reps > n", n, temps=3000)
+            except Exception:
+                raise AssertionError(f"{moment} : le bouton de signe est actif (« {c.inner_text('#signeInfo')} »), mais le signe est ignoré")
+            return True
+        assert "sera possible" in c.inner_text("#signeInfo"), f"{moment} : bouton inactif sans le dire"
+        return False
+
+    assert not essai("avant la présence de la page projetée")
+    attendre(c, "() => window.__presenceHote")
+    c.wait_for_timeout(150)
+    pendant = c.inner_text("#signeInfo")
+    assert not essai("juste après la présence"), "le premier signe attend son heure (1,5 s ici)"
+    attendre(c, "() => !document.querySelector('.qz-gestes button').disabled", temps=4000)
+    assert c.inner_text("#signeInfo") == "Tu peux faire un signe.", c.inner_text("#signeInfo")
+    assert essai("à l'heure du premier signe"), "le bouton revient et le signe part"
+    attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur').length === 1")
+    ctx.close()
+    print(f"  signe avant la présence (S1) : « {avant} », puis « {pendant} » ; le bouton revient à l'heure et le signe part")
 
 
 def rendus_seance(nav, faux):
