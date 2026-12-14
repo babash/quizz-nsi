@@ -476,7 +476,7 @@ def essais(nav, faux):
 
 
 # Sur le téléphone de Nour : la présence de la page projetée arrive 2,5 s après ses messages (réseau lent), et le premier
-# signe, tiré au hasard, est possible 1,5 s après cette présence (au lieu d'un temps entre 0 et 2 s).
+# signe, tiré au hasard, est possible TIRAGE ms après cette présence (valeur fixée du tirage).
 RETARD_PRESENCE = """(() => {
   window.__presenceHote = false;
   const BC = window.BroadcastChannel;
@@ -491,23 +491,55 @@ RETARD_PRESENCE = """(() => {
     }
   };
   const g = crypto.getRandomValues.bind(crypto);
-  crypto.getRandomValues = a => { if (a instanceof Uint32Array && a.length === 1) { a[0] = 1500; return a; } return g(a); };
+  crypto.getRandomValues = a => { if (a instanceof Uint32Array && a.length === 1) { a[0] = TIRAGE; return a; } return g(a); };
 })();"""
+
+# Les camarades de Nour : des présences d'élèves simulées (sans téléphone), renvoyées à chaque nouvelle présence.
+CAMARADES = """([canal, n]) => {
+  window.__reps = 0;
+  window.__bc = new BroadcastChannel('faux:' + canal);
+  const faux = [];
+  for (let i = 0; i < n; i++) faux.push({ k: 'p', cle: 'faux' + i, info: { id: (i + 1).toString(16).padStart(16, '0'), pseudo: 'Camarade' + i, role: 'eleve' } });
+  window.__bc.onmessage = ({ data }) => {
+    if (data.k === 'b' && data.payload && data.payload.t === 'rep') window.__reps++;
+    if (data.k === 'p' && !String(data.cle).startsWith('faux')) for (const f of faux) window.__bc.postMessage(f);
+  };
+  for (const f of faux) window.__bc.postMessage(f);
+}"""
+
+# Les phrases exactes du téléphone, une par état (js/rejoindre.js, majSignes et onPresence ; T335)
+SIGNES_AVANT = "Tes signes attendent que l'écran de la classe soit prêt."
+SIGNES_PARTI = "Tes signes attendent le retour de l'écran de la classe."
+LOBBY_PARTI = ("L'écran de la classe n'est plus connecté. S'il revient, tu restes dans la séance. "
+               "Si l'enseignant·e donne un nouveau code, quitte et entre-le.")
+LOBBY_LA = "L'enseignant·e est là. Regarde l'écran : le cours va commencer."
+SIGNE_POSSIBLE = "Tu peux faire un signe."
+def attente_connue(qui, ms):
+    quand = "dans quelques secondes" if ms <= 15000 else "dans moins d'une minute" if ms <= 60000 else "dans une minute ou deux"
+    return f"Toute la classe se partage l'écran : ton {qui} signe sera possible {quand}."
 
 
 def signe_avant_presence(nav, faux):
     """T330, S1 : un message de la page projetée (l'accusé « avok » d'un·e camarade) arrive avant sa présence : le lobby
     s'affiche (T295), puis la présence fixe l'heure du premier signe. Un bouton de signe actif doit toujours envoyer le
-    signe : avant la correction, il restait actif pendant l'attente et le signe était ignoré, sans rien dire."""
+    signe : avant la correction, il restait actif pendant l'attente et le signe était ignoré, sans rien dire.
+    T335 : la phrase du téléphone est vraie dans chaque état, une phrase exacte par état, à 5, 30 et 40 élèves (le premier
+    signe tiré à 1,5 s, 17 s et 20 s : au-delà de 15 s, la phrase dit « dans moins d'une minute ») ; puis la page projetée
+    s'en va."""
+    for n, tirage in ((5, 1500), (30, 17000), (40, 20000)):
+        un_essai_signe(nav, faux, n, tirage)
+
+
+def un_essai_signe(nav, faux, n, tirage):
     ctx = contexte(nav, faux, viewport={"width": 1440, "height": 900})
-    prof = ctx.new_page(); surveiller(prof, "prof S1")
+    prof = ctx.new_page(); surveiller(prof, f"prof S1 {n}")
     prof.goto(Q + "animer.html?cours=piles-files")
     attendre(prof, "() => /^[A-Z]{4}$/.test(document.getElementById('code').textContent.trim())")
     code = prof.inner_text("#code").strip()
     espion = ctx.new_page(); espion.goto(Q + "index.html")
-    espion.evaluate("canal => { window.__reps = 0; window.__bc = new BroadcastChannel('faux:' + canal); window.__bc.onmessage = ({ data }) => { if (data.k === 'b' && data.payload && data.payload.t === 'rep') window.__reps++; }; }", "quizz-nsi:" + code)
-    c = ctx.new_page(); surveiller(c, "Nour"); c.set_viewport_size({"width": 320, "height": 700})
-    c.add_init_script(RETARD_PRESENCE)
+    espion.evaluate(CAMARADES, ["quizz-nsi:" + code, n - 1])
+    c = ctx.new_page(); surveiller(c, f"Nour {n}"); c.set_viewport_size({"width": 320, "height": 700})
+    c.add_init_script(RETARD_PRESENCE.replace("TIRAGE", str(tirage)))
     c.goto(Q + f"rejoindre.html?s={code}")
     sans_compte(c); c.fill("#champPseudo", "Nour"); c.click("#rejoindre")
     attendre(c, "() => /Connecté/.test(document.getElementById('connexion').textContent)")
@@ -515,33 +547,62 @@ def signe_avant_presence(nav, faux):
     attendre(c, "() => !!document.querySelector('#lobbyTel .qz-signes button')")
     assert not c.evaluate("window.__presenceHote"), "l'essai veut le lobby avant la présence de la page projetée"
     c.wait_for_timeout(300)
-    avant = c.inner_text("#signeInfo")
-    c.screenshot(path=os.path.join(SORTIE, "signe-avant-presence-320.png"), full_page=True)
 
-    def essai(moment):
-        # un bouton actif envoie le signe ; un bouton inactif le dit
+    def info():
+        return c.inner_text("#signeInfo")
+
+    def essai(moment, phrase):
+        # un bouton actif envoie le signe ; un bouton inactif le dit, par la phrase exacte de son état
         if c.is_enabled(".qz-gestes button >> nth=0"):
-            n = espion.evaluate("window.__reps")
+            k = espion.evaluate("window.__reps")
             c.click(".qz-gestes button >> nth=0")
             try:
-                attendre(espion, "n => window.__reps > n", n, temps=3000)
+                attendre(espion, "k => window.__reps > k", k, temps=3000)
             except Exception:
-                raise AssertionError(f"{moment} : le bouton de signe est actif (« {c.inner_text('#signeInfo')} »), mais le signe est ignoré")
+                raise AssertionError(f"{n} élèves, {moment} : le bouton de signe est actif (« {info()} »), mais le signe est ignoré")
             return True
-        assert "sera possible" in c.inner_text("#signeInfo"), f"{moment} : bouton inactif sans le dire"
+        assert info() == phrase, f"{n} élèves, {moment} : « {info()} » au lieu de « {phrase} »"
         return False
 
-    assert not essai("avant la présence de la page projetée")
+    assert not essai("avant la présence de la page projetée", SIGNES_AVANT)
+    assert c.inner_text("#attenteTexte") == LOBBY_LA
+    if n == 30:
+        c.screenshot(path=os.path.join(SORTIE, "signe-avant-presence-320.png"), full_page=True)
     attendre(c, "() => window.__presenceHote")
     c.wait_for_timeout(150)
-    pendant = c.inner_text("#signeInfo")
-    assert not essai("juste après la présence"), "le premier signe attend son heure (1,5 s ici)"
-    attendre(c, "() => !document.querySelector('.qz-gestes button').disabled", temps=4000)
-    assert c.inner_text("#signeInfo") == "Tu peux faire un signe.", c.inner_text("#signeInfo")
-    assert essai("à l'heure du premier signe"), "le bouton revient et le signe part"
-    attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur').length === 1")
+    assert c.evaluate("() => document.querySelectorAll('.qz-gestes button').length > 0")
+    loin = tirage > 15000
+    assert not essai("juste après la présence", attente_connue("premier", tirage))
+    if n == 30:
+        c.screenshot(path=os.path.join(SORTIE, "signe-attente-connue-320.png"), full_page=True)
+    if loin:
+        # la phrase suit l'attente par paliers : à 15 s de l'heure, « dans quelques secondes »
+        attendre(c, "p => document.getElementById('signeInfo').textContent === p", attente_connue("premier", 15000), temps=tirage - 15000 + 3000)
+        assert not c.is_enabled(".qz-gestes button >> nth=0")
+    attendre(c, "() => !document.querySelector('.qz-gestes button').disabled", temps=tirage + 4000)
+    assert info() == SIGNE_POSSIBLE, info()
+    assert essai("à l'heure du premier signe", SIGNE_POSSIBLE), "le bouton revient et le signe part"
+    # le suivant attend le rythme de la classe (n ÷ 0,5 s, 4 s au moins ; 80 s à 40 élèves) : une durée connue, dite
+    # par paliers
+    prochain = max(4000, n * 2000)
+    c.wait_for_timeout(150)
+    assert not essai("après un signe", "C'est parti. " + attente_connue("prochain", prochain))
+    attendre(prof, "() => document.querySelectorAll('#eleves .ap-joueur').length >= 1")
+    # la page projetée s'en va (onglet fermé) : le téléphone le dit, sans promettre de durée, et le bouton reste inactif
+    prof.close()
+    attendre(c, "p => document.getElementById('signeInfo').textContent === p", SIGNES_PARTI, temps=5000)
+    assert c.inner_text("#attenteTexte") == LOBBY_PARTI, c.inner_text("#attenteTexte")
+    if n == 30:
+        c.screenshot(path=os.path.join(SORTIE, "signe-page-partie-320.png"), full_page=True)
+    if n == 5:
+        c.wait_for_timeout(prochain + 1000)  # même une fois l'attente du prochain signe écoulée
+    else:
+        c.wait_for_timeout(1000)
+    assert not essai("page projetée partie", SIGNES_PARTI)
+    assert c.inner_text("#attenteTexte") == LOBBY_PARTI
     ctx.close()
-    print(f"  signe avant la présence (S1) : « {avant} », puis « {pendant} » ; le bouton revient à l'heure et le signe part")
+    print(f"  signes à {n} élèves (premier signe tiré à {tirage / 1000:g} s) : une phrase exacte par état, avant la présence, "
+          "attente connue, signe possible, après un signe, page projetée partie ; le bouton revient à l'heure et le signe part")
 
 
 def rendus_seance(nav, faux):

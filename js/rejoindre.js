@@ -35,6 +35,13 @@
      'sans' (sans compte). compte : { pseudo, av } lu dans le compte commun. */
   let mode = 'code', compte = null, CC = null, monAv = null, lobbyAv = null, fige = false, avEnvoi = null, signePret = 0;
   const L = Q.lobby;
+  /* hoteEu : la présence de la séance a déjà montré la page projetée ; hoteParti : elle l'a montrée, puis ne la montre plus
+     (onglet fermé ou rechargé, réseau perdu) */
+  let hoteEu = false, hoteParti = false;
+  // les phrases du téléphone quand la page projetée manque (T335 : elles ne disent que ce que le téléphone sait, sans durée)
+  const SIGNES_AVANT = 'Tes signes attendent que l\'écran de la classe soit prêt.';
+  const SIGNES_PARTI = 'Tes signes attendent le retour de l\'écran de la classe.';
+  const LOBBY_PARTI = 'L\'écran de la classe n\'est plus connecté. S\'il revient, tu restes dans la séance. Si l\'enseignant·e donne un nouveau code, quitte et entre-le.';
   let nbEleves = 0, signeMaj = null, envoye = false; // envoye : au moins un signe envoyé dans cette page // le nombre d'élèves présent·e·s (la présence de la séance), et la mise à jour des signes
   // le compte commun : 'attente' (son module se charge depuis le site), 'ok', 'ko' (le site ne répond pas), 'coupe' (config.js)
   let etatCC = 'attente', chargementCC = Promise.resolve(false);
@@ -189,7 +196,7 @@
     $('moi').textContent = moi.pseudo; $('lieu').textContent = 'Séance ' + moi.code;
     majPoints();
     ecran(el('div', { class: 'ap qz-attente' }, el('p', { class: 'ap-titre' }, 'Connexion…'), el('p', {}, 'Séance ' + moi.code)));
-    hoteVu = false; clesHote = [];
+    hoteVu = false; clesHote = []; hoteEu = false; hoteParti = false;
     total = historique().total; majPoints();
     if (!chiffreur || !moi.cle || chiffreur.cle.x !== moi.cle.x) {
       try { if (!Q.chiffre.disponible()) throw new Error('crypto.subtle absent'); chiffreur = await Q.chiffre.eleve(moi.cle); }
@@ -271,21 +278,23 @@
   }
   /* L'état des signes sur le téléphone : prêts, en attente (le prochain viendra plus tard), ou coupés (plus de 40 élèves).
      Un bouton actif envoie toujours son signe (T330) : tant que la présence de la page projetée n'est pas arrivée (pas de
-     clé pour chiffrer, ni d'heure du premier signe ; un message d'elle peut arriver avant et afficher le lobby), on attend
-     aussi ; onPresence rappelle cette fonction quand l'un ou l'autre change. */
+     clé pour chiffrer, ni d'heure du premier signe ; un message d'elle peut arriver avant et afficher le lobby), ou si elle
+     est partie, on attend aussi ; onPresence rappelle cette fonction quand l'un ou l'autre change. Une durée n'est dite que
+     si elle est connue (T335) : sans page projetée, la phrase dit seulement qu'on l'attend. */
   function majSignes() {
     clearTimeout(signeMaj); signeMaj = null;
     const bloc = document.querySelector('.qz-signes'), info = $('signeInfo');
     if (!bloc || !info) return;
-    const coupes = L.signesCoupes(nbEleves), reste = signePret - Date.now(), attend = !coupes && (reste > 0 || !signePret || !clesHote.length);
+    const coupes = L.signesCoupes(nbEleves), reste = signePret - Date.now(), sansEcran = !signePret || !clesHote.length, attend = !coupes && (reste > 0 || sansEcran);
     bloc.querySelectorAll('button, select').forEach(b => { b.disabled = coupes || (attend && b.tagName === 'BUTTON'); });
     bloc.classList.toggle('qz-signes-coupes', coupes);
     const texte = coupes ? 'Plus de ' + L.CAPACITE + ' élèves dans la séance : les signes sont coupés, pour que la connexion tienne pour toute la classe. Ton avatar reste sur l\'écran.'
+      : attend && sansEcran ? (hoteParti ? SIGNES_PARTI : SIGNES_AVANT)
       : attend ? (envoye ? 'C\'est parti. ' : '') + 'Toute la classe se partage l\'écran : ton ' + (envoye ? 'prochain' : 'premier') + ' signe sera possible ' + (reste <= 15000 ? 'dans quelques secondes.' : reste <= 60000 ? 'dans moins d\'une minute.' : 'dans une minute ou deux.')
       : 'Tu peux faire un signe.';
     if (info.textContent !== texte) info.textContent = texte;
     // la phrase suit l'attente par paliers (pas de compte à rebours) ; le bouton revient à la fin de l'attente
-    if (attend && reste > 0) signeMaj = setTimeout(majSignes, Math.min(reste + 50, reste > 60000 ? reste - 60000 + 50 : reste > 15000 ? reste - 15000 + 50 : reste + 50));
+    if (attend && !sansEcran && reste > 0) signeMaj = setTimeout(majSignes, Math.min(reste + 50, reste > 60000 ? reste - 60000 + 50 : reste > 15000 ? reste - 15000 + 50 : reste + 50));
   }
 
   function onEtat(e) {
@@ -318,6 +327,9 @@
     nbEleves = L.compterEleves(liste);
     let signes = L.signesCoupes(avant) !== L.signesCoupes(nbEleves) || avantCles !== clesHote.length > 0;
     const vu = hotes.length > 0;
+    // la page projetée part ou revient : la phrase des signes et celle du lobby le disent (T335)
+    if (vu) hoteEu = true;
+    if (majParti(!vu && hoteEu)) signes = true;
     /* le premier signe suit aussi le rythme de la classe : il devient possible après un temps tiré au hasard, entre 0 et la
        moitié du délai (à 40 élèves, 40 s au plus), pour que la classe qui arrive ne signe pas toute en même temps ; le
        lobby, s'il est déjà affiché, le dit aussitôt (T330 : avant, le bouton restait actif et le signe était ignoré) */
@@ -325,6 +337,15 @@
     if (signes) majSignes();
     if (vu) hoteArrive();
     if (vu && clesHote.length && moi.compte && moi.av && !fige && !avEnvoi && !moi.avRecu) envoyerAvatar();
+  }
+
+  // la page projetée part (plus dans la présence) ou revient (dans la présence, ou par un message d'elle) : le lobby le dit
+  function majParti(parti) {
+    if (parti === hoteParti) return false;
+    hoteParti = parti;
+    const t = $('attenteTexte');
+    if (t && $('lobbyTel')) t.textContent = parti ? LOBBY_PARTI : texteAttente;
+    return true;
   }
 
   /* La page projetée est là : vue dans la présence, ou par un premier message reçu d'elle (un accusé « avok » d'un·e
@@ -347,6 +368,7 @@
     if (!moi) return;
     const m = Q.messages.versEleve(brut, moi.id);
     if (!m) return; // message non conforme : ignoré
+    if (majParti(false)) majSignes(); // un message d'elle : elle n'est plus « partie » (sa présence suivra)
     hoteArrive();
     if (m.t === 'avok') { if (avEnvoi && m.n.includes(avEnvoi.n)) { arreterAvatar(); moi.avRecu = true; } return; }
     // le cours a commencé : l'avatar est figé jusqu'au podium (la page projetée ne prend plus de changement)
@@ -403,7 +425,7 @@
   let texteAttente = '';
   function attente(texte) {
     texteAttente = texte;
-    const z = el('div', { class: 'ap qz-attente' }, el('p', { class: 'ap-titre' }, moi.pseudo + ', tu es dans la séance.'), el('p', {}, texte));
+    const z = el('div', { class: 'ap qz-attente' }, el('p', { class: 'ap-titre' }, moi.pseudo + ', tu es dans la séance.'), el('p', { id: 'attenteTexte' }, hoteParti && !fige ? LOBBY_PARTI : texte));
     if (fige) return z;
     z.id = 'lobbyTel';
     const cadre = el('span', { class: 'qz-av-case qz-av-lobby' });
